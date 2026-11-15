@@ -101,55 +101,119 @@ async function main() {
     return result;
   }
 
-  const partial = await (await ethers.getContractFactory("PartialDecryptionVerifier")).deploy();
-  const combined = await (await ethers.getContractFactory("VoteProofCombinedVerifier")).deploy();
+  const partial = await (
+    await ethers.getContractFactory("PartialDecryptionVerifier")
+  ).deploy();
+  const combined = await (
+    await ethers.getContractFactory("VoteProofCombinedVerifier")
+  ).deploy();
   await partial.waitForDeployment();
   await combined.waitForDeployment();
-  const contract = await (await ethers.getContractFactory("E_Voting")).deploy(partial.target, combined.target);
+  const contract = await (
+    await ethers.getContractFactory("E_Voting")
+  ).deploy(partial.target, combined.target);
   await contract.waitForDeployment();
-  const emptyProof = [[0, 0], [[0, 0], [0, 0]], [0, 0]];
+  const emptyProof = [
+    [0, 0],
+    [
+      [0, 0],
+      [0, 0],
+    ],
+    [0, 0],
+  ];
   await assert.rejects(contract.startElection(), /Election not configured/);
-  await (await contract.setElectionInfo("ELC2026", "R1 test", 0, 9999999999)).wait();
-  await assert.rejects(contract.submitVoteWithProof(...emptyProof, [1, 2, 0, 0, 0, 0], bytes32(1), bytes32(2), "ipfs://test"), /Election not active/);
+  await (
+    await contract.setElectionInfo("ELC2026", "R1 test", 0, 9999999999)
+  ).wait();
+  await assert.rejects(
+    contract.submitVoteWithProof(
+      ...emptyProof,
+      [1, 2, 0, 0, 0, 0],
+      bytes32(1),
+      bytes32(2),
+      "ipfs://test",
+    ),
+    /Election not active/,
+  );
   await (await contract.setMerkleRoot(bytes32(registered.root))).wait();
   await (await contract.addCandidate("A")).wait();
   await (await contract.addCandidate("B")).wait();
   await assert.rejects(contract.startElection(), /Election not configured/);
   await (await contract.setElectionCryptoParams(electionHash, x, y)).wait();
-  assert.equal(await contract.epk(), ethers.AbiCoder.defaultAbiCoder().encode(["uint256", "uint256"], [x, y]));
+  assert.equal(
+    await contract.epk(),
+    ethers.AbiCoder.defaultAbiCoder().encode(["uint256", "uint256"], [x, y]),
+  );
+  const fixtureTrustees = (await ethers.getSigners()).slice(0, 3);
+  await (
+    await contract.registerTrustees(fixtureTrustees.map((t) => t.address))
+  ).wait();
+  for (const t of fixtureTrustees)
+    await (await contract.setTrusteePublicKey(t.address, x, y)).wait();
   await (await contract.startElection()).wait();
   for (const change of [
     () => contract.setElectionInfo("other", "other", 0, 99),
     () => contract.setMerkleRoot(bytes32(2)),
     () => contract.addCandidate("C"),
     () => contract.setElectionCryptoParams(42, x, y),
-    () => contract.publishEpk(ethers.AbiCoder.defaultAbiCoder().encode(["uint256", "uint256"], [x, y])),
-  ]) await assert.rejects(change(), /Election configuration locked/);
-  console.log("PASS: setup required; election ID/hash, root, key and candidates locked");
+    () =>
+      contract.publishEpk(
+        ethers.AbiCoder.defaultAbiCoder().encode(
+          ["uint256", "uint256"],
+          [x, y],
+        ),
+      ),
+  ])
+    await assert.rejects(change(), /Election configuration locked/);
+  console.log(
+    "PASS: setup required; election ID/hash, root, key and candidates locked",
+  );
 
   function proofArgs(result) {
     const { pA, pB, pC } = toSolidityProof(result.proof);
     return [pA, pB, pC, result.publicSignals];
   }
   function send(result, signer = contract) {
-    return signer.submitVoteWithProof(...proofArgs(result), bytes32(result.publicSignals[0]), bytes32(result.publicSignals[1]), "ipfs://fixture");
+    return signer.submitVoteWithProof(
+      ...proofArgs(result),
+      bytes32(result.publicSignals[0]),
+      bytes32(result.publicSignals[1]),
+      "ipfs://fixture",
+    );
   }
   async function rejected(result, reason) {
     assert.equal(await combined.verifyProof(...proofArgs(result)), true);
-    assert.equal(await contract.verifyVoteProofCombined(...proofArgs(result)), false);
+    assert.equal(
+      await contract.verifyVoteProofCombined(...proofArgs(result)),
+      false,
+    );
     await assert.rejects(send(result), reason);
-    assert.equal(await contract.isNullifierUsed(bytes32(result.publicSignals[0])), false);
+    assert.equal(
+      await contract.isNullifierUsed(bytes32(result.publicSignals[0])),
+      false,
+    );
   }
   const validInput = ballot();
   const valid = await prove(validInput);
-  assert.deepEqual(valid.publicSignals.slice(2), [registered.root, electionHash, x, y]);
+  assert.deepEqual(valid.publicSignals.slice(2), [
+    registered.root,
+    electionHash,
+    x,
+    y,
+  ]);
   const fakeRoot = await prove(ballot(voter(54321n)));
   await rejected(fakeRoot, /Merkle root mismatch/);
-  console.log("PASS [1]: proof for self-made root verifies, contract rejects unofficial root");
-  const otherElection = await prove(ballot(registered, BigInt(electionHash) + 1n));
+  console.log(
+    "PASS [1]: proof for self-made root verifies, contract rejects unofficial root",
+  );
+  const otherElection = await prove(
+    ballot(registered, BigInt(electionHash) + 1n),
+  );
   assert.notEqual(otherElection.publicSignals[0], valid.publicSignals[0]);
   await rejected(otherElection, /Election hash mismatch/);
-  console.log("PASS [2]: changed election hash yields another nullifier, contract rejects it");
+  console.log(
+    "PASS [2]: changed election hash yields another nullifier, contract rejects it",
+  );
   const aliasInput = ballot();
   aliasInput.sk = String(BigInt(registered.sk) + bj.subOrder);
   assert.deepEqual(
@@ -184,17 +248,28 @@ async function main() {
     "PASS [3]: circuit rejects [1,1] and [0,0] for exactly one selection",
   );
 
-
-  const inv7 = (() => { for (let i = 1n; i <= 7n; i++) if ((i * bj.subOrder + 1n) % 7n === 0n) return (i * bj.subOrder + 1n) / 7n; })();
-  const fakePK = bj.addPoint(PK, bj.mulPointEscalar(bj.Base8, 1000n * inv7 % bj.subOrder));
+  const inv7 = (() => {
+    for (let i = 1n; i <= 7n; i++)
+      if ((i * bj.subOrder + 1n) % 7n === 0n)
+        return (i * bj.subOrder + 1n) / 7n;
+  })();
+  const fakePK = bj.addPoint(
+    PK,
+    bj.mulPointEscalar(bj.Base8, (1000n * inv7) % bj.subOrder),
+  );
   const shiftedInput = ballot(registered, electionHash, fakePK);
   const shifted = await prove(shiftedInput);
   const C1 = [F.e(shiftedInput.C1x[0]), F.e(shiftedInput.C1y[0])];
   const C2 = [F.e(shiftedInput.C2x[0]), F.e(shiftedInput.C2y[0])];
   const mask = bj.mulPointEscalar(C1, secretKey);
-  assert.deepEqual(coords(bj.addPoint(C2, [F.neg(mask[0]), mask[1]])), coords(bj.mulPointEscalar(bj.Base8, 1001n)));
+  assert.deepEqual(
+    coords(bj.addPoint(C2, [F.neg(mask[0]), mask[1]])),
+    coords(bj.mulPointEscalar(bj.Base8, 1001n)),
+  );
   await rejected(shifted, /Encryption public key mismatch/);
-  console.log("PASS [4]: shifted PK decrypts to 1001*G, but contract rejects unofficial PK");
+  console.log(
+    "PASS [4]: shifted PK decrypts to 1001*G, but contract rejects unofficial PK",
+  );
   // Recompute the path root so this failure specifically exercises the bit constraint.
   const nonbinary = ballot();
   nonbinary.pathIndices[0] = "2";
@@ -215,27 +290,84 @@ async function main() {
     "PASS: circuit rejects a nonbinary Merkle index even with matching computed root",
   );
 
-
   const [pA, pB, pC, signals] = proofArgs(valid);
-  assert.equal(await contract.verifyVoteProofCombined(pA, pB, pC, signals), true);
-  await assert.rejects(contract.submitVoteWithProof(...emptyProof, signals, bytes32(signals[0]), bytes32(signals[1]), "ipfs://fixture"), /Invalid combined proof/);
-  await assert.rejects(contract.submitVoteWithProof(pA, pB, pC, signals, bytes32(1), bytes32(signals[1]), "ipfs://fixture"), /nullifier mismatch/);
-  await assert.rejects(contract.submitVoteWithProof(pA, pB, pC, signals, bytes32(signals[0]), bytes32(1), "ipfs://fixture"), /hashCipherAll mismatch/);
+  assert.equal(
+    await contract.verifyVoteProofCombined(pA, pB, pC, signals),
+    true,
+  );
+  await assert.rejects(
+    contract.submitVoteWithProof(
+      ...emptyProof,
+      signals,
+      bytes32(signals[0]),
+      bytes32(signals[1]),
+      "ipfs://fixture",
+    ),
+    /Invalid combined proof/,
+  );
+  await assert.rejects(
+    contract.submitVoteWithProof(
+      pA,
+      pB,
+      pC,
+      signals,
+      bytes32(1),
+      bytes32(signals[1]),
+      "ipfs://fixture",
+    ),
+    /nullifier mismatch/,
+  );
+  await assert.rejects(
+    contract.submitVoteWithProof(
+      pA,
+      pB,
+      pC,
+      signals,
+      bytes32(signals[0]),
+      bytes32(1),
+      "ipfs://fixture",
+    ),
+    /hashCipherAll mismatch/,
+  );
   const forged = structuredClone(fakeRoot);
   forged.publicSignals[2] = registered.root;
   await assert.rejects(send(forged), /Invalid combined proof/);
   assert.equal(await contract.isNullifierUsed(bytes32(signals[0])), false);
   const [, outsider] = await ethers.getSigners();
-  await assert.rejects(send(valid, contract.connect(outsider)), /Not authorized/);
-  const legacy = new ethers.Interface(["function submitVote(bytes32,bytes32,string)"]);
-  await assert.rejects(outsider.sendTransaction({ to: contract.target, data: legacy.encodeFunctionData("submitVote", [bytes32(signals[0]), bytes32(signals[1]), "ipfs://fixture"]) }));
-  console.log("PASS: invalid proof, modified public signals, payload mismatch and legacy/unauthorized calls rejected");
+  await assert.rejects(
+    send(valid, contract.connect(outsider)),
+    /Not authorized/,
+  );
+  const legacy = new ethers.Interface([
+    "function submitVote(bytes32,bytes32,string)",
+  ]);
+  await assert.rejects(
+    outsider.sendTransaction({
+      to: contract.target,
+      data: legacy.encodeFunctionData("submitVote", [
+        bytes32(signals[0]),
+        bytes32(signals[1]),
+        "ipfs://fixture",
+      ]),
+    }),
+  );
+  console.log(
+    "PASS: invalid proof, modified public signals, payload mismatch and legacy/unauthorized calls rejected",
+  );
 
   let content = structuredClone(validInput);
   const submit = await createVoteSubmitter(contract, async () => content);
-  const payload = { election_id: "ELC2026", nullifier: signals[0], hashCipherAll: signals[1], ipfs_cid: "ipfs://fixture" };
+  const payload = {
+    election_id: "ELC2026",
+    nullifier: signals[0],
+    hashCipherAll: signals[1],
+    ipfs_cid: "ipfs://fixture",
+  };
   content.C2x[0] = "1";
-  await assert.rejects(submit(valid.proof, signals, payload), /CID ciphertext does not match proof/);
+  await assert.rejects(
+    submit(valid.proof, signals, payload),
+    /CID ciphertext does not match proof/,
+  );
   assert.equal(await contract.isNullifierUsed(bytes32(signals[0])), false);
   content = validInput;
   const receipt = await submit(valid.proof, signals, payload);
@@ -243,9 +375,14 @@ async function main() {
   assert.equal(await contract.isNullifierUsed(bytes32(signals[0])), true);
   await assert.rejects(send(valid), /Double vote detected/);
   assert.equal((await submit(valid.proof, signals, payload)).code, 2);
-  console.log(`PASS: CID check in client; valid proof accepted on-chain once (gas=${receipt.gasUsed})`);
+  console.log(
+    `PASS: CID check in client; valid proof accepted on-chain once (gas=${receipt.gasUsed})`,
+  );
   await (await contract.endElection()).wait();
-  await assert.rejects(contract.setMerkleRoot(bytes32(2)), /Election configuration locked/);
+  await assert.rejects(
+    contract.setMerkleRoot(bytes32(2)),
+    /Election configuration locked/,
+  );
   await assert.rejects(send(valid), /Election not active/);
 
   // Exercise the scenario generator without modifying the user's working files.
@@ -255,6 +392,7 @@ async function main() {
       "scripts/prepare.js",
       "circuits/VoteProofCombined.circom",
       "circuits/TallyValidity.circom",
+      "circuits/PartialDecryption.circom",
       "scripts/gen_voter.js",
       "scripts/prepare_voters.js",
       "test/register.js",

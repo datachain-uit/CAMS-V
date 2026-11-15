@@ -1,7 +1,7 @@
 const hre = require("hardhat");
 
-const VOTING_ADDRESS = "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0";
-const TALLY_VERIFIER_ADDRESS = "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9";
+const VOTING_ADDRESS = "0x5f3f1dBD7B74C6B46e8c44f98792A1dAf8d69154";
+const TALLY_VERIFIER_ADDRESS = "0x55C9DCD6128e7d7e7e136d78e533C01F0cB2ef77";
 
 async function getContract(signerIndex = 0) {
   const signers = await hre.ethers.getSigners();

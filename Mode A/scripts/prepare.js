@@ -110,6 +110,10 @@ function main() {
       "circuits/TallyValidity.circom",
       "TallyValidity.circom",
     ]),
+    partialDecryption: findFirstExisting(projectRoot, [
+      "circuits/PartialDecryption.circom",
+      "PartialDecryption.circom",
+    ]),
     genVoter: findFirstExisting(projectRoot, [
       "scripts/gen_voter.js",
       "gen_voter.js",
@@ -142,17 +146,26 @@ function main() {
   updateFile(files.tallyValidity, (content) =>
     replaceOrFail(
       content,
-      /component\s+main\s*=\s*BatchTallyValidity\(\s*(\d+)\s*,\s*\d+\s*\)\s*;/,
-      `component main = BatchTallyValidity($1, ${numCandidates});`,
+      /component\s+main\s*(?:\{\s*public\s*\[[^\]]*\]\s*\})?\s*=\s*BatchTallyValidity\(\s*(\d+)\s*,\s*\d+(?:\s*,\s*\d+)?\s*\)\s*;/,
+      `component main {public [context, maxVotes, C2x, C2y, Dx, Dy, lambda, counts]} = BatchTallyValidity($1, ${numCandidates}, ${numSelections});`,
       files.tallyValidity,
+    ),
+  );
+
+  updateFile(files.partialDecryption, (content) =>
+    replaceOrFail(
+      content,
+      /component\s+main\s*\{\s*public\s*\[[^\]]*\]\s*\}\s*=\s*PartialDecryptionProof\(\s*\d+\s*\)\s*;/,
+      `component main {public [context, PKx, PKy, C1x, C1y, Dx, Dy]} = PartialDecryptionProof(${numCandidates});`,
+      files.partialDecryption,
     ),
   );
 
   updateFile(files.genVoter, (content) =>
     replaceOrFail(
       content,
-      /const\s+NUM_VOTERS_TO_GENERATE\s*=\s*\d+\s*;/,
-      `const NUM_VOTERS_TO_GENERATE = ${numVoters};`,
+      /^([ \t]*)const\s+NUM_VOTERS_TO_GENERATE\s*=\s*\d+\s*;/m,
+      `$1const NUM_VOTERS_TO_GENERATE = ${numVoters};`,
       files.genVoter,
     ),
   );

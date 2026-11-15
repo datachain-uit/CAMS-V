@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const { spawnSync } = require("child_process");
+const { verifierSource } = require("../utils/verifierSource");
 
 function ensureFile(p) {
   if (!fs.existsSync(p)) {
@@ -192,7 +193,9 @@ function measureOneCircuit({
 
   // constraints
   const r1csInfo = runCapture("npx", ["snarkjs", "r1cs", "info", paths.r1cs]);
-  const constraints = extractConstraints(r1csInfo.stdout + "\n" + r1csInfo.stderr);
+  const constraints = extractConstraints(
+    r1csInfo.stdout + "\n" + r1csInfo.stderr,
+  );
 
   // 2) Proving key (.zkey)
   const entropy = process.env.ZKEY_ENTROPY || `${circuitName}-${Date.now()}`;
@@ -249,10 +252,11 @@ function measureOneCircuit({
 
   ensureFile(paths.sol);
 
-  let solContent = fs.readFileSync(paths.sol, "utf8");
-  solContent = solContent.replace(
-    /contract Groth16Verifier/,
-    `contract ${circuitName}Verifier`,
+  const solContent = verifierSource(
+    fs.readFileSync(paths.sol, "utf8"),
+    circuitName,
+    JSON.parse(fs.readFileSync(paths.vkey, "utf8")).nPublic,
+    fs.readFileSync(paths.circuitFile, "utf8"),
   );
   fs.writeFileSync(paths.sol, solContent, "utf8");
 
@@ -261,8 +265,7 @@ function measureOneCircuit({
 
   // total
   const totalTimeSec = compileTimeSec + zkeyTimeSec + exportTimeSec;
-  const totalSizeBytes =
-    compileSizeBytes + zkeySizeBytes + exportSizeBytes;
+  const totalSizeBytes = compileSizeBytes + zkeySizeBytes + exportSizeBytes;
 
   const result = {
     circuit: circuitName,
@@ -313,8 +316,14 @@ function measureOneCircuit({
 }
 
 function main() {
-  const { circuitsDir, buildRoot, contractsDir, ptauPath, metricsDir, circuits } =
-    parseArgs();
+  const {
+    circuitsDir,
+    buildRoot,
+    contractsDir,
+    ptauPath,
+    metricsDir,
+    circuits,
+  } = parseArgs();
 
   ensureDir(buildRoot);
   ensureDir(contractsDir);

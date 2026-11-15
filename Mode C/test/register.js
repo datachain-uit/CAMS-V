@@ -20,8 +20,8 @@ const ELECTION_NAME = "Demo Election";
 const ELECTION_DURATION = 7 * 24 * 3600;
 const NUM_CANDIDATES = 2;
 
-const TOTAL_TRUSTEES = 7;
-const THRESHOLD = 4;
+const TOTAL_TRUSTEES = 3;
+const THRESHOLD = 2;
 
 function ensureDir(dirPath) {
   fs.mkdirSync(dirPath, { recursive: true });
@@ -156,10 +156,30 @@ async function main() {
     await votingContract.registerTrustees(trusteeAddresses, THRESHOLD)
   ).wait();
 
+  for (const trustee of trusteeConfigs) {
+    const data = JSON.parse(
+      fs.readFileSync(path.join(DKG_FOLDER, `${trustee.name}.json`), "utf8"),
+    );
+    if (!babyjub.inSubgroup([F.e(data.pk_share.x), F.e(data.pk_share.y)])) {
+      throw new Error("Trustee key is not in the prime-order subgroup");
+    }
+    await (
+      await votingContract.setTrusteePublicKey(
+        trustee.address,
+        data.pk_share.x,
+        data.pk_share.y,
+      )
+    ).wait();
+  }
+
   const poseidon = await buildPoseidon();
-  await (await votingContract.setElectionCryptoParams(
-    hashElectionId(poseidon, ELECTION_ID), publicKey.x, publicKey.y,
-  )).wait();
+  await (
+    await votingContract.setElectionCryptoParams(
+      hashElectionId(poseidon, ELECTION_ID),
+      publicKey.x,
+      publicKey.y,
+    )
+  ).wait();
   await (await votingContract.startElection()).wait();
 
   console.log("Setup completed.");

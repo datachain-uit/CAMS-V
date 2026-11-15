@@ -10,9 +10,10 @@ const MEASURE = path.join(ROOT, "scripts", "prepare_measure.js");
 const VARIABLE_CIRCUITS = [
   "VoteProofCombined",
   "TallyValidity",
+  "PartialDecryption",
 ];
 
-const FIXED_CIRCUIT = "PartialDecryption";
+
 
 const SCENARIOS = [
   { id: "S2", n: 256, q: 2, s: 1 },
@@ -88,17 +89,6 @@ function main() {
   ensureDir(metricsRoot);
 
   const summaryCsv = path.join(metricsRoot, "mode_b_setup_summary.csv");
-
-  // đo PartialDecryption 1 lần
-  const fixedDir = path.join(metricsRoot, "fixed_partial");
-  ensureDir(fixedDir);
-
-  run("node", [MEASURE, FIXED_CIRCUIT], {
-    env: {
-      ...process.env,
-      METRICS_DIR: fixedDir,
-    },
-  });
 
   for (const sc of SCENARIOS) {
     console.log("\n====================================");

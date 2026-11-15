@@ -228,7 +228,7 @@ class JsonArrayBatchWriter {
 }
 
 async function main() {
-  const NUM_VOTERS_TO_GENERATE = 10;
+  const NUM_VOTERS_TO_GENERATE = 1000;
   const BATCH_SIZE = 10000;
   const ELECTION_ID = "ELC2026";
 

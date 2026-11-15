@@ -27,7 +27,8 @@ input list and configures depth, candidate count and selection count together.
 
 ## Contract and application
 
-Registration configures election information, candidates, root, trustees and
+Registration configures election information, candidates, root, trustees with
+their DKG public-share keys, and
 the encryption key, then calls `startElection`. Election information, root,
 candidate list, election hash and encryption key are locked after activation
 and remain locked after the election ends. `epk` encodes the same coordinates
@@ -88,6 +89,9 @@ Expected results:
   proofless entry point: rejected without consuming the nullifier.
 - Valid proof: accepted once; replay and submission after election end rejected.
 - Election configuration: required before activation, locked afterward.
+
+Partial decryption and tally are repaired separately in [R3_FIX.md](R3_FIX.md).
+Activation now also checks that ballot and tally verifiers use the same rule.
 
 Witness failure tests print expected assertion/template errors. Successful
 completion ends with `Mode B R1 regression tests: PASS`. These checks do not

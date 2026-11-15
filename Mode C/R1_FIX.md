@@ -31,7 +31,7 @@ count and threshold.
 ## Election setup and approval
 
 `setElectionInfo` leaves the election Inactive. Registration configures the
-candidates, root, aggregator and trustees, then publishes the Poseidon election
+candidates, root, aggregator, trustees and their DKG public-share keys, then publishes the Poseidon election
 ID hash and encryption key through `setElectionCryptoParams`, and finally
 calls `startElection`. The election ID, candidate list, root, election hash,
 key, trustee list and threshold cannot change after activation or after ending.
@@ -96,7 +96,7 @@ Expected checks include:
   generation fails under the configured rules.
 - Modified public signals, invalid proof, payload mismatch, unavailable CID,
   malformed ciphertext and ciphertext mismatch: no signing call occurs.
-- One malicious signer below a 2-of-3 threshold cannot get an invalid ballot
+- One malicious signer below the configured threshold cannot get an invalid ballot
   through the collector or voting contract.
 - Missing/duplicate/unregistered signatures, unauthorized and legacy calls,
   changed payload/CID and cross-contract replay: rejected without consuming
@@ -106,6 +106,9 @@ Expected checks include:
 
 Expected witness failures print assertion/template errors; the final result
 must end with `Mode C R1 regression tests: PASS`.
+
+R3 decryption/tally changes are documented in [R3_FIX.md](R3_FIX.md). The R1
+regression follows the threshold of the installed tally circuit (default 4/7).
 
 Deploy new verifier and voting contracts and register again before running the
 application; old deployed bytecode, proofs and approval signatures are not

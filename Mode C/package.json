@@ -4,6 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "test:r3": "hardhat run scripts/test_r3.js",
+    "end": "hardhat run scripts/end_election.js --network localhost",
     "test:r1": "hardhat run scripts/test_r1.js",
     "register": "npx hardhat run test/register.js --network localhost",
     "vote": "npx hardhat run test/vote.js --network localhost",

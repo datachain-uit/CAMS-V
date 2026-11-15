@@ -406,17 +406,17 @@
       ]
     },
     "/home/phithong/zk-voting/CAMS-V/Mode A/contracts/E_Voting.sol": {
-      "lastModificationDate": 1794321699333,
-      "contentHash": "47542a67cd654662007f7eab672ad3db",
+      "lastModificationDate": 1794371127001,
+      "contentHash": "d54ba4a2b16bfc8d4b409668ecb37c6d",
       "sourceName": "contracts/E_Voting.sol",
       "solcConfig": {
         "version": "0.8.20",
         "settings": {
-          "evmVersion": "paris",
           "optimizer": {
-            "enabled": false,
+            "enabled": true,
             "runs": 200
           },
+          "evmVersion": "paris",
           "outputSelection": {
             "*": {
               "*": [
@@ -434,7 +434,8 @@
         }
       },
       "imports": [
-        "./PartialDecryptionVerifier.sol"
+        "./PartialDecryptionVerifier.sol",
+        "./TallyVerifier.sol"
       ],
       "versionPragmas": [
         "^0.8.0"
@@ -450,11 +451,11 @@
       "solcConfig": {
         "version": "0.8.20",
         "settings": {
-          "evmVersion": "paris",
           "optimizer": {
-            "enabled": false,
+            "enabled": true,
             "runs": 200
           },
+          "evmVersion": "paris",
           "outputSelection": {
             "*": {
               "*": [
@@ -480,17 +481,17 @@
       ]
     },
     "/home/phithong/zk-voting/CAMS-V/Mode A/contracts/PartialDecryptionVerifier.sol": {
-      "lastModificationDate": 1794323720623,
-      "contentHash": "0db79e4a3fb76f588b054436fd0bcf38",
+      "lastModificationDate": 1794578965592,
+      "contentHash": "68b7cd95828c9f1e264fc455bfe197fd",
       "sourceName": "contracts/PartialDecryptionVerifier.sol",
       "solcConfig": {
         "version": "0.8.20",
         "settings": {
-          "evmVersion": "paris",
           "optimizer": {
-            "enabled": false,
+            "enabled": true,
             "runs": 200
           },
+          "evmVersion": "paris",
           "outputSelection": {
             "*": {
               "*": [
@@ -522,11 +523,11 @@
       "solcConfig": {
         "version": "0.8.20",
         "settings": {
-          "evmVersion": "paris",
           "optimizer": {
-            "enabled": false,
+            "enabled": true,
             "runs": 200
           },
+          "evmVersion": "paris",
           "outputSelection": {
             "*": {
               "*": [
@@ -552,17 +553,17 @@
       ]
     },
     "/home/phithong/zk-voting/CAMS-V/Mode A/contracts/TallyValidityVerifier.sol": {
-      "lastModificationDate": 1794323698074,
-      "contentHash": "17728f8d1d2c8f9218c854252d062b0c",
+      "lastModificationDate": 1794578908643,
+      "contentHash": "9b757f560ce45a88308ce85dbdae1fc1",
       "sourceName": "contracts/TallyValidityVerifier.sol",
       "solcConfig": {
         "version": "0.8.20",
         "settings": {
-          "evmVersion": "paris",
           "optimizer": {
-            "enabled": false,
+            "enabled": true,
             "runs": 200
           },
+          "evmVersion": "paris",
           "outputSelection": {
             "*": {
               "*": [
@@ -588,17 +589,17 @@
       ]
     },
     "/home/phithong/zk-voting/CAMS-V/Mode A/contracts/TallyVerifier.sol": {
-      "lastModificationDate": 1774848034259,
-      "contentHash": "12cc3e704c3c5dd7a71e90a158c80e3b",
+      "lastModificationDate": 1794368739902,
+      "contentHash": "ac9049fac848b91f9e0350239368b0b1",
       "sourceName": "contracts/TallyVerifier.sol",
       "solcConfig": {
         "version": "0.8.20",
         "settings": {
-          "evmVersion": "paris",
           "optimizer": {
-            "enabled": false,
+            "enabled": true,
             "runs": 200
           },
+          "evmVersion": "paris",
           "outputSelection": {
             "*": {
               "*": [
@@ -619,24 +620,24 @@
         "./TallyValidityVerifier.sol"
       ],
       "versionPragmas": [
-        ">=0.7.0 <0.9.0"
+        "^0.8.20"
       ],
       "artifacts": [
         "TallyVerifierOnChain"
       ]
     },
     "/home/phithong/zk-voting/CAMS-V/Mode A/contracts/VoteProofCombinedVerifier.sol": {
-      "lastModificationDate": 1794323655730,
-      "contentHash": "b2c95da2755fa0a5c69e9dbe547a0224",
+      "lastModificationDate": 1794578844555,
+      "contentHash": "e338de5534d04d79dd4307df345fafa6",
       "sourceName": "contracts/VoteProofCombinedVerifier.sol",
       "solcConfig": {
         "version": "0.8.20",
         "settings": {
-          "evmVersion": "paris",
           "optimizer": {
-            "enabled": false,
+            "enabled": true,
             "runs": 200
           },
+          "evmVersion": "paris",
           "outputSelection": {
             "*": {
               "*": [

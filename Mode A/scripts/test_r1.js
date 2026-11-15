@@ -118,6 +118,13 @@ async function main() {
     await contract.epk(),
     ethers.AbiCoder.defaultAbiCoder().encode(["uint256", "uint256"], [x, y]),
   );
+  const setupTrustees = (await ethers.getSigners()).slice(0, 3);
+  await (
+    await contract.registerTrustees(setupTrustees.map((t) => t.address))
+  ).wait();
+  for (const trustee of setupTrustees) {
+    await (await contract.setTrusteePublicKey(trustee.address, x, y)).wait();
+  }
   await (await contract.startElection()).wait();
   for (const change of [
     () => contract.setElectionInfo("other", "other", 0, 99),
@@ -303,6 +310,7 @@ async function main() {
       "scripts/prepare.js",
       "circuits/VoteProofCombined.circom",
       "circuits/TallyValidity.circom",
+      "circuits/PartialDecryption.circom",
       "scripts/gen_voter.js",
       "scripts/prepare_voters.js",
       "test/register.js",

@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const { spawnSync } = require("child_process");
+const { verifierSource } = require("../utils/verifierSource");
 
 function run(cmd, args, opts = {}) {
   console.log(`\n$ ${cmd} ${args.join(" ")}`);
@@ -100,13 +101,9 @@ function buildOneCircuit({
     ]);
     ensureFile(solFile);
 
-    let solContent = fs.readFileSync(solFile, "utf8");
-    solContent = solContent.replace(
-      /contract Groth16Verifier/,
-      `contract ${verifierName}`,
-    );
-    solContent = solContent.replace(/[ \t]+$/gm, "");
-
+    const solContent = verifierSource(fs.readFileSync(solFile, "utf8"), circuitName,
+      JSON.parse(fs.readFileSync(vkey, "utf8")).nPublic,
+      fs.readFileSync(circuitFile, "utf8"));
     fs.writeFileSync(solFile, solContent, "utf8");
     console.log(`Solidity contract exported to ${solFile}`);
   }

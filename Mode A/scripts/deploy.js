@@ -13,12 +13,8 @@ async function main() {
   const evoting = await EVoting.deploy();
   await evoting.waitForDeployment();
 
-  const Tally = await hre.ethers.getContractFactory("TallyVerifierOnChain");
-  const tally = await Tally.deploy();
-  await tally.waitForDeployment();
-
   const votingAddress = await evoting.getAddress();
-  const tallyAddress = await tally.getAddress();
+  const tallyAddress = await evoting.tallyVerifier();
 
   fs.mkdirSync(path.dirname(DEPLOYMENT_FILE), { recursive: true });
   fs.writeFileSync(

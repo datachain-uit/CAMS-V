@@ -2,7 +2,10 @@ const fs = require("fs");
 const path = require("path");
 const { spawnSync } = require("child_process");
 
-const NETWORK = process.argv[2] || "localhost";
+// Usage: node scripts/run_all.js [network] [--from-deploy]
+const args = process.argv.slice(2);
+const FROM_DEPLOY = args.includes("--from-deploy");
+const NETWORK = args.filter((arg) => arg !== "--from-deploy")[0] || "localhost";
 
 const ROOT_DIR = path.resolve(__dirname, "..");
 const BLOCKCHAIN_CONFIG_PATH = path.join(ROOT_DIR, "configs", "blockchain.js");
@@ -11,7 +14,7 @@ const DEPLOYMENT_FILE = path.join(ROOT_DIR, "data", "deployments.json");
 const CIRCUITS = [
   "VoteProofCombined",
   "TallyValidity",
-  // "PartialDecryption",
+  "PartialDecryption",
 ];
 
 const SYSTEM_SCRIPTS = [
@@ -79,7 +82,9 @@ function updateBlockchainConfig(votingAddress, tallyAddress) {
 async function main() {
   ensureFileExists(BLOCKCHAIN_CONFIG_PATH);
 
-  runCommand("node", ["scripts/circom.js", ...CIRCUITS]);
+  if (!FROM_DEPLOY) {
+    runCommand("node", ["scripts/circom.js", ...CIRCUITS]);
+  }
 
   console.log(`Network: ${NETWORK}`);
 
@@ -102,6 +107,9 @@ async function main() {
   runCommand("node", ["scripts/prepare_voters.js"]);
 
   for (const script of SYSTEM_SCRIPTS) {
+    if (script === "scripts/prepare_aggregation.js") {
+      runCommand("npx", ["hardhat", "run", "scripts/end_election.js", "--network", NETWORK]);
+    }
     runCommand("npx", ["hardhat", "run", script, "--network", NETWORK]);
   }
 

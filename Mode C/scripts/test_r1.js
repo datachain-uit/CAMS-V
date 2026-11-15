@@ -103,8 +103,9 @@ async function main() {
     return result;
   }
 
-  const [admin, t1, t2, t3, outsider] = await ethers.getSigners();
-  const trustees = [t1, t2, t3];
+  const signers = await ethers.getSigners();
+  const [admin, t1, t2, t3] = signers;
+  const outsider = signers.at(-1);
   const partial = await (await ethers.getContractFactory("PartialDecryptionVerifier")).deploy();
   const combined = await (await ethers.getContractFactory("VoteProofCombinedVerifier")).deploy();
   await partial.waitForDeployment();
@@ -112,6 +113,9 @@ async function main() {
   const factory = await ethers.getContractFactory("E_Voting");
   const contract = await factory.deploy(partial.target, combined.target);
   await contract.waitForDeployment();
+  const tally = await ethers.getContractAt("TallyVerifierOnChain", await contract.tallyVerifier());
+  const requiredThreshold = Number(await tally.circuitThreshold());
+  const trustees = signers.slice(1, requiredThreshold + 4);
   await assert.rejects(contract.startElection(), /Election not configured/);
   await (await contract.setElectionInfo("ELC2026", "R1 test", 0, 9999999999)).wait();
   await assert.rejects(contract.setElectionInfo("ELC2026", "reset", 0, 99), /already configured/);
@@ -126,7 +130,8 @@ async function main() {
   await assert.rejects(contract.startElection(), /Trustees not initialized/);
   await assert.rejects(contract.registerTrustees([t1.address, t1.address], 2), /Duplicate trustee/);
   await assert.rejects(contract.registerTrustees([t1.address], 0), /Invalid threshold/);
-  await (await contract.registerTrustees(trustees.map(t => t.address), 2)).wait();
+  await (await contract.registerTrustees(trustees.map(t => t.address), requiredThreshold)).wait();
+  for (const trustee of trustees) await (await contract.setTrusteePublicKey(trustee.address, x, y)).wait();
   await (await contract.startElection()).wait();
   const changes = [
     () => contract.setElectionInfo("other", "other", 0, 99),
@@ -241,7 +246,7 @@ async function main() {
   assert.equal(signCalls, 0, "Rejected ballots must never reach signing");
   console.log("PASS: modified signals, invalid proof, payload/CID mismatch and unavailable CID rejected before signing");
 
-  // One malicious trustee cannot obtain a threshold for an unofficial root.
+  // One malicious trustee cannot obtain the configured threshold for an unofficial root.
   const config = { deadlineMs: 10000, seed: 2026,
     defaultTrustee: { behavior: "NORMAL", delayMs: 0, jitterMs: 0 }, trustees: {} };
   const malicious = packet(fakeRoot);
@@ -252,14 +257,15 @@ async function main() {
     try { return { status: "APPROVED", signature: await approve(requestPacket) }; }
     catch (error) { return { status: "REJECTED", error: error.message }; }
   } }));
-  const refused = await collectApprovals({ pool, packet: malicious, threshold: 2, config, voteIndex: 0 });
+  const refused = await collectApprovals({ pool, packet: malicious, threshold: requiredThreshold, config, voteIndex: 0 });
   await refused.drained;
   assert.equal(refused.status, "INSUFFICIENT_APPROVALS");
   await assert.rejects(send(malicious, [maliciousSignature]), /Not enough signatures/);
   assert.equal(signCalls, 0);
 
   const timings = {};
-  const signatures = [await approvers[0](p, timings), await approvers[1](p)];
+  const signatures = [];
+  for (let i = 0; i < requiredThreshold; i++) signatures.push(await approvers[i](p, i === 0 ? timings : {}));
   assert(timings.verifyTimeMs >= 0 && timings.digestTimeMs >= 0 && timings.signTimeMs >= 0);
   const expectedDigest = ethers.keccak256(ethers.AbiCoder.defaultAbiCoder().encode(
     ["string", "bytes32", "uint256", "uint256", "uint256", "bytes32", "bytes32", "bytes32", "uint256", "address"],
@@ -269,9 +275,9 @@ async function main() {
   assert.equal(await contract.getVoteApprovalDigest(p.votePayload.nullifier, p.votePayload.hashCipherAll, p.votePayload.cid), expectedDigest);
   await assert.rejects(send(p, []), /Not enough signatures/);
   await assert.rejects(send(p, signatures.slice(0, 1)), /Not enough signatures/);
-  await assert.rejects(send(p, [signatures[0], signatures[0]]), /Duplicate trustee signatures/);
+  await assert.rejects(send(p, Array(requiredThreshold).fill(signatures[0])), /Duplicate trustee signatures/);
   const outsiderSig = await outsider.signMessage(ethers.getBytes(expectedDigest));
-  await assert.rejects(send(p, [signatures[0], outsiderSig]), /Signer not trustee/);
+  await assert.rejects(send(p, [...signatures.slice(0, requiredThreshold-1), outsiderSig]), /Signer not trustee/);
   await assert.rejects(send(p, signatures, contract.connect(outsider)), /Not authorized/);
   for (const field of ["nullifier", "hashCipherAll", "cid"]) {
     const tampered = structuredClone(p);
@@ -286,7 +292,8 @@ async function main() {
   await (await second.addCandidate("A")).wait();
   await (await second.addCandidate("B")).wait();
   await (await second.setElectionCryptoParams(electionHash, x, y)).wait();
-  await (await second.registerTrustees(trustees.map(t => t.address), 2)).wait();
+  await (await second.registerTrustees(trustees.map(t => t.address), requiredThreshold)).wait();
+  for (const trustee of trustees) await (await second.setTrusteePublicKey(trustee.address, x, y)).wait();
   await (await second.startElection()).wait();
   await assert.rejects(send(p, signatures, second), /Signer not trustee/);
   for (const fragment of ["submitVote(bytes32,bytes32,string)", "submitVoteWithProof(uint256[2],uint256[2][2],uint256[2],uint256[6],bytes32,bytes32,string)"]) {
@@ -314,7 +321,7 @@ async function main() {
 
   const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "mode-c-prepare-"));
   try {
-    for (const file of ["scripts/prepare.js", "circuits/VoteProofCombined.circom", "circuits/TallyValidity.circom", "scripts/gen_voter.js", "scripts/prepare_voters.js", "test/register.js", "test/vote.js", "test/partial.js", "test/tally.js", "test/aggregate.js"]) {
+    for (const file of ["scripts/prepare.js", "circuits/VoteProofCombined.circom", "circuits/TallyValidity.circom", "circuits/PartialDecryption.circom", "scripts/gen_voter.js", "scripts/prepare_voters.js", "test/register.js", "test/vote.js", "test/partial.js", "test/tally.js", "test/aggregate.js"]) {
       const dest = path.join(fixture, file);
       fs.mkdirSync(path.dirname(dest), { recursive: true });
       fs.copyFileSync(path.join(rootDir, file), dest);

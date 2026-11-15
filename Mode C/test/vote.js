@@ -83,8 +83,8 @@ const VOTES_TO_SIMULATE = 101;
 
 const VOTE_BATCH_SIZE = 2000;
 
-const TOTAL_TRUSTEES = 7;
-const THRESHOLD = 4;
+const TOTAL_TRUSTEES = 3;
+const THRESHOLD = 2;
 
 const DRAIN_TIMEOUT_MS = Math.max(30000, experiment.deadlineMs + 5000);
 

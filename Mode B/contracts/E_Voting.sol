@@ -2,13 +2,13 @@
 pragma solidity ^0.8.0;
 
 import "./PartialDecryptionVerifier.sol";
+import "./TallyVerifier.sol";
 import "./VoteProofCombinedVerifier.sol";
 
 contract E_Voting {
     address public admin;
-
-    PartialDecryptionVerifier public partialVerifier;
-    VoteProofCombinedVerifier public combinedVerifier;
+    PartialDecryptionVerifier public immutable partialVerifier;
+    VoteProofCombinedVerifier public immutable combinedVerifier;
 
     enum ElectionStatus {
         Inactive,
@@ -19,21 +19,16 @@ contract E_Voting {
     struct ElectionInfo {
         string electionId;
         string name;
-        uint256 startDate;
-        uint256 endDate;
+        uint startDate;
+        uint endDate;
         ElectionStatus status;
         bytes32 merkleRoot;
     }
 
     struct Candidate {
-        uint256 id;
+        uint id;
         string name;
-        uint256 voteCount;
-    }
-
-    struct PartialDecryption {
-        uint256[2][] D_points;
-        bool verified;
+        uint voteCount;
     }
 
     ElectionInfo public info;
@@ -47,22 +42,9 @@ contract E_Voting {
     uint256 public constant SNARK_SCALAR_FIELD =
         21888242871839275222246405745257275088548364400416034343698204186575808495617;
 
-    bytes32 public hashAllOnChain;
-    address public aggregator;
-
-    uint256 public thresholdCount;
-    uint256 public constant minRequired = 2;
-
-    mapping(bytes32 => bool) public isNullifierUsed;
-    mapping(address => bool) public isTrustee;
-    mapping(address => uint256) public trusteeID;
-    mapping(address => bool) public lastVerifyPassed;
-    mapping(address => bool) public hasPublished;
-
     event ElectionCreated(string electionId, string name);
-    event ElectionEnded();
     event MerkleRootUpdated(bytes32 root);
-    event CandidateAdded(uint256 id, string name);
+    event CandidateAdded(uint id, string name);
     event EpkPublished(bytes epk);
     event ElectionCryptoParamsPublished(uint256 electionHash, uint256 epkX, uint256 epkY);
     event ElectionStarted();
@@ -71,28 +53,13 @@ contract E_Voting {
         bytes32 indexed hashCipher,
         string cid
     );
-    event HashAllOnChainPublished(bytes32 hashAllOnChain);
-
-    event TrusteeRegistered(address indexed trustee);
-    event PartialDecryptionVerified(address indexed trustee);
-    event PartialDecryptionFailed(address trustee);
-    event PartialDecryptionSubmitted(
-        address indexed trustee,
-        uint256[2][] D_points
-    );
-    event AllTrusteesAgreed();
-
-    event CipherTotalPublished(
-        uint256 indexed candidateId,
-        uint256[2] C1_total,
-        uint256[2] C2_total
-    );
-
-    event VoteProofCombinedVerified(
-        address indexed voter,
-        bytes32 indexed nullifier,
-        bytes32 indexed hashCipherAll
-    );
+    constructor(address partialAddress, address combinedAddress) {
+        require(partialAddress != address(0) && combinedAddress != address(0), "Invalid verifier");
+        partialVerifier = PartialDecryptionVerifier(partialAddress);
+        combinedVerifier = VoteProofCombinedVerifier(combinedAddress);
+        admin = msg.sender;
+        tallyVerifier = new TallyVerifierOnChain();
+    }
 
     modifier onlyAdmin() {
         require(msg.sender == admin, "Not authorized");
@@ -119,20 +86,11 @@ contract E_Voting {
         _;
     }
 
-    constructor(address _partialVerifier, address _combinedVerifier) {
-        require(_partialVerifier != address(0), "invalid partial verifier");
-        require(_combinedVerifier != address(0), "invalid combined verifier");
-
-        admin = msg.sender;
-        partialVerifier = PartialDecryptionVerifier(_partialVerifier);
-        combinedVerifier = VoteProofCombinedVerifier(_combinedVerifier);
-    }
-
     function setElectionInfo(
         string memory _id,
         string memory _name,
-        uint256 _start,
-        uint256 _end
+        uint _start,
+        uint _end
     ) public onlyAdmin onlyConfiguration {
         require(!electionConfigured, "Election already configured");
         require(bytes(_id).length > 0 && _end > _start, "Invalid election info");
@@ -148,10 +106,17 @@ contract E_Voting {
         emit ElectionCreated(_id, _name);
     }
 
+    event ElectionEnded();
+
     function startElection() external onlyAdmin onlyConfiguration {
         require(electionConfigured && cryptoParamsConfigured, "Election not configured");
         require(info.merkleRoot != bytes32(0), "Merkle root not configured");
         require(candidates.length > 0, "No candidates");
+        require(trusteeKeysConfigured == 3, "Trustee keys not configured");
+        require(partialVerifier.boundPublicSignalCount() == 4 + 4 * candidates.length, "Partial circuit dimensions");
+        require(tallyVerifier.boundPublicSignalCount() == 5 + 7 * candidates.length, "Tally circuit dimensions");
+        require(combinedVerifier.circuitSelections() == selectionsPerBallot() &&
+            combinedVerifier.circuitCandidates() == candidates.length, "Vote/tally rule mismatch");
         info.status = ElectionStatus.Active;
         emit ElectionStarted();
     }
@@ -200,77 +165,11 @@ contract E_Voting {
         _setEpk(x, y);
     }
 
-    function getCandidateCount() public view returns (uint256) {
+    function getCandidateCount() public view returns (uint) {
         return candidates.length;
     }
 
-    function publishHashAllOnChain(bytes32 _hashAllOnChain) external onlyAdmin {
-        require(hashAllOnChain == 0x0, "Already published");
-        hashAllOnChain = _hashAllOnChain;
-        emit HashAllOnChainPublished(_hashAllOnChain);
-    }
-
-    function registerTrustees(
-        address[3] calldata _trustees
-    ) external onlyAdmin {
-        require(thresholdCount == 0, "Already initialized");
-
-        for (uint256 i = 0; i < 3; i++) {
-            isTrustee[_trustees[i]] = true;
-            trusteeID[_trustees[i]] = i + 1;
-            emit TrusteeRegistered(_trustees[i]);
-        }
-    }
-
-    function verifyPartialProof(
-        uint256[2] calldata pA,
-        uint256[2][2] calldata pB,
-        uint256[2] calldata pC,
-        uint256[1] calldata pubSignals
-    ) external onlyTrustee {
-        bool ok = partialVerifier.verifyProof(pA, pB, pC, pubSignals);
-        require(ok, "Invalid partial proof");
-
-        lastVerifyPassed[msg.sender] = true;
-        emit PartialDecryptionVerified(msg.sender);
-    }
-
-    function publishPartialDecryption(
-        uint256[2][] calldata D_points
-    ) external onlyTrustee {
-        require(lastVerifyPassed[msg.sender], "Proof not verified");
-        require(!hasPublished[msg.sender], "Already published");
-        require(D_points.length > 0, "Empty D_points");
-
-        hasPublished[msg.sender] = true;
-        lastVerifyPassed[msg.sender] = false;
-
-        unchecked {
-            thresholdCount++;
-        }
-
-        emit PartialDecryptionSubmitted(msg.sender, D_points);
-
-        if (thresholdCount >= minRequired) {
-            emit AllTrusteesAgreed();
-        }
-    }
-
-    function setAggregator(address _aggregator) external onlyAdmin {
-        require(_aggregator != address(0), "invalid aggregator");
-        aggregator = _aggregator;
-    }
-
-    function publishAllCipherTotals(
-        uint256[2][] calldata C1_list,
-        uint256[2][] calldata C2_list
-    ) external onlyAggregator {
-        require(C1_list.length == C2_list.length, "Length mismatch");
-
-        for (uint256 i = 0; i < C1_list.length; i++) {
-            emit CipherTotalPublished(i + 1, C1_list[i], C2_list[i]);
-        }
-    }
+    mapping(bytes32 => bool) public isNullifierUsed;
 
     function verifyVoteProofCombined(
         uint256[2] calldata pA,
@@ -308,32 +207,211 @@ contract E_Voting {
         bool ok = combinedVerifier.verifyProof(pA, pB, pC, pubSignals);
         require(ok, "Invalid combined proof");
 
+        require(acceptedVoteCount < type(uint32).max, "Vote capacity reached");
+        acceptedVoteCount++;
         isNullifierUsed[_nullifier] = true;
 
         // emit VoteProofCombinedVerified(msg.sender, _nullifier, _hashCipherAll);
         emit VotePublished(_nullifier, _hashCipherAll, _cid);
     }
 
+
+    uint256 public constant SUBGROUP_ORDER =
+        2736030358979909402780800718157159386076813972158567259200215660948447373041;
+    TallyVerifierOnChain public immutable tallyVerifier;
+    uint256 public acceptedVoteCount;
+    uint256 public thresholdCount;
+    uint256 public constant minRequired = 2;
+    uint256 public trusteeKeysConfigured;
+    bool public trusteesConfigured;
+    bool public totalsPublished;
     bool public resultRevealed;
+    bytes32 public hashAllOnChain;
+    address public aggregator;
+    mapping(address => bool) public isTrustee;
+    address[3] public registeredTrustees;
+    mapping(address => uint256) public trusteeID;
+    struct Point { uint256 x; uint256 y; }
+    mapping(address => Point) public trusteePublicKeys;
+    mapping(address => bool) public trusteeKeyConfigured;
+    mapping(address => bool) public hasPublished;
+    mapping(address => mapping(uint256 => Point)) public partialDecryptions;
+    Point[] public c1Totals;
+    Point[] public c2Totals;
 
-    event ResultRevealed(uint indexed candidateId, uint voteCount);
-    event AllResultsRevealed(uint[] counts);
+    event TrusteeRegistered(address indexed trustee);
+    event TrusteePublicKeyPublished(address indexed trustee, uint256 x, uint256 y);
+    event PartialDecryptionSubmitted(address indexed trustee, uint256[2][] D_points);
+    event AllTrusteesAgreed();
+    event CipherTotalPublished(uint256 indexed candidateId, uint256[2] C1_total, uint256[2] C2_total);
+    event HashAllOnChainPublished(bytes32 hashAllOnChain);
+    event ResultRevealed(uint256 indexed candidateId, uint256 voteCount);
+    event AllResultsRevealed(uint256[] counts);
 
-    function revealResults(uint[] calldata counts) external onlyAdmin {
-        // require(info.status == ElectionStatus.Ended, "Election not ended");
-        require(
-            thresholdCount >= minRequired,
-            "Not enough partial decryptions"
-        );
-        // require(!resultRevealed, "Results already revealed");
-        require(counts.length == candidates.length, "Length mismatch");
+    modifier onlyEnded() {
+        require(info.status == ElectionStatus.Ended, "Election not ended");
+        _;
+    }
 
-        for (uint i = 0; i < counts.length; i++) {
-            candidates[i].voteCount = counts[i];
-            emit ResultRevealed(i + 1, counts[i]);
+    function registerTrustees(address[3] calldata trustees) external onlyAdmin onlyConfiguration {
+        require(!trusteesConfigured, "Already initialized");
+        trusteesConfigured = true;
+        for (uint256 i = 0; i < 3; i++) {
+            address trustee = trustees[i];
+            require(trustee != address(0) && !isTrustee[trustee], "Invalid or duplicate trustee");
+            isTrustee[trustee] = true;
+            trusteeID[trustee] = i + 1;
+            registeredTrustees[i] = trustee;
+            emit TrusteeRegistered(trustee);
         }
+    }
 
+    function setTrusteePublicKey(address trustee, uint256 x, uint256 y) external onlyAdmin onlyConfiguration {
+        require(isTrustee[trustee], "Not trustee");
+        _checkPoint(x, y);
+        require(x != 0 || y != 1, "Identity trustee key");
+        if (!trusteeKeyConfigured[trustee]) {
+            trusteeKeyConfigured[trustee] = true;
+            trusteeKeysConfigured++;
+        }
+        trusteePublicKeys[trustee] = Point(x, y);
+        emit TrusteePublicKeyPublished(trustee, x, y);
+    }
+
+    function setAggregator(address account) external onlyAdmin onlyConfiguration {
+        require(account != address(0), "Invalid aggregator");
+        aggregator = account;
+    }
+
+    function publishHashAllOnChain(bytes32 hash) external onlyAdmin onlyEnded {
+        require(hashAllOnChain == bytes32(0), "Already published");
+        hashAllOnChain = hash;
+        emit HashAllOnChainPublished(hash);
+    }
+
+    function _checkPoint(uint256 x, uint256 y) internal pure {
+        uint256 p = SNARK_SCALAR_FIELD;
+        require(x < p && y < p, "Noncanonical point");
+        uint256 xx = mulmod(x, x, p);
+        uint256 yy = mulmod(y, y, p);
+        require(addmod(mulmod(168700, xx, p), yy, p) ==
+            addmod(1, mulmod(168696, mulmod(xx, yy, p), p), p), "Point not on curve");
+    }
+
+    // Totals are supplied by the configured aggregator; this freezes their
+    // meaning for every subsequent proof. Aggregation itself remains trusted.
+    function publishAllCipherTotals(uint256[2][] calldata C1, uint256[2][] calldata C2)
+        external onlyAggregator onlyEnded
+    {
+        require(!totalsPublished, "Totals already published");
+        require(C1.length == candidates.length && C2.length == candidates.length, "Length mismatch");
+        totalsPublished = true;
+        for (uint256 j = 0; j < candidates.length; j++) {
+            _checkPoint(C1[j][0], C1[j][1]);
+            _checkPoint(C2[j][0], C2[j][1]);
+            c1Totals.push(Point(C1[j][0], C1[j][1]));
+            c2Totals.push(Point(C2[j][0], C2[j][1]));
+            emit CipherTotalPublished(j + 1, C1[j], C2[j]);
+        }
+    }
+
+    function decryptionContext() public view returns (uint256) {
+        return uint256(keccak256(abi.encode(
+            "CAMS-V:R3", block.chainid, address(this), electionHash
+        ))) % SNARK_SCALAR_FIELD;
+    }
+
+    function submitPartialDecryption(
+        uint256[2] calldata a, uint256[2][2] calldata b, uint256[2] calldata c,
+        uint256 binding, uint256[2][] calldata D
+    ) external onlyTrustee onlyEnded {
+        require(totalsPublished, "Totals not published");
+        require(!resultRevealed, "Results already revealed");
+        require(!hasPublished[msg.sender], "Already published");
+        uint256 n = candidates.length;
+        require(D.length == n, "Length mismatch");
+        uint256[] memory signals = new uint256[](4 + 4 * n);
+        signals[0] = binding;
+        signals[1] = decryptionContext();
+        signals[2] = trusteePublicKeys[msg.sender].x;
+        signals[3] = trusteePublicKeys[msg.sender].y;
+        for (uint256 j = 0; j < n; j++) {
+            signals[4 + j] = c1Totals[j].x;
+            signals[4 + n + j] = c1Totals[j].y;
+            signals[4 + 2*n + j] = D[j][0];
+            signals[4 + 3*n + j] = D[j][1];
+        }
+        // Four arrays of n plus PK/domain/output = 4 + 4*n.
+        require(partialVerifier.verifyBoundProof(a, b, c, signals), "Invalid partial proof");
+        hasPublished[msg.sender] = true;
+        for (uint256 j = 0; j < n; j++) partialDecryptions[msg.sender][j] = Point(D[j][0], D[j][1]);
+        thresholdCount++;
+        emit PartialDecryptionSubmitted(msg.sender, D);
+        if (thresholdCount >= minRequired) emit AllTrusteesAgreed();
+    }
+
+    function _inverse(uint256 value) internal view returns (uint256 result) {
+        bytes memory input = abi.encode(uint256(32), uint256(32), uint256(32),
+            value, SUBGROUP_ORDER - 2, SUBGROUP_ORDER);
+        (bool ok, bytes memory output) = address(5).staticcall(input);
+        require(ok && output.length == 32, "Inverse failed");
+        result = abi.decode(output, (uint256));
+    }
+
+    function lagrangeWeights(address[2] calldata trustees) public view returns (uint256[2] memory w) {
+        require(trustees[0] != trustees[1], "Duplicate trustees");
+        uint256 x = trusteeID[trustees[0]];
+        uint256 y = trusteeID[trustees[1]];
+        require(x > 0 && y > 0, "Not trustee");
+        uint256 q = SUBGROUP_ORDER;
+        w[0] = mulmod(q-y, _inverse(addmod(x, q-y, q)), q);
+        w[1] = mulmod(q-x, _inverse(addmod(y, q-x, q)), q);
+    }
+
+    function selectionsPerBallot() public view returns (uint256) {
+        return tallyVerifier.circuitSelections();
+    }
+
+    function decryptionThreshold() public pure returns (uint256) {
+        return minRequired;
+    }
+
+    function revealResults(
+        uint256[] calldata counts, address[2] calldata trustees,
+        uint256[2] calldata a, uint256[2][2] calldata b, uint256[2] calldata c,
+        uint256 binding
+    ) external onlyAdmin onlyEnded {
+        require(!resultRevealed, "Results already revealed");
+        require(totalsPublished && thresholdCount >= minRequired, "Not enough partial decryptions");
+        require(hasPublished[trustees[0]] && hasPublished[trustees[1]], "Missing trustee partial");
+        require(counts.length == candidates.length, "Length mismatch");
+        uint256[2] memory weights = lagrangeWeights(trustees);
+        uint256 n = candidates.length;
+        uint256[] memory signals = new uint256[](5 + 7*n);
+        uint256 countSum;
+        signals[0] = binding;
+        signals[1] = decryptionContext();
+        signals[2] = acceptedVoteCount;
+        for (uint256 j = 0; j < n; j++) {
+            require(counts[j] <= acceptedVoteCount, "Count exceeds ballots");
+            countSum += counts[j];
+            signals[3 + j] = c2Totals[j].x;
+            signals[3 + n + j] = c2Totals[j].y;
+            for (uint256 i = 0; i < 2; i++) {
+                signals[3 + 2*n + 2*j + i] = partialDecryptions[trustees[i]][j].x;
+                signals[3 + 4*n + 2*j + i] = partialDecryptions[trustees[i]][j].y;
+            }
+            signals[5 + 6*n + j] = counts[j];
+        }
+        signals[3 + 6*n] = weights[0];
+        signals[4 + 6*n] = weights[1];
+        require(countSum == acceptedVoteCount * selectionsPerBallot(), "Count sum mismatch");
+        require(tallyVerifier.verifyBoundProof(a, b, c, signals), "Invalid tally proof");
         resultRevealed = true;
+        for (uint256 j = 0; j < n; j++) {
+            candidates[j].voteCount = counts[j];
+            emit ResultRevealed(j + 1, counts[j]);
+        }
         emit AllResultsRevealed(counts);
     }
 }

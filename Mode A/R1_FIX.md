@@ -1,9 +1,10 @@
 # Mode A: R1 repair and regression checks
 
-Mode A keeps proof verification in the CA. The contract accepts ballots only
+Mode A keeps ballot proof verification in the CA. The contract accepts ballots only
 from the admin/CA, so this repair assumes the CA runs the updated acceptance
 code with its trusted local verification key. It does not provide on-chain
-proof verification or protection against a malicious CA.
+ballot proof verification or protection against a malicious CA. Partial
+decryption/tally verification is repaired separately in [R3_FIX.md](R3_FIX.md).
 
 ## Circuit
 
@@ -30,7 +31,7 @@ generating other instances.
 Registration now follows:
 
 1. Set election information (status remains Inactive).
-2. Configure candidates, Merkle root, roles and trustees.
+2. Configure candidates, Merkle root, roles, trustees and their DKG public-share keys.
 3. Store the Poseidon election ID hash and encryption key coordinates with
    `setElectionCryptoParams`. `epk` is the ABI encoding of these same coordinates.
 4. Call `startElection`, which locks election information, candidates, root and

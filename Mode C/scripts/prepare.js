@@ -125,6 +125,9 @@ function main() {
       "circuits/VoteProofCombined.circom",
       "VoteProofCombined.circom",
     ]),
+    partialDecryption: findFirstExisting(projectRoot, [
+      "circuits/PartialDecryption.circom",
+    ]),
     tallyValidity: findFirstExisting(projectRoot, [
       "circuits/TallyValidity.circom",
       "TallyValidity.circom",
@@ -173,24 +176,28 @@ function main() {
     ),
   );
 
-  updateFile(files.tallyValidity, (content) => {
-    let next = content;
-
-    next = replaceOrFail(
-      next,
-      /component\s+main\s*=\s*BatchTallyValidity\(\s*(\d+)\s*,\s*\d+\s*\)\s*;/,
-      `component main = BatchTallyValidity(${threshold}, ${numCandidates});`,
+  updateFile(files.tallyValidity, (content) =>
+    replaceOrFail(
+      content,
+      /component\s+main\s*(?:\{\s*public\s*\[[^\]]*\]\s*\})?\s*=\s*BatchTallyValidity\(\s*\d+\s*,\s*\d+(?:\s*,\s*\d+)?\s*\)\s*;/,
+      `component main {public [context, maxVotes, C2x, C2y, Dx, Dy, lambda, counts]} = BatchTallyValidity(${threshold}, ${numCandidates}, ${numSelections});`,
       files.tallyValidity,
-    );
-
-    return next;
-  });
+    ),
+  );
+  updateFile(files.partialDecryption, (content) =>
+    replaceOrFail(
+      content,
+      /component\s+main\s*\{\s*public\s*\[[^\]]*\]\s*\}\s*=\s*PartialDecryptionProof\(\s*\d+\s*\)\s*;/,
+      `component main {public [context, PKx, PKy, C1x, C1y, Dx, Dy]} = PartialDecryptionProof(${numCandidates});`,
+      files.partialDecryption,
+    ),
+  );
 
   updateFile(files.genVoter, (content) =>
     replaceOrFail(
       content,
-      /const\s+NUM_VOTERS_TO_GENERATE\s*=\s*\d+\s*;/,
-      `const NUM_VOTERS_TO_GENERATE = ${numVoters};`,
+      /^([ \t]*)const\s+NUM_VOTERS_TO_GENERATE\s*=\s*\d+\s*;/m,
+      `$1const NUM_VOTERS_TO_GENERATE = ${numVoters};`,
       files.genVoter,
     ),
   );
@@ -319,7 +326,7 @@ function main() {
     return next;
   });
 
-    updateFile(files.aggregate, (content) => {
+  updateFile(files.aggregate, (content) => {
     let next = content;
 
     next = replaceOrFail(

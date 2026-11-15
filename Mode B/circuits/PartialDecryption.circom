@@ -1,47 +1,43 @@
 pragma circom 2.1.5;
 
-include "circomlib/circuits/babyjub.circom";
-include "circomlib/circuits/escalarmulfix.circom";
-include "circomlib/circuits/escalarmulany.circom";
-include "circomlib/circuits/bitify.circom";
+include "./DecryptionPrimitives.circom";
+include "circomlib/circuits/poseidon.circom";
 
-template PartialDecryptionProof() {
-    signal input C1x;
-    signal input C1y;
-
-    signal input D_ix;
-    signal input D_iy;
-
+template PartialDecryptionProof(nCandidates) {
+    signal input context;
     signal input PKx;
     signal input PKy;
-
+    signal input C1x[nCandidates];
+    signal input C1y[nCandidates];
+    signal input Dx[nCandidates];
+    signal input Dy[nCandidates];
     signal input s_i;
+    signal output binding;
 
-    signal output valid;
-
-    // PK_i = s_i * G
+    component scalar = CanonicalScalar();
+    scalar.value <== s_i;
     component pbk = BabyPbk();
     pbk.in <== s_i;
-
     PKx === pbk.Ax;
     PKy === pbk.Ay;
+    component domain = Poseidon(2);
+    domain.inputs[0] <== context;
+    domain.inputs[1] <== s_i;
+    binding <== domain.out;
 
-    // D_i = s_i * C1
-    component bits = Num2Bits(253);
-    bits.in <== s_i;
-
-    component mul2 = EscalarMulAny(253);
-    for (var i = 0; i < 253; i++) {
-        mul2.e[i] <== bits.out[i];
+    component points[nCandidates];
+    component decrypt[nCandidates];
+    for (var j = 0; j < nCandidates; j++) {
+        points[j] = SubgroupPoint();
+        points[j].x <== C1x[j];
+        points[j].y <== C1y[j];
+        decrypt[j] = EdwardsMul(251);
+        decrypt[j].x <== C1x[j];
+        decrypt[j].y <== C1y[j];
+        for (var i = 0; i < 251; i++) decrypt[j].bits[i] <== scalar.bits[i];
+        Dx[j] === decrypt[j].out[0];
+        Dy[j] === decrypt[j].out[1];
     }
-
-    mul2.p[0] <== C1x;
-    mul2.p[1] <== C1y;
-
-    D_ix === mul2.out[0];
-    D_iy === mul2.out[1];
-
-    valid <== 1;
 }
 
-component main = PartialDecryptionProof();
+component main {public [context, PKx, PKy, C1x, C1y, Dx, Dy]} = PartialDecryptionProof(2);

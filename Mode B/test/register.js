@@ -87,7 +87,7 @@ async function main() {
   const trusteeConfigs = [
     { name: "Trustee_1", address: signers[2].address },
     { name: "Trustee_2", address: signers[3].address },
-    { name: "Admin_Trustee", address: signers[0].address },
+    { name: "Trustee_3", address: signers[4].address },
   ];
 
   const polynomials = trusteeConfigs.map((trustee) => ({
@@ -147,10 +147,30 @@ async function main() {
 
   await (await votingContract.registerTrustees(trusteeAddresses)).wait();
 
+  for (const trustee of trusteeConfigs) {
+    const data = JSON.parse(
+      fs.readFileSync(path.join(DKG_FOLDER, `${trustee.name}.json`), "utf8"),
+    );
+    if (!babyjub.inSubgroup([F.e(data.pk_share.x), F.e(data.pk_share.y)])) {
+      throw new Error("Trustee key is not in the prime-order subgroup");
+    }
+    await (
+      await votingContract.setTrusteePublicKey(
+        trustee.address,
+        data.pk_share.x,
+        data.pk_share.y,
+      )
+    ).wait();
+  }
+
   const poseidon = await buildPoseidon();
-  await (await votingContract.setElectionCryptoParams(
-    hashElectionId(poseidon, ELECTION_ID), publicKey.x, publicKey.y,
-  )).wait();
+  await (
+    await votingContract.setElectionCryptoParams(
+      hashElectionId(poseidon, ELECTION_ID),
+      publicKey.x,
+      publicKey.y,
+    )
+  ).wait();
   await (await votingContract.startElection()).wait();
 
   console.log("Setup completed.");

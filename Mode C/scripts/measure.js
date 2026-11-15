@@ -7,9 +7,9 @@ const ROOT = path.resolve(__dirname, "..");
 const PREPARE_C = path.join(ROOT, "scripts", "prepare.js");
 const MEASURE = path.join(ROOT, "scripts", "prepare_measure.js");
 
-const VARIABLE_CIRCUITS = ["VoteProofCombined", "TallyValidity"];
+const VARIABLE_CIRCUITS = ["VoteProofCombined", "TallyValidity", "PartialDecryption"];
 
-const FIXED_CIRCUIT = "PartialDecryption";
+
 
 const SCENARIOS = [
   { id: "S2", n: 256, q: 2, s: 1, trustees: 3, threshold: 2 },
@@ -88,16 +88,6 @@ function main() {
   ensureDir(metricsRoot);
 
   const summaryCsv = path.join(metricsRoot, "mode_c_setup_summary.csv");
-
-  const fixedDir = path.join(metricsRoot, "fixed_partial");
-  ensureDir(fixedDir);
-
-  run("node", [MEASURE, FIXED_CIRCUIT], {
-    env: {
-      ...process.env,
-      METRICS_DIR: fixedDir,
-    },
-  });
 
   for (const sc of SCENARIOS) {
     console.log("\n====================================");
