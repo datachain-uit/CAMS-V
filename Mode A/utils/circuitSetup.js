@@ -68,19 +68,26 @@ function setupMeasurement(
   };
 }
 
-function createSetupRecorder(directory, onUpdate = () => {}, environment = {}) {
+function createSetupRecorder(directory, onUpdate = () => {}, environment = {}, lazy = false) {
   fs.mkdirSync(directory, { recursive: true });
   const file = path.join(directory, "circuit_setup_metrics.csv");
-  fs.writeFileSync(file, SETUP_COLUMNS.join(",") + "\n", { flag: "wx" });
+  let hasCsv = false;
+  function ensureCsv() {
+    if (hasCsv) return;
+    fs.writeFileSync(file, SETUP_COLUMNS.join(",") + "\n", { flag: "wx" });
+    hasCsv = true;
+  }
+  if (!lazy) ensureCsv();
   const setup = {
     status: "BUILDING",
     method: "table5-v1",
     storageUnit: "MiB",
     environment,
-    metricsFile: "circuit_setup_metrics.csv",
+    metricsFile: lazy ? null : "circuit_setup_metrics.csv",
     startedAt: new Date().toISOString(),
     finishedAt: null,
     artifacts: {},
+    reused: {},
   };
   onUpdate(setup);
   return {
@@ -88,6 +95,8 @@ function createSetupRecorder(directory, onUpdate = () => {}, environment = {}) {
       const name = result.metrics.circuit;
       if (setup.artifacts[name])
         throw new Error(`Duplicate setup circuit: ${name}`);
+      ensureCsv();
+      setup.metricsFile = "circuit_setup_metrics.csv";
       fs.appendFileSync(
         file,
         SETUP_COLUMNS.map((key) => result.metrics[key]).join(",") + "\n",
@@ -95,8 +104,16 @@ function createSetupRecorder(directory, onUpdate = () => {}, environment = {}) {
       setup.artifacts[name] = result.artifacts;
       onUpdate(setup);
     },
+    reuse(name, entry) {
+      if (setup.artifacts[name]) throw new Error(`Duplicate setup circuit: ${name}`);
+      setup.artifacts[name] = entry.artifacts;
+      setup.reused[name] = { buildKey: entry.identity.key, builtAt: entry.builtAt, sourceRun: entry.sourceRun };
+      onUpdate(setup);
+    },
     finish(error = null) {
-      setup.status = error ? "FAILED" : "COMPLETED";
+      const reused = Object.keys(setup.reused).length;
+      setup.status = error ? "FAILED" : !reused ? "COMPLETED"
+        : reused === Object.keys(setup.artifacts).length ? "REUSED" : "PARTIALLY_MEASURED";
       setup.finishedAt = new Date().toISOString();
       if (error) setup.error = error;
       onUpdate(setup);
@@ -106,7 +123,7 @@ function createSetupRecorder(directory, onUpdate = () => {}, environment = {}) {
 }
 
 function verifySetupArtifacts(projectRoot, setup) {
-  if (setup?.status !== "COMPLETED") return;
+  if (!["COMPLETED", "REUSED", "PARTIALLY_MEASURED"].includes(setup?.status)) return;
   const names = Object.keys(setup.artifacts ?? {});
   if (!names.length)
     throw new Error("Measured build has no artifact fingerprints");

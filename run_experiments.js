@@ -77,6 +77,7 @@ function makeJobs(batchId, groups = ["TN1"], filter = null, options = {}) {
     sessions = SESSIONS,
     ballots = MEASURED_BALLOTS,
     seed = batchId,
+    rebuildCircuits = false,
   } = options;
 
   const specs = [];
@@ -184,8 +185,10 @@ function makeJobs(batchId, groups = ["TN1"], filter = null, options = {}) {
           "scripts/run_all.js",
           "localhost",
 
+          ...(rebuildCircuits ? [] : ["--reuse-circuits"]),
+
           ...(["TN2", "TN3"].includes(job.experimentId)
-            ? ["--reuse-circuits", "--acceptance-only"]
+            ? ["--acceptance-only"]
             : []),
 
           ...(job.experimentId === "TN3" ? ["--tn3"] : []),
@@ -202,6 +205,7 @@ function parseOptions(args) {
   let ballots = MEASURED_BALLOTS;
   let seed = null;
   let allowDirty = false;
+  let rebuildCircuits = false;
 
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
@@ -210,6 +214,8 @@ function parseOptions(args) {
       dryRun = true;
     } else if (arg === "--allow-dirty") {
       allowDirty = true;
+    } else if (arg === "--rebuild-circuits") {
+      rebuildCircuits = true;
     } else if (["--sessions", "--ballots"].includes(arg)) {
       const value = Number(args[++i]);
 
@@ -243,6 +249,7 @@ function parseOptions(args) {
           "[--ballots N] " +
           "[--seed TEXT] " +
           "[--allow-dirty] " +
+          "[--rebuild-circuits] " +
           "[--dry-run]",
       );
     }
@@ -256,6 +263,7 @@ function parseOptions(args) {
     ballots,
     seed,
     allowDirty,
+    rebuildCircuits,
   };
 }
 
@@ -899,6 +907,8 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
 
         CAMS_SOURCE_PROVENANCE: snapshot.provenanceFile,
 
+        CAMS_CIRCUIT_CACHE_DIR: path.join(ROOT, "data/circuit-cache"),
+
         CAMS_MEASURED_BALLOTS: String(job.measuredBallots),
 
         CAMS_WARMUP_BALLOTS: String(WARMUP_BALLOTS),
@@ -984,7 +994,9 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
 
         assertSnapshotUnchanged(snapshot);
 
-        report("DONE " + label + ` (${((Date.now() - startTime) / 1000).toFixed(1)}s)`);
+        const reusedCount = Object.keys(manifest.setup?.reused ?? {}).length;
+        const builtCount = Object.keys(manifest.setup?.artifacts ?? {}).length - reusedCount;
+        report("DONE " + label + ` (${((Date.now() - startTime) / 1000).toFixed(1)}s; circuits: ${builtCount} built, ${reusedCount} reused)`);
         report("Results: " + results, false);
       } catch (error) {
         failed++;

@@ -301,10 +301,14 @@ Run these commands from the **CAMS-V root** after installing dependencies in all
 | Command                         | Workload                                                                                                                                         |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `node run_experiments.js --tn1` | TN1: 5 sessions × 6 scenarios × A/B/C = 90 jobs; 100 measured ballots + 1 warm-up per job; randomized scenario/mode order with a recorded seed |
-| `node run_experiments.js --tn2` | TN2: 5 sessions × C(2/3, 2/5, 3/5, 3/7, 4/7) = 25 fresh acceptance jobs; 100 measured ballots + 1 warm-up per job; matching circuits reused within the batch |
+| `node run_experiments.js --tn2` | TN2: 5 sessions × C(2/3, 2/5, 3/5, 3/7, 4/7) = 25 fresh acceptance jobs; 100 measured ballots + 1 warm-up per job |
 | `node run_experiments.js --tn3` | TN3: 12 Mode C robustness cases at 2/3 and 4/7; 42 checked ballot attempts + 12 warm-ups                                                         |
 
 The runner calls `prepare.js` and `scripts/run_all.js` sequentially in an isolated copy of each mode. TN1 runs the full pipeline; TN2/TN3 run ballot acceptance only. With no group flag, `node run_experiments.js` runs TN1 followed by TN2. TN3 is selected explicitly with `--tn3` and keeps its bounded validation workload, independently of `--sessions`.
+
+TN1/TN2/TN3 reuse matching circuit artifacts by default. The persistent cache is `data/circuit-cache/`, shared across sessions, experiment groups and batches. A cache key covers circuit parameters and transitive includes, Circom/snarkjs versions, the PTAU hash and build helpers; every restored artifact is checked by SHA-256. The cache keeps earlier configurations, so switching scenarios and returning to one does not require rebuilding it. Modes can share artifacts when all fingerprints match. Each job still deploys fresh contracts, registers a new election and executes its own warm-up/measured ballots.
+
+Setup measurements are written only when a circuit is actually built. `run.json` uses `setup.status = REUSED` for a full cache hit, or `PARTIALLY_MEASURED` for a mix, and `setup.reused` points to the original build run. Fully reused runs have no new `circuit_setup_metrics.csv`; do not treat reuse as zero-second setup samples or duplicate the original Table 5 timings. Add `--rebuild-circuits` when explicitly measuring a fresh setup. Direct mode pipelines also accept `--reuse-circuits`.
 
 Each batch freezes source at startup and saves `source.json` (commit, initial dirty status, source/input hashes), the original source under `source/`, and execution files under `workspace/`. Dependencies are linked from each mode's installed `node_modules`; voter inputs are copied before preparation. Circuit builds, deployment addresses and test constants change only inside `workspace/`, so the experiment does not dirty the original checkout. Later edits to the original checkout do not alter an already running batch. Keep the root `utils/` directory when sharing the runnable source.
 
@@ -324,7 +328,7 @@ Each new run saves results under `Mode X/data/experiments/<TN>/<scenario>/<run-I
 Run the batch/session regression checks without starting Hardhat or IPFS:
 
 ```bash
-node --test test/experimentRunner.test.js 'Mode C/test/tn3Validation.test.js' 'Mode C/test/collector.smoke.test.js'
+node --test 'Mode C/test/circuitReuse.test.js' 'Mode C/test/tn3Validation.test.js' 'Mode C/test/collector.smoke.test.js'
 ```
 
 ---

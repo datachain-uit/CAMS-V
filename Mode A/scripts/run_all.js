@@ -9,7 +9,8 @@ const {
 
 const args = process.argv.slice(2);
 const FROM_DEPLOY = args.includes("--from-deploy");
-const NETWORK = args.filter((arg) => arg !== "--from-deploy")[0] || "localhost";
+const REUSE_CIRCUITS = args.includes("--reuse-circuits");
+const NETWORK = args.filter((arg) => !arg.startsWith("--"))[0] || "localhost";
 
 const ROOT_DIR = path.resolve(__dirname, "..");
 const BLOCKCHAIN_CONFIG_PATH = path.join(ROOT_DIR, "configs", "blockchain.js");
@@ -125,6 +126,7 @@ async function main() {
     CAMS_WARMUP_BALLOTS: String(options.warmupBallots),
     CAMS_PIPELINE_TOKEN: reservation.token,
     CAMS_SETUP_RUN_DIR: reservation.directory,
+    CAMS_REUSE_CIRCUITS: REUSE_CIRCUITS ? "1" : "0",
   };
   const execute = (cmd, args) => runCommand(cmd, args, { env });
   console.log("Pipeline results: " + reservation.directory);

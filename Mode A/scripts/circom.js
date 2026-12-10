@@ -7,6 +7,7 @@ const { performance } = require("node:perf_hooks");
 const { verifierSource } = require("../utils/verifierSource");
 const { extractConstraints, setupMeasurement, createSetupRecorder, hashFile } = require("../utils/circuitSetup");
 const { updatePipeline } = require("../utils/voteRun");
+const { buildIdentity, reusableBuild, saveBuild } = require("../utils/circuitBuildState");
 
 function run(cmd, args, capture = false) {
   console.log("\n$ " + cmd + " " + args.join(" "));
@@ -96,27 +97,46 @@ function parseArgs(env = process.env, args = process.argv.slice(2)) {
   };
 }
 
-async function main() {
-  const config = parseArgs();
+async function main({ root = process.cwd(), env = process.env, args = process.argv.slice(2), command = run, build = buildOneCircuit } = {}) {
+  const config = parseArgs(env, args);
   let recorder = null;
-  if (process.env.CAMS_SETUP_RUN_DIR) {
-    const directory = process.env.CAMS_SETUP_RUN_DIR;
-    const token = process.env.CAMS_PIPELINE_TOKEN;
+  const reuse = env.CAMS_REUSE_CIRCUITS === "1";
+  const cacheRoot = env.CAMS_CIRCUIT_CACHE_DIR || path.join(root, "data/circuit-cache");
+  if (reuse && (config.circuitsDir !== "circuits" || config.buildRoot !== path.join("circuits", "build") || config.contractsDir !== "contracts"))
+    throw new Error("Circuit reuse requires the standard project paths");
+  let environment;
+  if (env.CAMS_SETUP_RUN_DIR) {
+    const directory = env.CAMS_SETUP_RUN_DIR;
+    const token = env.CAMS_PIPELINE_TOKEN;
     // Validate ownership before creating a CSV or touching existing artifacts.
     const manifest = JSON.parse(fs.readFileSync(path.join(directory, "run.json"), "utf8"));
     if (!token || manifest.pipeline?.owner !== token || manifest.status !== "BUILDING") {
       throw new Error("Invalid setup-run reservation");
     }
+    environment = {
+      circom: command("circom", ["--version"], true).trim(),
+      ptauSha256: hashFile(path.resolve(root, config.ptauPath)),
+    };
     recorder = createSetupRecorder(directory,
-      (setup) => updatePipeline(directory, token, { setup }), {
-        circom: run("circom", ["--version"], true).trim(),
-        ptauSha256: hashFile(config.ptauPath),
-      });
+      (setup) => updatePipeline(directory, token, { setup }), environment, reuse);
   }
+  if (reuse && !environment) environment = {
+    circom: command("circom", ["--version"], true).trim(),
+    ptauSha256: hashFile(path.resolve(root, config.ptauPath)),
+  };
   try {
     for (const circuitName of config.circuits) {
-      const result = buildOneCircuit({ ...config, circuitName });
+      const identity = environment ? buildIdentity(root, circuitName, environment.ptauSha256, environment.circom) : null;
+      const cached = reuse && identity ? reusableBuild(root, circuitName, identity, undefined, cacheRoot) : null;
+      if (cached) {
+        if (recorder) recorder.reuse(circuitName, cached);
+        console.log("Reused verified artifacts: " + circuitName);
+        continue;
+      }
+      const result = build({ ...config, circuitName, projectRoot: root, command });
       if (recorder) recorder.record(result);
+      if (identity) saveBuild(root, circuitName, identity, result.artifacts,
+        env.CAMS_SETUP_RUN_DIR ? path.join(env.CAMS_SETUP_RUN_DIR, "run.json") : null, cacheRoot);
       console.log("Built " + circuitName + ": " + result.metrics.constraints + " constraints");
     }
     if (recorder) recorder.finish();
