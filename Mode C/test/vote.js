@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
 const crypto = require("node:crypto");
-const { execFileSync } = require("node:child_process");
+const { gitInfo: readGitInfo } = require("../../utils/provenance");
 const { performance } = require("node:perf_hooks");
 const hre = require("hardhat");
 const { groth16, wtns } = require("snarkjs");
@@ -123,20 +123,7 @@ async function sha256(file) {
 }
 
 function gitInfo() {
-  try {
-    const run = (args) =>
-      execFileSync("git", args, {
-        cwd: ROOT,
-        encoding: "utf8",
-        stdio: ["ignore", "pipe", "ignore"],
-      }).trim();
-    return {
-      commit: run(["rev-parse", "HEAD"]),
-      dirty: Boolean(run(["status", "--porcelain"])),
-    };
-  } catch {
-    return { commit: null, dirty: null };
-  }
+  return readGitInfo(ROOT);
 }
 
 async function preflight(votingOrFactory, vkey, babyjub, poseidon, options) {

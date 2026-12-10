@@ -7,6 +7,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
+const { execFileSync } = require("node:child_process");
 const tn3 = require("../utils/tn3Validation");
 const { collectApprovals } = require("./vote_modules/collector");
 const { createVoteSubmitter } = require("./vote_modules/submit");
@@ -16,7 +17,7 @@ const { makeJobs, parseOptions, validateResult } = require("../../run_experiment
 test("Planning isolates TN3, preserves default groups and produces the bounded suite", () => {
   assert.deepEqual(parseOptions([]).groups, ["TN1", "TN2"]);
   assert.deepEqual(parseOptions(["--tn3"]).groups, ["TN3"]);
-  assert.throws(() => parseOptions(["--tn2", "--tn3"]), /Choose one/);
+  assert.throws(() => parseOptions(["--tn2", "--tn3"]), /Choose.*one/);
   const jobs = makeJobs("TEST", ["TN3"]);
   assert.equal(jobs.length, 12);
   assert.equal(jobs.reduce((n, job) => n + job.validation.measuredAttempts, 0), 42);
@@ -130,10 +131,16 @@ test("Root batch propagates the exact TN3 plan, persists summaries and keeps dry
   const previousLog = console.log;
   try {
     write("run_experiments.js", fs.readFileSync(path.join(root, "run_experiments.js")));
+    for (const file of ["utils/experimentWorkspace.js", "utils/provenance.js"])
+      write(file, fs.readFileSync(path.join(root, file)));
     for (const file of ["Mode C/utils/tn3Validation.js", "Mode C/utils/approvalProfile.js", "Mode C/test/vote_modules/collector.js", "Mode C/test/experiment.config.js"])
       write(file, fs.readFileSync(path.join(root, file)));
     for (const file of ["Mode B/circuits/powersOfTau28_hez_final_17.ptau", "Mode C/scripts/prepare.js", "Mode C/scripts/run_all.js",
       "Mode C/data/voter_data_for_db_1000.json", "Mode C/data/voter_secrets_for_script_1000.json"]) write(file);
+    write(".gitignore", "data/\nMode C/data/\n");
+    const git = (...args) => execFileSync("git", args, { cwd: directory, stdio: "pipe" });
+    git("init", "-q"); git("add", ".");
+    git("-c", "user.name=CAMS-V Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "fixture");
     const { main } = require(path.join(directory, "run_experiments.js"));
     const calls = [];
     const execute = (command, args, options) => {
@@ -147,6 +154,8 @@ test("Root batch propagates the exact TN3 plan, persists summaries and keeps dry
         const accepted = Array.from({ length: plan.measuredAttempts }, (_, i) => tn3.stepFor(plan, i).expectedAccepted).filter(Boolean).length;
         const runPath = path.join("Mode C/data/experiments/TN3", options.env.CAMS_SCENARIO_ID, options.env.CAMS_RUN_ID);
         write(path.join(runPath, "run.json"), JSON.stringify({ status: "COMPLETED", voteStatus: "COMPLETED", scope: "BALLOT_ACCEPTANCE",
+          sessionId: options.env.CAMS_SESSION_ID,
+          provenance: { git: require("../../utils/provenance").gitInfo(options.cwd, options.env) },
           planned: { measuredBallots: plan.measuredAttempts, warmupBallots: 1 }, setup: { status: "REUSED" },
           validation: { ...plan, summary: { status: "PASS", checked: plan.measuredAttempts, passed: plan.measuredAttempts, failed: 0, warmupPassed: true } },
           summary: { attempted: plan.measuredAttempts + 1, measuredAttempts: plan.measuredAttempts, measuredAccepted: accepted,

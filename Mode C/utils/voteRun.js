@@ -66,6 +66,8 @@ function integer(value, fallback, name, minimum) {
 
 function readRunOptions(env, defaultMeasured = 10) {
   return {
+    sessionId: env.CAMS_SESSION_ID === undefined
+      ? null : identifier(env.CAMS_SESSION_ID, "CAMS_SESSION_ID"),
     experimentId: identifier(
       env.CAMS_EXPERIMENT_ID ?? "MANUAL",
       "CAMS_EXPERIMENT_ID",
@@ -201,6 +203,7 @@ function reservePipeline(resultsRoot, options, config) {
     experimentId: options.experimentId,
     scenarioId: options.scenarioId,
     runId: options.runId,
+    sessionId: options.sessionId ?? null,
     startedAt,
     finishedAt: null,
     status: "BUILDING",
@@ -275,6 +278,7 @@ function createRun(resultsRoot, options, metadata) {
     experimentId,
     scenarioId,
     runId,
+    sessionId: options.sessionId ?? null,
     startedAt: reserved?.startedAt ?? new Date().toISOString(),
     finishedAt: null,
     status: "RUNNING",

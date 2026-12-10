@@ -8,11 +8,13 @@
 // node run_experiments.js --tn1 --sessions 5 --ballots 100
 // node run_experiments.js --tn1 --sessions 1 --ballots 5 --scenario BASE
 // node run_experiments.js --seed review2 --dry-run
+// node run_experiments.js --tn1 --sessions 1 --ballots 5 --scenario BASE --allow-dirty
 
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const { spawnSync } = require("node:child_process");
+const { createWorkspace, assertSnapshotUnchanged } = require("./utils/experimentWorkspace");
 
 const {
   CASES: TN3_CASES,
@@ -199,12 +201,15 @@ function parseOptions(args) {
   let sessions = SESSIONS;
   let ballots = MEASURED_BALLOTS;
   let seed = null;
+  let allowDirty = false;
 
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
 
     if (arg === "--dry-run") {
       dryRun = true;
+    } else if (arg === "--allow-dirty") {
+      allowDirty = true;
     } else if (["--sessions", "--ballots"].includes(arg)) {
       const value = Number(args[++i]);
 
@@ -237,6 +242,7 @@ function parseOptions(args) {
           "[--sessions N] " +
           "[--ballots N] " +
           "[--seed TEXT] " +
+          "[--allow-dirty] " +
           "[--dry-run]",
       );
     }
@@ -249,6 +255,7 @@ function parseOptions(args) {
     sessions,
     ballots,
     seed,
+    allowDirty,
   };
 }
 
@@ -282,13 +289,13 @@ function getGitInfo() {
   };
 }
 
-function assertCleanTree(expectedCommit = null) {
+function assertCleanTree(expectedCommit = null, allowDirty = false) {
   const git = getGitInfo();
 
-  if (git.dirty) {
+  if (git.dirty && !allowDirty) {
     throw new Error(
       "Working tree is dirty.\n" +
-        "Commit all source changes before benchmarking.\n" +
+        "Commit source changes before final measurements, or use --allow-dirty for a development run.\n" +
         git.changes,
     );
   }
@@ -616,42 +623,43 @@ function validationSummaryRow(job, manifest, file) {
   ];
 }
 
-function buildBlockSummary(outcomes) {
+function buildBlockSummary(outcomes, plannedJobs = outcomes) {
   const blocks = new Map();
-
-  for (const outcome of outcomes) {
-    const key =
-      outcome.experimentId === "TN2"
-        ? outcome.sessionId
-        : `${outcome.sessionId}_${outcome.scenario}`;
-
-    if (!blocks.has(key)) {
-      blocks.set(key, []);
-    }
-
-    blocks.get(key).push(outcome);
+  const blockKey = (outcome) =>
+    outcome.experimentId === "TN2"
+      ? outcome.sessionId
+      : `${outcome.sessionId}_${outcome.scenario?.id ?? outcome.scenario}`;
+  for (const job of plannedJobs) {
+    const key = blockKey(job);
+    if (!blocks.has(key)) blocks.set(key, []);
+    blocks.get(key).push(job);
   }
+  const observed = new Map();
+  for (const outcome of outcomes) observed.set(outcome.runId, outcome);
 
-  return [...blocks].map(([blockId, members]) => {
-    const completed = members.every((item) => item.status === "COMPLETED");
-
+  return [...blocks].map(([blockId, planned]) => {
+    const members = planned.map((job) => observed.get(job.runId)).filter(Boolean);
+    const failedJobs = members.filter((item) => item.status !== "COMPLETED").length;
+    const completed = members.length === planned.length && failedJobs === 0;
     return {
       blockId,
-
-      experimentId: members[0].experimentId,
-
-      session: members[0].session,
-
-      status: completed ? "COMPLETED" : "INVALID",
-
-      jobs: members.length,
-
-      failedJobs: members.filter((item) => item.status !== "COMPLETED").length,
-
-      runIds: members.map((item) => item.runId),
+      experimentId: planned[0].experimentId,
+      session: planned[0].session,
+      status: failedJobs ? "INVALID" : completed ? "COMPLETED" : "PENDING",
+      jobs: planned.length,
+      completedJobs: members.filter((item) => item.status === "COMPLETED").length,
+      failedJobs,
+      runIds: planned.map((item) => item.runId),
     };
   });
 }
+
+/*
+  A batch uses a private working copy because prepare/build rewrite tracked
+  circuit parameters, test constants, deployment addresses and verifiers.
+  The original checkout remains available for editing while the frozen source
+  and its hashes identify the exact version used throughout this batch.
+*/
 
 function main(args = process.argv.slice(2), execute = spawnSync) {
   const options = parseOptions(args);
@@ -686,31 +694,11 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
 
   const totalWarmup = jobs.length * WARMUP_BALLOTS;
 
-  console.log("\n========================================");
-
-  console.log("CAMS-V Experiment Runner");
-
-  console.log("========================================");
-
-  console.log("Batch ID:", batchId);
-  console.log("Experiments:", groupLabel);
-  console.log("Random seed:", seed);
-  console.log("Total jobs:", jobs.length);
-
   console.log(
-    "Sessions:",
-    jobs[0].experimentId === "TN3" ? 1 : options.sessions,
+    `${groupLabel}: ${jobs.length} jobs; ` +
+      `${jobs[0].experimentId === "TN3" ? 1 : options.sessions} session(s); ` +
+      `${totalMeasured} measured + ${totalWarmup} warm-up attempts.`,
   );
-
-  console.log("Measured ballots:", totalMeasured);
-
-  console.log("Warm-up ballots:", totalWarmup);
-
-  console.log("Total ballot attempts:", totalMeasured + totalWarmup);
-
-  console.log("Shared PTAU:", PTAU);
-
-  console.log("========================================\n");
 
   if (options.dryRun) {
     for (const [index, job] of jobs.entries()) {
@@ -742,13 +730,15 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
 
   checkInputs(jobs);
 
-  const git = assertCleanTree();
+  const git = assertCleanTree(null, options.allowDirty);
 
   const directory = path.join(ROOT, "data/batches", groupLabel, batchId);
 
   fs.mkdirSync(directory, {
     recursive: true,
   });
+
+  const snapshot = createWorkspace(ROOT, directory, jobs, git);
 
   const planFile = path.join(directory, "plan.json");
 
@@ -764,6 +754,12 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
     git: {
       commit: git.commit,
       dirty: git.dirty,
+    },
+
+    source: {
+      provenancePath: path.relative(ROOT, snapshot.provenanceFile),
+      snapshotSha256: snapshot.provenance.source.sha256,
+      execution: "ISOLATED_WORKSPACE",
     },
 
     options,
@@ -830,10 +826,10 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
         ? tn2SummaryFile
         : tn1SummaryFile;
 
-  const report = (message) => {
+  const report = (message, terminal = true) => {
     const line = `[${new Date().toISOString()}] ${message}`;
 
-    console.log(line);
+    if (terminal) console.log(line);
     fs.writeSync(log, line + "\n");
   };
 
@@ -842,23 +838,24 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
   const outcomes = [];
 
   try {
-    report("Batch ID: " + batchId);
+    report("Batch ID: " + batchId, false);
     report("Batch log: " + logFile);
-    report("Git commit: " + git.commit);
-    report("Git dirty: " + git.dirty);
-    report("Random seed: " + seed);
+    report("Git commit: " + git.commit, false);
+    report("Git dirty: " + git.dirty, false);
+    report("Random seed: " + seed, false);
+    report("Frozen source: " + snapshot.provenanceFile, false);
+    if (git.dirty) report("Development snapshot (dirty=true); commit before final measurements.");
+
+    writeJson(outcomesFile, outcomes);
+    writeJson(blocksFile, buildBlockSummary(outcomes, jobs));
 
     let previousSession = null;
 
     for (const [index, job] of jobs.entries()) {
       if (previousSession !== job.sessionId) {
-        report("========================================");
-
         report(
           `SESSION START: ${job.experimentId} / ` + `Session ${job.session}`,
         );
-
-        report("========================================");
 
         previousSession = job.sessionId;
       }
@@ -879,6 +876,7 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
       );
 
       const manifestFile = path.join(results, "run.json");
+      const workingDirectory = path.join(snapshot.workspaceRoot, "Mode " + job.mode);
 
       let manifest = null;
       let jobFailed = false;
@@ -898,6 +896,8 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
         CAMS_RUN_ID: job.runId,
 
         CAMS_SESSION_ID: job.sessionId,
+
+        CAMS_SOURCE_PROVENANCE: snapshot.provenanceFile,
 
         CAMS_MEASURED_BALLOTS: String(job.measuredBallots),
 
@@ -926,11 +926,11 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
       const run = (commandArgs) => {
         fs.writeSync(
           log,
-          `\n[${job.cwd}] node ` + commandArgs.join(" ") + "\n",
+          `\n[${workingDirectory}] node ` + commandArgs.join(" ") + "\n",
         );
 
         const result = execute(process.execPath, commandArgs, {
-          cwd: job.cwd,
+          cwd: workingDirectory,
           env,
           stdio: ["ignore", log, log],
         });
@@ -950,7 +950,7 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
       report("START " + label);
 
       try {
-        assertCleanTree(git.commit);
+        assertSnapshotUnchanged(snapshot);
 
         run(job.prepareArgs);
 
@@ -962,6 +962,17 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
           throw new Error("Missing or invalid run.json: " + manifestFile);
         }
 
+        const source = manifest.provenance?.git;
+        if (
+          manifest.sessionId !== job.sessionId ||
+          source?.source !== "BATCH_SNAPSHOT" ||
+          source.commit !== git.commit ||
+          source.dirty !== git.dirty ||
+          source.snapshotSha256 !== snapshot.provenance.source.sha256
+        ) {
+          throw new Error("Run session/source provenance does not match the batch snapshot");
+        }
+
         if (
           job.validation &&
           !fs.existsSync(path.join(results, "validation.csv"))
@@ -971,18 +982,20 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
 
         validateResult(job, manifest);
 
-        assertCleanTree(git.commit);
+        assertSnapshotUnchanged(snapshot);
 
-        report("DONE " + label + " — " + results);
+        report("DONE " + label + ` (${((Date.now() - startTime) / 1000).toFixed(1)}s)`);
+        report("Results: " + results, false);
       } catch (error) {
         failed++;
         jobFailed = true;
 
         errorMessage = error.message;
 
-        report("FAILED " + label + ": " + error.message);
+        report("FAILED " + label + ": " + error.message.split("\n")[0]);
+        report(error.stack ?? error.message, false);
 
-        report("Inspect batch.log and partial results: " + results);
+        report("Partial results: " + results, false);
 
         manifest = readManifest(manifestFile) ?? manifest;
 
@@ -1031,7 +1044,7 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
 
       writeJson(outcomesFile, outcomes);
 
-      writeJson(blocksFile, buildBlockSummary(outcomes));
+      writeJson(blocksFile, buildBlockSummary(outcomes, jobs));
 
       if (job.experimentId === "TN1") {
         fs.appendFileSync(
@@ -1060,10 +1073,10 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
         );
       }
 
-      report(`JOB DURATION: ` + `${(durationMs / 1000).toFixed(2)} seconds`);
+      if (errorMessage?.startsWith("Frozen batch source changed:")) break;
     }
 
-    const blockSummary = buildBlockSummary(outcomes);
+    const blockSummary = buildBlockSummary(outcomes, jobs);
 
     writeJson(blocksFile, blockSummary);
 
@@ -1071,22 +1084,19 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
       (block) => block.status === "INVALID",
     );
 
-    report("========================================");
-
     report(
-      `FINISHED: ${jobs.length - failed}/` +
+      `FINISHED: ${outcomes.filter((item) => item.status === "COMPLETED").length}/` +
         `${jobs.length} completed; ` +
-        `${failed} failed.`,
+        `${failed} failed; ${jobs.length - outcomes.length} not run.`,
     );
 
-    report(`Comparison blocks: ${blockSummary.length}`);
+    report(`Comparison blocks: ${blockSummary.length}`, false);
 
-    report(`Invalid blocks: ${invalidBlocks.length}`);
+    report(`Invalid blocks: ${invalidBlocks.length}`, false);
 
-    report("Batch log: " + logFile);
-    report("Experiment plan: " + planFile);
-    report("Outcomes: " + outcomesFile);
-    report("Blocks: " + blocksFile);
+    report("Experiment plan: " + planFile, false);
+    report("Outcomes: " + outcomesFile, false);
+    report("Blocks: " + blocksFile, false);
 
     if (fs.existsSync(tn1SummaryFile)) {
       report("TN1 summary: " + tn1SummaryFile);
@@ -1101,18 +1111,8 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
     }
 
     if (invalidBlocks.length > 0) {
-      report(
-        "WARNING: Invalid comparison blocks " +
-          "must not be used for final statistical analysis.",
-      );
-
-      report(
-        "Rerun the complete failed comparison blocks " +
-          "as new independent runs.",
-      );
+      report(`${invalidBlocks.length} invalid comparison block(s); see blocks.json and batch.log.`);
     }
-
-    report("========================================");
   } finally {
     fs.closeSync(log);
   }

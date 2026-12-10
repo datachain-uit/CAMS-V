@@ -300,21 +300,32 @@ Run these commands from the **CAMS-V root** after installing dependencies in all
 
 | Command                         | Workload                                                                                                                                         |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `node run_experiments.js --tn1` | TN1: six scenarios for Mode A, then B, then C; 100 measured ballots + 1 warm-up per scenario/mode                                                |
-| `node run_experiments.js --tn2` | TN2: Mode C at 2/3, 2/5, 3/5, 3/7 and 4/7; 100 measured ballots + 1 warm-up per configuration, with compatible C23 baseline reuse when available |
+| `node run_experiments.js --tn1` | TN1: 5 sessions × 6 scenarios × A/B/C = 90 jobs; 100 measured ballots + 1 warm-up per job; randomized scenario/mode order with a recorded seed |
+| `node run_experiments.js --tn2` | TN2: 5 sessions × C(2/3, 2/5, 3/5, 3/7, 4/7) = 25 fresh acceptance jobs; 100 measured ballots + 1 warm-up per job; matching circuits reused within the batch |
 | `node run_experiments.js --tn3` | TN3: 12 Mode C robustness cases at 2/3 and 4/7; 42 checked ballot attempts + 12 warm-ups                                                         |
 
-The runner calls `prepare.js` and `scripts/run_all.js` sequentially in the appropriate mode folders. TN1 runs the full pipeline; TN2/TN3 run ballot acceptance only. With no group flag, `node run_experiments.js` runs TN1 followed by TN2. TN3 is selected explicitly with `--tn3`.
+The runner calls `prepare.js` and `scripts/run_all.js` sequentially in an isolated copy of each mode. TN1 runs the full pipeline; TN2/TN3 run ballot acceptance only. With no group flag, `node run_experiments.js` runs TN1 followed by TN2. TN3 is selected explicitly with `--tn3` and keeps its bounded validation workload, independently of `--sessions`.
+
+Each batch freezes source at startup and saves `source.json` (commit, initial dirty status, source/input hashes), the original source under `source/`, and execution files under `workspace/`. Dependencies are linked from each mode's installed `node_modules`; voter inputs are copied before preparation. Circuit builds, deployment addresses and test constants change only inside `workspace/`, so the experiment does not dirty the original checkout. Later edits to the original checkout do not alter an already running batch. Keep the root `utils/` directory when sharing the runnable source.
+
+Final measurements require a clean Git checkout **at startup**. For development, add `--allow-dirty`; the saved provenance then honestly records `dirty: true`. This flag does not turn a development run into a clean final measurement. After validating changes, commit them before starting the final batch. Terminal output is limited to session/job progress, errors and summary paths; compiler, prover and per-step output remains in `batch.log`.
 
 Add `--dry-run` to preview the plan without running experiments, or `--scenario ID` to select one scenario:
 
 ```bash
 node run_experiments.js --tn1 --dry-run
 node run_experiments.js --tn1 --scenario N100K
+node run_experiments.js --tn1 --sessions 1 --ballots 5 --scenario BASE --allow-dirty
 node run_experiments.js --tn3 --scenario C23_LATE_RECOVERY --dry-run
 ```
 
-Each new run saves results under `Mode X/data/experiments/<TN>/<scenario>/<run-ID>/`; batch logs and summaries are under `data/batches/<TN-or-group>/<batch-ID>/`. Existing result folders are preserved. TN3 retains expected rejections as rejected ballots and reports validation PASS/FAIL separately. See [Mode C/EXPERIMENTS.md](<Mode C/EXPERIMENTS.md>) for measurement definitions, circuit reuse and interpretation limits.
+Each new run saves results under `Mode X/data/experiments/<TN>/<scenario>/<run-ID>/`; batch logs and summaries are under `data/batches/<TN-or-group>/<batch-ID>/`. `run.json` records `sessionId` and frozen-source provenance. Existing result folders are preserved. `blocks.json` marks incomplete blocks `PENDING`, failed blocks `INVALID`, and only fully successful blocks `COMPLETED`. A new invocation creates a new batch; it does not resume an interrupted one. TN3 retains expected rejections as rejected ballots and reports validation PASS/FAIL separately. See [Mode C/EXPERIMENTS.md](<Mode C/EXPERIMENTS.md>) for measurement definitions, circuit reuse and interpretation limits.
+
+Run the batch/session regression checks without starting Hardhat or IPFS:
+
+```bash
+node --test test/experimentRunner.test.js 'Mode C/test/tn3Validation.test.js' 'Mode C/test/collector.smoke.test.js'
+```
 
 ---
 
