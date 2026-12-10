@@ -1,21 +1,24 @@
 const fs = require("fs");
 const path = require("path");
 const { spawnSync } = require("child_process");
+const {
+  readRunOptions,
+  reservePipeline,
+  updatePipeline,
+} = require("../utils/voteRun");
 
-// Usage: node scripts/run_all.js [network] [--from-deploy]
 const args = process.argv.slice(2);
 const FROM_DEPLOY = args.includes("--from-deploy");
-const NETWORK = args.filter((arg) => arg !== "--from-deploy")[0] || "localhost";
+const ACCEPTANCE_ONLY = args.includes("--acceptance-only");
+const REUSE_CIRCUITS = args.includes("--reuse-circuits");
+const TN3 = args.includes("--tn3");
+const NETWORK = args.filter((arg) => !arg.startsWith("--"))[0] || "localhost";
 
 const ROOT_DIR = path.resolve(__dirname, "..");
 const BLOCKCHAIN_CONFIG_PATH = path.join(ROOT_DIR, "configs", "blockchain.js");
 const DEPLOYMENT_FILE = path.join(ROOT_DIR, "data", "deployments.json");
 
-const CIRCUITS = [
-  "VoteProofCombined",
-  "TallyValidity",
-  "PartialDecryption",
-];
+const CIRCUITS = ["VoteProofCombined", "TallyValidity", "PartialDecryption"];
 
 const SYSTEM_SCRIPTS = [
   "test/register.js",
@@ -27,20 +30,70 @@ const SYSTEM_SCRIPTS = [
 ];
 
 function runCommand(cmd, args, options = {}) {
-  const { cwd = ROOT_DIR } = options;
+  const { cwd = ROOT_DIR, env = process.env } = options;
 
   console.log(`\n$ ${cmd} ${args.join(" ")}`);
 
   const result = spawnSync(cmd, args, {
     cwd,
+    env,
     encoding: "utf8",
     shell: process.platform === "win32",
     stdio: "inherit",
   });
 
+  if (result.error) throw result.error;
   if (result.status !== 0) {
     throw new Error(`Command failed: ${cmd} ${args.join(" ")}`);
   }
+}
+
+function planRun(root, env) {
+  const source = fs.readFileSync(path.join(root, "test/vote.js"), "utf8");
+  const number = (name) => {
+    const match = source.match(
+      new RegExp(`const\\s+${name}\\s*=\\s*(\\d+)\\s*;`),
+    );
+    if (!match) throw new Error(`Cannot read ${name} from test/vote.js`);
+    return Number(match[1]);
+  };
+  const fixture = source.match(/voter_data_for_db_\d+\.json/);
+  if (!fixture) throw new Error("Cannot locate the configured voter fixture");
+  const data = JSON.parse(
+    fs.readFileSync(path.join(root, "data", fixture[0]), "utf8"),
+  );
+  if (
+    !Array.isArray(data) ||
+    data.filter((v) => v?.hashed_key != null).length < 2
+  )
+    throw new Error("Prepare the voter fixture first");
+  const config = {
+    registeredVoters: data.filter((v) => v?.hashed_key != null).length,
+    numCandidates: number("NUM_CANDIDATES"),
+    numSelections: number("NUM_SELECTIONS"),
+  };
+  config.acceptanceThreshold = number("THRESHOLD");
+  config.totalTrustees = number("TOTAL_TRUSTEES");
+  if (
+    config.acceptanceThreshold < 1 ||
+    config.acceptanceThreshold > config.totalTrustees
+  )
+    throw new Error("Invalid THRESHOLD/TOTAL_TRUSTEES");
+  config.approvalProfile =
+    require("../utils/approvalProfile").readApprovalProfile(
+      root,
+      config.totalTrustees,
+    );
+  const options = readRunOptions(env, number("VOTES_TO_SIMULATE"));
+  const validation = require("../utils/tn3Validation").readPlan(env, config.acceptanceThreshold, config.totalTrustees);
+  if (validation) {
+    if (config.registeredVoters !== 1000 || config.numCandidates !== 2 || config.numSelections !== 1 ||
+        options.measuredBallots !== validation.measuredAttempts || options.warmupBallots !== 1)
+      throw new Error("TN3 requires N=1000/q=2/s=1, one NORMAL warm-up and the planned validation attempt count");
+    config.validation = validation;
+  }
+  options.scenarioId ??= `N${config.registeredVoters}_Q${config.numCandidates}_S${config.numSelections}_T${config.acceptanceThreshold}_U${config.totalTrustees}_${config.approvalProfile.scenarioId}`;
+  return { config, options };
 }
 
 function ensureFileExists(filePath) {
@@ -81,44 +134,111 @@ function updateBlockchainConfig(votingAddress, tallyAddress) {
 
 async function main() {
   ensureFileExists(BLOCKCHAIN_CONFIG_PATH);
-
-  if (!FROM_DEPLOY) {
-    runCommand("node", ["scripts/circom.js", ...CIRCUITS]);
-  }
-
-  console.log(`Network: ${NETWORK}`);
-
-  runCommand("npx", [
-    "hardhat",
-    "run",
-    "scripts/deploy.js",
-    "--network",
-    NETWORK,
-  ]);
-
-  const deployment = readDeploymentFile();
-  updateBlockchainConfig(deployment.votingAddress, deployment.tallyAddress);
-
-  console.log(`Updated blockchain config.`);
-  console.log(`VOTING_ADDRESS = ${deployment.votingAddress}`);
-  console.log(`TALLY_VERIFIER_ADDRESS = ${deployment.tallyAddress}`);
-
-  // runCommand("node", ["scripts/gen_voter.js"]);
-  runCommand("node", ["scripts/prepare_voters.js"]);
-
-  for (const script of SYSTEM_SCRIPTS) {
-    if (script === "scripts/prepare_aggregation.js") {
-      runCommand("npx", ["hardhat", "run", "scripts/end_election.js", "--network", NETWORK]);
+  const { config, options } = planRun(ROOT_DIR, process.env);
+  if (TN3 !== Boolean(config.validation) || (TN3 && !ACCEPTANCE_ONLY))
+    throw new Error("TN3 requires --tn3 --acceptance-only and CAMS_TN3_CONFIG together");
+  config.pipelineScope = ACCEPTANCE_ONLY ? "BALLOT_ACCEPTANCE" : "FULL_ELECTION";
+  const reservation = reservePipeline(
+    path.join(ROOT_DIR, "data/experiments"),
+    options,
+    config,
+  );
+  const env = {
+    ...process.env,
+    CAMS_EXPERIMENT_ID: options.experimentId,
+    CAMS_SCENARIO_ID: options.scenarioId,
+    CAMS_RUN_ID: options.runId,
+    CAMS_MEASURED_BALLOTS: String(options.measuredBallots),
+    CAMS_WARMUP_BALLOTS: String(options.warmupBallots),
+    CAMS_PIPELINE_TOKEN: reservation.token,
+    CAMS_SETUP_RUN_DIR: reservation.directory,
+    CAMS_REUSE_CIRCUITS: REUSE_CIRCUITS ? "1" : "0",
+    CAMS_PIPELINE_SCOPE: config.pipelineScope,
+  };
+  const execute = (cmd, args) => runCommand(cmd, args, { env });
+  console.log("Pipeline results: " + reservation.directory);
+  try {
+    if (!FROM_DEPLOY) {
+      execute("node", ["scripts/circom.js", ...CIRCUITS]);
+    } else {
+      updatePipeline(reservation.directory, reservation.token, {
+        setup: {
+          status: "NOT_MEASURED",
+          reason: "--from-deploy: reused artifacts without timing a build",
+        },
+      });
     }
-    runCommand("npx", ["hardhat", "run", script, "--network", NETWORK]);
-  }
 
-  console.log("\nAll steps completed.");
-  process.exit(0);
+    console.log(`Network: ${NETWORK}`);
+
+    updatePipeline(reservation.directory, reservation.token, {
+      stage: "deploy",
+    });
+    execute("npx", [
+      "hardhat",
+      "run",
+      "scripts/deploy.js",
+      "--network",
+      NETWORK,
+    ]);
+
+    const deployment = readDeploymentFile();
+    updateBlockchainConfig(deployment.votingAddress, deployment.tallyAddress);
+
+    console.log(`Updated blockchain config.`);
+    console.log(`VOTING_ADDRESS = ${deployment.votingAddress}`);
+    console.log(`TALLY_VERIFIER_ADDRESS = ${deployment.tallyAddress}`);
+
+    updatePipeline(reservation.directory, reservation.token, {
+      stage: "prepare_voters",
+    });
+    execute("node", ["scripts/prepare_voters.js"]);
+
+    for (const script of ACCEPTANCE_ONLY ? SYSTEM_SCRIPTS.slice(0, 2) : SYSTEM_SCRIPTS) {
+      if (script === "scripts/prepare_aggregation.js") {
+        updatePipeline(reservation.directory, reservation.token, {
+          stage: "end_election",
+        });
+        execute("npx", [
+          "hardhat",
+          "run",
+          "scripts/end_election.js",
+          "--network",
+          NETWORK,
+        ]);
+      }
+      updatePipeline(reservation.directory, reservation.token, {
+        stage: script,
+        ready: script === "test/vote.js",
+      });
+      execute("npx", ["hardhat", "run", script, "--network", NETWORK]);
+    }
+    if (ACCEPTANCE_ONLY) {
+      updatePipeline(reservation.directory, reservation.token, { stage: "end_election" });
+      execute("npx", ["hardhat", "run", "scripts/end_election.js", "--network", NETWORK]);
+      console.log("Acceptance-only: aggregation, partial decryption and tally were not run.");
+    }
+    updatePipeline(reservation.directory, reservation.token, {
+      stage: "finished",
+      finished: true,
+    });
+    console.log("\nAll steps completed.");
+    console.log("Results saved: " + reservation.directory);
+  } catch (error) {
+    updatePipeline(reservation.directory, reservation.token, {
+      error: error.message,
+    });
+    console.error("Partial results retained: " + reservation.directory);
+    throw error;
+  }
 }
 
-main().catch((error) => {
-  console.error("\nRun all failed:");
-  console.error(error.message || error);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((error) => {
+    console.error("\nRun all failed:");
+    console.error(error.message || error);
+    process.exit(1);
+  });
+}
+
+module.exports = { main, planRun };

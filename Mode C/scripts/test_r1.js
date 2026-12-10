@@ -303,8 +303,15 @@ async function main() {
   }
   assert.equal(await contract.isNullifierUsed(p.votePayload.nullifier), false);
   const submit = createVoteSubmitter(contract);
-  const receipt = await submit(p, signatures);
+  const submissionTimings = {};
+  const receipt = await submit(p, signatures, submissionTimings);
   assert.equal(receipt.code, 0);
+  assert.ok(Number.isFinite(submissionTimings.submitStartedAt));
+  assert.ok(submissionTimings.submitFinishedAt >= submissionTimings.submitStartedAt);
+  assert.equal(submissionTimings.txHash, receipt.txHash);
+  assert.ok(Number.isInteger(receipt.blockNumber));
+  assert.equal(receipt.submittedSignatures, signatures.length);
+  assert.ok(receipt.calldataBytes > 0);
   const events = await contract.queryFilter(contract.filters.VotePublished());
   assert.equal(events.length, 1);
   assert.equal(events[0].args.nullifier, p.votePayload.nullifier);

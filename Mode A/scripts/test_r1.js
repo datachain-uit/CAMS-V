@@ -146,14 +146,14 @@ async function main() {
 
   let content;
   const submit = await createVoteSubmitter(contract, vkey, async () => content);
-  async function tryAccept(input, result, extra = {}) {
+  async function tryAccept(input, result, extra = {}, timings) {
     content = input;
     return submit(result.proof, result.publicSignals, {
       election_id: "ELC2026",
       nullifier: result.publicSignals[0],
       ipfs_cid: "ipfs://fixture",
       ...extra,
-    });
+    }, timings);
   }
   const validInput = ballot();
   const valid = await prove(validInput);
@@ -291,7 +291,12 @@ async function main() {
       ),
     /Not authorized/,
   );
-  assert.equal((await tryAccept(validInput, valid)).code, 0);
+  const acceptanceTimings = {};
+  const accepted = await tryAccept(validInput, valid, {}, acceptanceTimings);
+  assert.equal(accepted.code, 0);
+  assert.ok(acceptanceTimings.submitFinishedAt >= acceptanceTimings.submitStartedAt);
+  assert.match(accepted.txHash, /^0x[0-9a-fA-F]{64}$/);
+  assert.equal(typeof accepted.blockNumber, "number");
   assert.equal((await tryAccept(validInput, valid)).code, 2);
   console.log(
     "PASS: payload/CID mismatch rejected; valid vote accepted once; outsider rejected",

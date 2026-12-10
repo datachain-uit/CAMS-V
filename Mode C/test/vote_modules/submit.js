@@ -1,26 +1,40 @@
+const { performance } = require("node:perf_hooks");
+
 function createVoteSubmitter(votingContract) {
   const seen = new Set();
 
-  return async function submitVoteWithThreshold(packet, signatures) {
+  return async function submitVoteWithThreshold(packet, signatures, timings = {}) {
     const key = `${packet.votePayload.nullifier}`;
     if (seen.has(key)) {
       return { code: 2, gasUsed: 0n };
     }
 
-    const tx = await votingContract.submitVoteWithTrusteeSignatures(
-      packet.votePayload.nullifier,
-      packet.votePayload.hashCipherAll,
-      packet.votePayload.cid,
-      signatures,
-    );
+    timings.submitStartedAt = performance.now();
+    try {
+      const tx = await votingContract.submitVoteWithTrusteeSignatures(
+        packet.votePayload.nullifier,
+        packet.votePayload.hashCipherAll,
+        packet.votePayload.cid,
+        signatures,
+      );
 
-    const receipt = await tx.wait();
-    seen.add(key);
+      timings.txHash = tx.hash;
+      timings.submittedSignatures = signatures.length;
+      timings.calldataBytes = typeof tx.data === "string" ? (tx.data.length - 2) / 2 : null;
+      const receipt = await tx.wait();
+      seen.add(key);
 
-    return {
-      code: 0,
-      gasUsed: receipt.gasUsed ?? 0n,
-    };
+      return {
+        code: 0,
+        gasUsed: receipt.gasUsed ?? 0n,
+        txHash: tx.hash,
+        blockNumber: receipt.blockNumber,
+        submittedSignatures: timings.submittedSignatures,
+        calldataBytes: timings.calldataBytes,
+      };
+    } finally {
+      timings.submitFinishedAt = performance.now();
+    }
   };
 }
 

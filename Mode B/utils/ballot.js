@@ -1,6 +1,7 @@
 "use strict";
 
 const { buildPoseidon } = require("circomlibjs");
+const { performance } = require("node:perf_hooks");
 
 const FIELD =
   21888242871839275222246405745257275088548364400416034343698204186575808495617n;
@@ -49,7 +50,12 @@ function toSolidityProof(proof) {
 
 async function createVoteSubmitter(votingContract, fetchBallot) {
   const poseidon = await buildPoseidon();
-  return async function submitVoteOnChain(proof, publicSignals, voteData) {
+  return async function submitVoteOnChain(
+    proof,
+    publicSignals,
+    voteData,
+    timings = {},
+  ) {
     if (!Array.isArray(publicSignals) || publicSignals.length !== 6) {
       throw new Error("Rebuild VoteProofCombined: expected 6 public signals");
     }
@@ -68,17 +74,28 @@ async function createVoteSubmitter(votingContract, fetchBallot) {
     const { pA, pB, pC } = toSolidityProof(proof);
     const hashCipher =
       "0x" + fieldValue(voteData.hashCipherAll).toString(16).padStart(64, "0");
-    const tx = await votingContract.submitVoteWithProof(
-      pA,
-      pB,
-      pC,
-      publicSignals,
-      nullifier,
-      hashCipher,
-      voteData.ipfs_cid,
-    );
-    const receipt = await tx.wait();
-    return { code: 0, gasUsed: receipt.gasUsed ?? 0n };
+    timings.submitStartedAt = performance.now();
+    try {
+      const tx = await votingContract.submitVoteWithProof(
+        pA,
+        pB,
+        pC,
+        publicSignals,
+        nullifier,
+        hashCipher,
+        voteData.ipfs_cid,
+      );
+      timings.txHash = tx.hash;
+      const receipt = await tx.wait();
+      return {
+        code: 0,
+        gasUsed: receipt.gasUsed ?? 0n,
+        txHash: tx.hash,
+        blockNumber: receipt.blockNumber,
+      };
+    } finally {
+      timings.submitFinishedAt = performance.now();
+    }
   };
 }
 

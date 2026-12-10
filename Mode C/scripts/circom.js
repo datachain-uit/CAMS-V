@@ -1,152 +1,151 @@
-const fs = require("fs");
-const path = require("path");
-const { spawnSync } = require("child_process");
+"use strict";
+
+const fs = require("node:fs");
+const path = require("node:path");
+const { spawnSync } = require("node:child_process");
+const { performance } = require("node:perf_hooks");
 const { verifierSource } = require("../utils/verifierSource");
+const { extractConstraints, setupMeasurement, createSetupRecorder, hashFile } = require("../utils/circuitSetup");
+const { updatePipeline } = require("../utils/voteRun");
+const { buildIdentity, reusableBuild, saveBuild } = require("../utils/circuitBuildState");
 
-function run(cmd, args, opts = {}) {
-  console.log(`\n$ ${cmd} ${args.join(" ")}`);
-  const r = spawnSync(cmd, args, {
-    stdio: "inherit",
+function run(cmd, args, capture = false) {
+  console.log("\n$ " + cmd + " " + args.join(" "));
+  const result = spawnSync(cmd, args, {
+    encoding: "utf8",
+    stdio: capture ? ["ignore", "pipe", "pipe"] : "inherit",
     shell: process.platform === "win32",
-    ...opts,
   });
-  if (r.status !== 0) {
-    throw new Error(`Command failed: ${cmd} ${args.join(" ")}`);
+  if (result.error) throw result.error;
+  if (capture) {
+    if (result.stdout) process.stdout.write(result.stdout);
+    if (result.stderr) process.stderr.write(result.stderr);
   }
-}
-
-function ensureFile(p) {
-  if (!fs.existsSync(p)) throw new Error(`Missing file: ${p}`);
-}
-
-function ensureDir(p) {
-  fs.mkdirSync(p, { recursive: true });
+  if (result.status !== 0) throw new Error("Command failed: " + cmd + " " + args.join(" "));
+  return (result.stdout ?? "") + (result.stderr ?? "");
 }
 
 function buildOneCircuit({
-  circuitName,
-  circuitsDir,
-  buildRoot,
-  contractsDir,
-  ptauPath,
+  circuitName, circuitsDir, buildRoot, contractsDir, ptauPath,
+  projectRoot = process.cwd(), command = run, now = () => performance.now(),
 }) {
-  const circuitFile = path.join(circuitsDir, `${circuitName}.circom`);
-  ensureFile(circuitFile);
-  ensureFile(ptauPath);
-
-  const outDir = path.join(buildRoot, circuitName);
-  ensureDir(outDir);
-  ensureDir(contractsDir);
-
-  const r1cs = path.join(outDir, `${circuitName}.r1cs`);
-  const sym = path.join(outDir, `${circuitName}.sym`);
-  const wasm = path.join(outDir, `${circuitName}_js`, `${circuitName}.wasm`);
-
-  const zkey0 = path.join(outDir, `${circuitName}_0000.zkey`);
-  const zkey = path.join(outDir, `${circuitName}.zkey`);
-  const vkey = path.join(outDir, `${circuitName}_vkey.json`);
-
-  run("circom", [
-    circuitFile,
-    "--r1cs",
-    "--wasm",
-    "--sym",
-    "-l",
-    "node_modules",
-    "-l",
-    circuitsDir,
-    "-o",
-    outDir,
-  ]);
-
-  ensureFile(r1cs);
-  ensureFile(sym);
-  ensureFile(wasm);
-
-  run("npx", ["snarkjs", "r1cs", "info", r1cs]);
-
-  run("npx", ["snarkjs", "groth16", "setup", r1cs, ptauPath, zkey0]);
-  ensureFile(zkey0);
-
-  const entropy = process.env.ZKEY_ENTROPY || `${circuitName}-${Date.now()}`;
-
-  run("npx", [
-    "snarkjs",
-    "zkey",
-    "contribute",
-    zkey0,
-    zkey,
-    "--name=key1",
-    "-v",
-    `-e=${entropy}`,
-  ]);
-  ensureFile(zkey);
-
-  run("npx", ["snarkjs", "zkey", "export", "verificationkey", zkey, vkey]);
-  ensureFile(vkey);
-
-  run("npx", ["snarkjs", "zkey", "verify", r1cs, ptauPath, zkey]);
-
-  if (["TallyValidity", "PartialDecryption", "VoteProofCombined"].includes(circuitName)) {
-    const verifierName = `${circuitName}Verifier`;
-    const solFile = path.join(contractsDir, `${verifierName}.sol`);
-
-    run("npx", [
-      "snarkjs",
-      "zkey",
-      "export",
-      "solidityverifier",
-      zkey,
-      solFile,
-    ]);
-    ensureFile(solFile);
-
-    const solContent = verifierSource(fs.readFileSync(solFile, "utf8"), circuitName,
-      JSON.parse(fs.readFileSync(vkey, "utf8")).nPublic,
-      fs.readFileSync(circuitFile, "utf8"));
-    fs.writeFileSync(solFile, solContent, "utf8");
-    console.log(`Solidity contract exported to ${solFile}`);
+  if (!["VoteProofCombined", "PartialDecryption", "TallyValidity"].includes(circuitName)) {
+    throw new Error("Unsupported circuit: " + circuitName);
   }
+  const circuitFile = path.join(circuitsDir, circuitName + ".circom");
+  for (const file of [circuitFile, ptauPath]) {
+    if (!fs.existsSync(file)) throw new Error("Missing file: " + file);
+  }
+  const outDir = path.join(buildRoot, circuitName);
+  fs.mkdirSync(outDir, { recursive: true });
+  fs.mkdirSync(contractsDir, { recursive: true });
+  const paths = {
+    circuitFile,
+    r1cs: path.join(outDir, circuitName + ".r1cs"),
+    sym: path.join(outDir, circuitName + ".sym"),
+    wasm: path.join(outDir, circuitName + "_js", circuitName + ".wasm"),
+    zkey: path.join(outDir, circuitName + ".zkey"),
+    vkey: path.join(outDir, circuitName + "_vkey.json"),
+    sol: path.join(contractsDir, circuitName + "Verifier.sol"),
+  };
+  const zkey0 = path.join(outDir, circuitName + "_0000.zkey");
+  const times = {};
+  let started = now();
+  command("circom", [
+    circuitFile, "--r1cs", "--wasm", "--sym",
+    "-l", path.join(projectRoot, "node_modules"), "-l", circuitsDir, "-o", outDir,
+  ]);
+  times.compileMs = now() - started;
+  for (const file of [paths.r1cs, paths.sym, paths.wasm]) {
+    if (!fs.existsSync(file)) throw new Error("Missing compile artifact: " + file);
+  }
+  const constraints = extractConstraints(command("npx", ["snarkjs", "r1cs", "info", paths.r1cs], true));
 
-  return { outDir, wasm, zkey, vkey, r1cs };
+  started = now();
+  command("npx", ["snarkjs", "groth16", "setup", paths.r1cs, ptauPath, zkey0]);
+  const entropy = process.env.ZKEY_ENTROPY || circuitName + "-" + Date.now();
+  command("npx", [
+    "snarkjs", "zkey", "contribute", zkey0, paths.zkey,
+    "--name=key1", "-v", "-e=" + entropy,
+  ]);
+  times.zkeyMs = now() - started;
+
+  // Verification-key export and zkey verification remain real build checks;
+  // they are outside the three measured columns of Table 5.
+  command("npx", ["snarkjs", "zkey", "export", "verificationkey", paths.zkey, paths.vkey]);
+  command("npx", ["snarkjs", "zkey", "verify", paths.r1cs, ptauPath, paths.zkey]);
+  const nPublic = JSON.parse(fs.readFileSync(paths.vkey, "utf8")).nPublic;
+  started = now();
+  command("npx", ["snarkjs", "zkey", "export", "solidityverifier", paths.zkey, paths.sol]);
+  fs.writeFileSync(paths.sol, verifierSource(
+    fs.readFileSync(paths.sol, "utf8"), circuitName, nPublic, fs.readFileSync(circuitFile, "utf8"),
+  ));
+  times.exportMs = now() - started;
+  return {
+    outDir, ...paths,
+    ...setupMeasurement(circuitName, paths, times, constraints, projectRoot, nPublic),
+  };
 }
 
-function parseArgs() {
-  const circuitsDir = process.env.CIRCUITS_DIR || "circuits";
-  const buildRoot = process.env.BUILD_DIR || path.join("circuits", "build");
-  const contractsDir = process.env.CONTRACTS_DIR || "contracts";
-  const ptauPath =
-    process.env.PTAU ||
-    path.join("circuits", "powersOfTau28_hez_final_17.ptau");
-
-  const circuits = process.argv.slice(2);
-
-  if (circuits.length === 0) {
-    circuits.push("TallyValidity");
-  }
-
-  return { circuitsDir, buildRoot, contractsDir, ptauPath, circuits };
+function parseArgs(env = process.env, args = process.argv.slice(2)) {
+  return {
+    circuitsDir: env.CIRCUITS_DIR || "circuits",
+    buildRoot: env.BUILD_DIR || path.join("circuits", "build"),
+    contractsDir: env.CONTRACTS_DIR || "contracts",
+    ptauPath: env.PTAU || path.join("circuits", "powersOfTau28_hez_final_16.ptau"),
+    circuits: args.length ? args : ["TallyValidity"],
+  };
 }
 
 async function main() {
-  const { circuitsDir, buildRoot, contractsDir, ptauPath, circuits } =
-    parseArgs();
-
-  ensureDir(buildRoot);
-  ensureDir(contractsDir);
-
-  for (const circuitName of circuits) {
-    buildOneCircuit({
-      circuitName,
-      circuitsDir,
-      buildRoot,
-      contractsDir,
-      ptauPath,
-    });
+  const config = parseArgs();
+  let recorder = null;
+  const reuse = process.env.CAMS_REUSE_CIRCUITS === "1";
+  if (reuse && (config.circuitsDir !== "circuits" || config.buildRoot !== path.join("circuits", "build") || config.contractsDir !== "contracts"))
+    throw new Error("Circuit reuse requires the standard project paths");
+  let environment;
+  if (process.env.CAMS_SETUP_RUN_DIR) {
+    const directory = process.env.CAMS_SETUP_RUN_DIR;
+    const token = process.env.CAMS_PIPELINE_TOKEN;
+    // Validate ownership before creating a CSV or touching existing artifacts.
+    const manifest = JSON.parse(fs.readFileSync(path.join(directory, "run.json"), "utf8"));
+    if (!token || manifest.pipeline?.owner !== token || manifest.status !== "BUILDING") {
+      throw new Error("Invalid setup-run reservation");
+    }
+    environment = {
+      circom: run("circom", ["--version"], true).trim(),
+      ptauSha256: hashFile(config.ptauPath),
+    };
+    recorder = createSetupRecorder(directory,
+      (setup) => updatePipeline(directory, token, { setup }), environment, reuse);
+  }
+  try {
+    for (const circuitName of config.circuits) {
+      const identity = environment ? buildIdentity(process.cwd(), circuitName, environment.ptauSha256, environment.circom) : null;
+      const cached = reuse && identity ? reusableBuild(process.cwd(), circuitName, identity) : null;
+      if (cached) {
+        recorder.reuse(circuitName, cached);
+        console.log("Reused verified artifacts: " + circuitName);
+        continue;
+      }
+      const result = buildOneCircuit({ ...config, circuitName });
+      if (recorder) recorder.record(result);
+      if (identity) saveBuild(process.cwd(), circuitName, identity, result.artifacts,
+        path.relative(process.cwd(), path.join(process.env.CAMS_SETUP_RUN_DIR, "run.json")));
+      console.log("Built " + circuitName + ": " + result.metrics.constraints + " constraints");
+    }
+    if (recorder) recorder.finish();
+  } catch (error) {
+    if (recorder) recorder.finish(error.message);
+    throw error;
   }
 }
 
-main().catch((e) => {
-  console.error("\nERROR:", e.message || e);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((error) => {
+    console.error("Circuit build failed:", error.message);
+    process.exit(1);
+  });
+}
+
+module.exports = { buildOneCircuit, parseArgs, main };

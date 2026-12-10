@@ -8,8 +8,8 @@ const { getContract } = require("../configs/blockchain");
 const { readTotals, prove } = require("../utils/tally");
 
 const DKG_PATH = path.join(__dirname, "../data/dkgKeys");
-const TOTAL_TRUSTEES = 3;
-const THRESHOLD = 2;
+const TOTAL_TRUSTEES = 7;
+const THRESHOLD = 4;
 const RUN_CONFIG = Array.from({ length: TOTAL_TRUSTEES }, (_, i) => ({
   index: i + 1,
   keyFile: `Trustee_${i + 1}.json`,

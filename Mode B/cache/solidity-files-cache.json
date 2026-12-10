@@ -262,8 +262,8 @@
       ]
     },
     "/home/phithong/zk-voting/CAMS-V/Mode B/contracts/PartialDecryptionVerifier.sol": {
-      "lastModificationDate": 1794579596936,
-      "contentHash": "a2b086882013b88d42e6c3154c243e8f",
+      "lastModificationDate": 1794797101934,
+      "contentHash": "aac18be58720253487048e4f503d68e7",
       "sourceName": "contracts/PartialDecryptionVerifier.sol",
       "solcConfig": {
         "version": "0.8.20",
@@ -298,8 +298,8 @@
       ]
     },
     "/home/phithong/zk-voting/CAMS-V/Mode B/contracts/VoteProofCombinedVerifier.sol": {
-      "lastModificationDate": 1794579478468,
-      "contentHash": "0ecc15d3151a9e869b601fcf0c0d0a47",
+      "lastModificationDate": 1794797019998,
+      "contentHash": "2f98271f2cc77e60cda4f78d26115404",
       "sourceName": "contracts/VoteProofCombinedVerifier.sol",
       "solcConfig": {
         "version": "0.8.20",
@@ -334,8 +334,8 @@
       ]
     },
     "/home/phithong/zk-voting/CAMS-V/Mode B/contracts/TallyValidityVerifier.sol": {
-      "lastModificationDate": 1794579545816,
-      "contentHash": "3c9b8b827011cdbc537da2e8312f2786",
+      "lastModificationDate": 1794797066378,
+      "contentHash": "f0691edd596bef42bdc4a8970b1d7197",
       "sourceName": "contracts/TallyValidityVerifier.sol",
       "solcConfig": {
         "version": "0.8.20",

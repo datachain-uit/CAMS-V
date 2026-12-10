@@ -370,8 +370,13 @@ async function main() {
   );
   assert.equal(await contract.isNullifierUsed(bytes32(signals[0])), false);
   content = validInput;
-  const receipt = await submit(valid.proof, signals, payload);
+  const timings = {};
+  const receipt = await submit(valid.proof, signals, payload, timings);
   assert.equal(receipt.code, 0);
+  assert.ok(Number.isFinite(timings.submitStartedAt));
+  assert.ok(timings.submitFinishedAt >= timings.submitStartedAt);
+  assert.equal(timings.txHash, receipt.txHash);
+  assert.ok(Number.isInteger(receipt.blockNumber));
   assert.equal(await contract.isNullifierUsed(bytes32(signals[0])), true);
   await assert.rejects(send(valid), /Double vote detected/);
   assert.equal((await submit(valid.proof, signals, payload)).code, 2);

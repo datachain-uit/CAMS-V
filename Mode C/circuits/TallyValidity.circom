@@ -84,4 +84,4 @@ template BatchTallyValidity(nTrustees, nCandidates, nSelections) {
     countSum[nCandidates] === maxVotes * nSelections;
 }
 
-component main {public [context, maxVotes, C2x, C2y, Dx, Dy, lambda, counts]} = BatchTallyValidity(2, 2, 1);
+component main {public [context, maxVotes, C2x, C2y, Dx, Dy, lambda, counts]} = BatchTallyValidity(4, 2, 1);

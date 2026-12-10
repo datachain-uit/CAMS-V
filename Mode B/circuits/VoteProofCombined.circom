@@ -61,4 +61,4 @@ template VotingCircuit(depth, nCandidates, nSelections) {
     // globalCommit <== finalHash.out;
 }
 
-component main {public [root, election_hash, PKx, PKy]} = VotingCircuit(10, 2, 1);
+component main {public [root, election_hash, PKx, PKy]} = VotingCircuit(17, 2, 1);

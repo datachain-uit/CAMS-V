@@ -4,9 +4,9 @@ CAMS-V is a blockchain-based e-voting prototype that supports multiple ballot ve
 
 The repository contains three verification modes:
 
-* **Mode A**: off-chain authority verification
-* **Mode B**: on-chain zk-SNARK-based proof verification
-* **Mode C**: trustee-assisted threshold verification
+- **Mode A**: off-chain authority verification
+- **Mode B**: on-chain zk-SNARK-based proof verification
+- **Mode C**: trustee-assisted threshold verification
 
 Each mode follows the same general election pipeline, including voter registration, ballot submission, ciphertext storage, aggregation, partial decryption, and final tally verification. The main difference among the modes lies in how ballot validity is verified before the ballot commitment is accepted on-chain.
 
@@ -14,15 +14,15 @@ Each mode follows the same general election pipeline, including voter registrati
 
 # Features
 
-* Blockchain-based e-voting prototype built on an Ethereum local network with Hardhat
-* Voter registration using Merkle tree commitments
-* Zero-knowledge proof generation and verification for ballot validity
-* Off-chain ciphertext storage through IPFS with on-chain integrity anchoring
-* Off-chain aggregation of encrypted ballots
-* Threshold-based partial decryption and tally verification workflow
-* Three ballot verification modes for context-aware comparison
-* Smart contracts for voting, proof verification, trustee approval, partial decryption, and tally verification
-* Test scripts for registration, voting, aggregation, partial decryption, and tallying
+- Blockchain-based e-voting prototype built on an Ethereum local network with Hardhat
+- Voter registration using Merkle tree commitments
+- Zero-knowledge proof generation and verification for ballot validity
+- Off-chain ciphertext storage through IPFS with on-chain integrity anchoring
+- Off-chain aggregation of encrypted ballots
+- Threshold-based partial decryption and tally verification workflow
+- Three ballot verification modes for context-aware comparison
+- Smart contracts for voting, proof verification, trustee approval, partial decryption, and tally verification
+- Test scripts for registration, voting, aggregation, partial decryption, and tallying
 
 ---
 
@@ -55,6 +55,7 @@ CAMS-V/
 ├── Mode A/                     # Off-chain authority verification workflow
 ├── Mode B/                     # On-chain zk-SNARK proof verification workflow
 ├── Mode C/                     # Trustee-assisted threshold verification workflow
+├── run_experiments.js          # Root runner for TN1, TN2 and TN3
 └── README.md                   # Project overview and execution guide
 ```
 
@@ -236,9 +237,9 @@ node scripts/prepare.js 100 3 1
 
 This example prepares an election with:
 
-* 100 voters
-* 3 candidates
-* 1 selectable choice per ballot
+- 100 voters
+- 3 candidates
+- 1 selectable choice per ballot
 
 ---
 
@@ -266,11 +267,11 @@ node scripts/prepare.js 100 3 1 3 2
 
 This example prepares an election with:
 
-* 100 voters
-* 3 candidates
-* 1 selectable choice per ballot
-* 3 trustees
-* threshold of 2 approvals
+- 100 voters
+- 3 candidates
+- 1 selectable choice per ballot
+- 3 trustees
+- threshold of 2 approvals
 
 ---
 
@@ -284,12 +285,36 @@ node scripts/run_all.js
 
 This script executes the main phases of the CAMS-V workflow, including:
 
-* voter registration
-* vote submission
-* ballot verification according to the selected mode
-* ciphertext aggregation
-* partial decryption
-* final tally verification
+- voter registration
+- vote submission
+- ballot verification according to the selected mode
+- ciphertext aggregation
+- partial decryption
+- final tally verification
+
+---
+
+# Reproduce TN1, TN2 and TN3
+
+Run these commands from the **CAMS-V root** after installing dependencies in all three modes. The real experiments require a running local Hardhat node and IPFS daemon, the `circom` compiler on PATH, and the shared PTAU file at `Mode B/circuits/powersOfTau28_hez_final_17.ptau`.
+
+| Command                         | Workload                                                                                                                                         |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `node run_experiments.js --tn1` | TN1: six scenarios for Mode A, then B, then C; 100 measured ballots + 1 warm-up per scenario/mode                                                |
+| `node run_experiments.js --tn2` | TN2: Mode C at 2/3, 2/5, 3/5, 3/7 and 4/7; 100 measured ballots + 1 warm-up per configuration, with compatible C23 baseline reuse when available |
+| `node run_experiments.js --tn3` | TN3: 12 Mode C robustness cases at 2/3 and 4/7; 42 checked ballot attempts + 12 warm-ups                                                         |
+
+The runner calls `prepare.js` and `scripts/run_all.js` sequentially in the appropriate mode folders. TN1 runs the full pipeline; TN2/TN3 run ballot acceptance only. With no group flag, `node run_experiments.js` runs TN1 followed by TN2. TN3 is selected explicitly with `--tn3`.
+
+Add `--dry-run` to preview the plan without running experiments, or `--scenario ID` to select one scenario:
+
+```bash
+node run_experiments.js --tn1 --dry-run
+node run_experiments.js --tn1 --scenario N100K
+node run_experiments.js --tn3 --scenario C23_LATE_RECOVERY --dry-run
+```
+
+Each new run saves results under `Mode X/data/experiments/<TN>/<scenario>/<run-ID>/`; batch logs and summaries are under `data/batches/<TN-or-group>/<batch-ID>/`. Existing result folders are preserved. TN3 retains expected rejections as rejected ballots and reports validation PASS/FAIL separately. See [Mode C/EXPERIMENTS.md](<Mode C/EXPERIMENTS.md>) for measurement definitions, circuit reuse and interpretation limits.
 
 ---
 
@@ -387,16 +412,16 @@ Open the link in a browser to view the stored ballot data.
 
 # Notes
 
-* Keep the Hardhat node running while executing the workflow.
-* Keep the IPFS daemon running while executing the workflow.
-* Run commands inside the selected mode folder.
-* Mode A and Mode B use three preparation parameters.
-* Mode C uses five preparation parameters because it requires trustee and threshold configuration.
-* If the folder name contains a space, wrap it in quotes, such as `cd "Mode A"`.
+- Keep the Hardhat node running while executing the workflow.
+- Keep the IPFS daemon running while executing the workflow.
+- Run commands inside the selected mode folder.
+- Mode A and Mode B use three preparation parameters.
+- Mode C uses five preparation parameters because it requires trustee and threshold configuration.
+- If the folder name contains a space, wrap it in quotes, such as `cd "Mode A"`.
 
 ---
 
 # Contributors
 
-* **Leader**: M.Sc. IT. Khoa Tan VO
-* **Members**: Phi-Thong Vo-Van, Quang-Vu Pham
+- **Leader**: M.Sc. IT. Khoa Tan VO
+- **Members**: Phi-Thong Vo-Van, Quang-Vu Pham

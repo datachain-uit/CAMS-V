@@ -4,6 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "test:tn3": "node test/tn3Validation.test.js",
     "test:r3": "hardhat run scripts/test_r3.js",
     "end": "hardhat run scripts/end_election.js --network localhost",
     "test:r1": "hardhat run scripts/test_r1.js",

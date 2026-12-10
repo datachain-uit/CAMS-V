@@ -1,6 +1,6 @@
 "use strict";
 
-const THRESHOLD = 2;
+const THRESHOLD = 4;
 const { performance } = require("node:perf_hooks");
 const { buildBabyjub } = require("circomlibjs");
 const { getContract } = require("../configs/blockchain");

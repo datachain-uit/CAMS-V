@@ -2,7 +2,7 @@
 
 module.exports = {
   scenarioId: "E1_NORMAL",
-  deadlineMs: 10000,
+  deadlineMs: 100000,
   workerReadyTimeoutMs: 20000,
   seed: 2026,
   defaultTrustee: {

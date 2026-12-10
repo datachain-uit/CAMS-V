@@ -62,7 +62,7 @@ function behaviorFor(config, trusteeId, voteIndex) {
  * IMPORTANT:
  * Await result.drained only AFTER OAL is recorded.
  */
-function collectApprovals({ pool, packet, threshold, config, voteIndex }) {
+function collectApprovals({ pool, packet, threshold, config, voteIndex, trace = false }) {
   if (
     !Number.isInteger(threshold) ||
     threshold < 1 ||
@@ -83,6 +83,7 @@ function collectApprovals({ pool, packet, threshold, config, voteIndex }) {
   const deadline = started + config.deadlineMs;
 
   const details = [];
+  const events = trace ? [] : null;
   const approvals = new Map();
 
   let resolved = 0;
@@ -97,7 +98,14 @@ function collectApprovals({ pool, packet, threshold, config, voteIndex }) {
   return new Promise((resolve) => {
     let closed = false;
 
-    const timer = setTimeout(() => finish("TIMEOUT"), config.deadlineMs);
+    // Node timers have millisecond granularity. Re-check the monotonic deadline
+    // so an early callback cannot reject approvals before their budget expires.
+    let timer = setTimeout(checkDeadline, Math.ceil(config.deadlineMs));
+    function checkDeadline() {
+      const remaining = deadline - performance.now();
+      if (remaining > 0) timer = setTimeout(checkDeadline, Math.ceil(remaining));
+      else finish("TIMEOUT");
+    }
 
     function finish(status) {
       if (closed) return;
@@ -119,6 +127,7 @@ function collectApprovals({ pool, packet, threshold, config, voteIndex }) {
 
         // Not written to CSV.
         drained,
+        ...(events ? { trace: events } : {}),
       });
     }
 
@@ -172,6 +181,8 @@ function collectApprovals({ pool, packet, threshold, config, voteIndex }) {
           resolved++;
 
           const status = response.status || "ERROR";
+          if (events) events.push({ type: "RESPONSE", trusteeId: worker.id,
+            atMs: receivedAt - started, status, late: closed || receivedAt > deadline });
 
           if (!closed && receivedAt <= deadline) {
             details.push({
@@ -199,6 +210,8 @@ function collectApprovals({ pool, packet, threshold, config, voteIndex }) {
         })
         .catch((err) => {
           resolved++;
+          if (events) events.push({ type: "ERROR", trusteeId: worker.id,
+            atMs: performance.now() - started, status: "ERROR", late: closed, error: err.message });
 
           if (!closed) {
             details.push({
