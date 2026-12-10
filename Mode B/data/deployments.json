@@ -1,8 +1,0 @@
-{
-  "network": "localhost",
-  "deployer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
-  "partialVerifierAddress": "0x114e375B6FCC6d6fCb68c7A1d407E652C54F25FB",
-  "combinedVerifierAddress": "0xcD0048A5628B37B8f743cC2FeA18817A29e97270",
-  "votingAddress": "0x976C214741b4657bd99DFD38a5c0E3ac5C99D903",
-  "tallyAddress": "0x8FEE1cAACcB93F019b48d4405d7429CA3A1d7145"
-}

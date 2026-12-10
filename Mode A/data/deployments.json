@@ -1,6 +1,0 @@
-{
-  "network": "localhost",
-  "deployer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
-  "votingAddress": "0xA51c1fc2f0D1a1b8494Ed1FE312d7C3a78Ed91C0",
-  "tallyAddress": "0x1F708C24a0D3A740cD47cC0444E9480899f3dA7D"
-}
