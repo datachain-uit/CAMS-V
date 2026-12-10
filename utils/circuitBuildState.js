@@ -3,6 +3,16 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
+const SETUP_COLUMNS = [
+  "circuit", "compile_time_s", "compile_size_mb", "zkey_time_s", "zkey_size_mb",
+  "export_time_s", "export_size_mb", "total_time_s", "total_size_mb", "constraints",
+];
+function hasSetupMetrics(entry, circuitName) {
+  const metrics = entry?.metrics;
+  return metrics?.circuit === circuitName && SETUP_COLUMNS.slice(1).every(
+    (field) => Number.isFinite(metrics[field]) && metrics[field] >= 0,
+  ) && Number.isInteger(metrics.constraints);
+}
 const hashFile = (file) =>
   crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
 
@@ -179,9 +189,8 @@ function reusableBuild(
   }
   if (!matchesFiles(root, paths.generated, cached.artifacts.sha256))
     return null;
-  const { generation, ...entry } = cached;
-  saveLocal(root, circuitName, entry);
-  return entry;
+  saveLocal(root, circuitName, cached);
+  return cached;
 }
 
 function saveBuild(
@@ -191,6 +200,7 @@ function saveBuild(
   artifacts,
   sourceRun,
   cacheRoot = defaultCache(root),
+  metrics = null,
 ) {
   const origin = sourceRun ? path.resolve(root, sourceRun) : null;
   const entry = {
@@ -199,7 +209,10 @@ function saveBuild(
     sourceRun:
       origin && fs.existsSync(origin) ? fs.realpathSync(origin) : origin,
     builtAt: new Date().toISOString(),
+    ...(metrics ? { metrics: { ...metrics } } : {}),
   };
+  if (metrics && !hasSetupMetrics(entry, circuitName))
+    throw new Error("Cannot cache incomplete setup metrics: " + circuitName);
   const paths = artifactPaths(circuitName);
   if (
     !validEntry(entry, circuitName, identity) ||
@@ -221,12 +234,19 @@ function saveBuild(
   }
   if (!matchesFiles(directory, paths.generated, artifacts.sha256))
     throw new Error("Circuit artifacts changed while caching: " + circuitName);
-  writeJsonAtomic(path.join(cacheRoot, identity.key, "entry.json"), {
+  const storedEntry = {
     ...entry,
     generation,
-  });
-  saveLocal(root, circuitName, entry);
-  return entry;
+  };
+  // Keep evidence beside each immutable generation. Rebuilding the same key
+  // updates entry.json, but never replaces earlier measurements.
+  writeJsonAtomic(path.join(directory, "build.json"), storedEntry);
+  if (metrics) fs.writeFileSync(path.join(directory, "circuit_setup_metrics.csv"),
+    SETUP_COLUMNS.join(",") + "\n" + SETUP_COLUMNS.map((key) => metrics[key]).join(",") + "\n",
+    { flag: "wx" });
+  writeJsonAtomic(path.join(cacheRoot, identity.key, "entry.json"), storedEntry);
+  saveLocal(root, circuitName, storedEntry);
+  return storedEntry;
 }
 
-module.exports = { buildIdentity, readBuildState, reusableBuild, saveBuild };
+module.exports = { buildIdentity, readBuildState, reusableBuild, saveBuild, hasSetupMetrics };

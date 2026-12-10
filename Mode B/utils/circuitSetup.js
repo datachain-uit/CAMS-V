@@ -88,6 +88,7 @@ function createSetupRecorder(directory, onUpdate = () => {}, environment = {}, l
     finishedAt: null,
     artifacts: {},
     reused: {},
+    reusedMetricsFile: null,
   };
   onUpdate(setup);
   return {
@@ -107,7 +108,22 @@ function createSetupRecorder(directory, onUpdate = () => {}, environment = {}, l
     reuse(name, entry) {
       if (setup.artifacts[name]) throw new Error(`Duplicate setup circuit: ${name}`);
       setup.artifacts[name] = entry.artifacts;
-      setup.reused[name] = { buildKey: entry.identity.key, builtAt: entry.builtAt, sourceRun: entry.sourceRun };
+      setup.reused[name] = {
+        buildKey: entry.identity.key, builtAt: entry.builtAt, sourceRun: entry.sourceRun,
+        generation: entry.generation ?? null,
+        ...(entry.metrics ? { metrics: entry.metrics } : {}),
+      };
+      // Original measurements are references, never fresh setup samples.
+      if (entry.metrics) {
+        const referenceFile = path.join(directory, "circuit_setup_reused_metrics.csv");
+        if (!setup.reusedMetricsFile) fs.writeFileSync(referenceFile,
+          [...SETUP_COLUMNS, "build_key", "built_at", "source_run"].join(",") + "\n", { flag: "wx" });
+        const cell = (value) => '"' + String(value ?? "").replace(/"/g, '""') + '"';
+        fs.appendFileSync(referenceFile, [
+          ...SETUP_COLUMNS.map((key) => entry.metrics[key]), entry.identity.key, entry.builtAt, entry.sourceRun,
+        ].map(cell).join(",") + "\n");
+        setup.reusedMetricsFile = "circuit_setup_reused_metrics.csv";
+      }
       onUpdate(setup);
     },
     finish(error = null) {

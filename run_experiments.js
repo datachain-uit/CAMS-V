@@ -1129,6 +1129,17 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
     fs.closeSync(log);
   }
 
+  let reviewDirectory = null;
+  try {
+    const review = require("./utils/exportExperiments").exportBatch(ROOT, directory);
+    reviewDirectory = review.directory;
+    console.log("Review folder: " + reviewDirectory);
+    if (review.missingFiles.length)
+      console.error("Review bundle has missing references; see bundle.json.");
+  } catch (error) {
+    console.error("Results retained; review export failed: " + error.message);
+  }
+
   return {
     failed,
     batchId,
@@ -1138,6 +1149,7 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
     outcomesFile,
     blocksFile,
     summaryFile,
+    reviewDirectory,
   };
 }
 

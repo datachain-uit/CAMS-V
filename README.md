@@ -308,7 +308,19 @@ The runner calls `prepare.js` and `scripts/run_all.js` sequentially in an isolat
 
 TN1/TN2/TN3 reuse matching circuit artifacts by default. The persistent cache is `data/circuit-cache/`, shared across sessions, experiment groups and batches. A cache key covers circuit parameters and transitive includes, Circom/snarkjs versions, the PTAU hash and build helpers; every restored artifact is checked by SHA-256. The cache keeps earlier configurations, so switching scenarios and returning to one does not require rebuilding it. Modes can share artifacts when all fingerprints match. Each job still deploys fresh contracts, registers a new election and executes its own warm-up/measured ballots.
 
-Setup measurements are written only when a circuit is actually built. `run.json` uses `setup.status = REUSED` for a full cache hit, or `PARTIALLY_MEASURED` for a mix, and `setup.reused` points to the original build run. Fully reused runs have no new `circuit_setup_metrics.csv`; do not treat reuse as zero-second setup samples or duplicate the original Table 5 timings. Add `--rebuild-circuits` when explicitly measuring a fresh setup. Direct mode pipelines also accept `--reuse-circuits`.
+Setup measurements are written only when a circuit is actually built. `run.json` uses `setup.status = REUSED` for a full cache hit, or `PARTIALLY_MEASURED` for a mix. Each cache generation keeps its own `build.json` and `circuit_setup_metrics.csv`, including compile/key/export times, sizes, constraint count and artifact fingerprints. `entry.json` contains the latest generation's measurements too. Rebuilding a key preserves its earlier generations.
+
+For reuse, `setup.reused` records the original measurements, build key, generation, timestamp and source run. `circuit_setup_reused_metrics.csv` copies those original measurements for review even if the original build folder is later removed. Fully reused runs have no **new** `circuit_setup_metrics.csv`; do not treat reuse as zero-second setup samples or duplicate the original Table 5 timings. Review exports include the reused CSV and cache measurement evidence without copying binary artifacts. Add `--rebuild-circuits` when explicitly measuring a fresh setup. Direct mode pipelines also accept `--reuse-circuits`.
+
+To prebuild all TN1/TN2 circuit configurations and save their setup measurements, run from the root:
+
+```bash
+node utils/prebuildCircuits.js
+```
+
+This runs preparation/build only, with no registration, deployment, voting or tally execution. Hardhat and IPFS are not needed. It uses an isolated source snapshot, leaves the original mode sources unchanged and logs full compiler output to `data/batches/PREBUILD/<ID>/build.log`. That folder also holds a deduplicated `circuit_setup_metrics.csv`, a `setup_catalog.json` mapping builds to mode/scenario/configuration, per-configuration manifests and frozen source provenance. Distinct cache keys are measured once, then reused across matching configurations. Missing/legacy setup measurements trigger a fresh build; later invocations reuse complete measured cache entries. Old cache keys and result folders are preserved. These are **new setup measurements**, not recovery of lost historical timing samples. Prebuilding records the current dirty state honestly; commit validated source before final experiment runs.
+
+Use `--dry-run` to preview, or filter with `--tn1`, `--tn2`, and `--scenario ID`, for example `node utils/prebuildCircuits.js --tn1 --scenario BASE --dry-run`.
 
 Each batch freezes source at startup and saves `source.json` (commit, initial dirty status, source/input hashes), the original source under `source/`, and execution files under `workspace/`. Dependencies are linked from each mode's installed `node_modules`; voter inputs are copied before preparation. Circuit builds, deployment addresses and test constants change only inside `workspace/`, so the experiment does not dirty the original checkout. Later edits to the original checkout do not alter an already running batch. Keep the root `utils/` directory when sharing the runnable source.
 
@@ -324,6 +336,16 @@ node run_experiments.js --tn3 --scenario C23_LATE_RECOVERY --dry-run
 ```
 
 Each new run saves results under `Mode X/data/experiments/<TN>/<scenario>/<run-ID>/`; batch logs and summaries are under `data/batches/<TN-or-group>/<batch-ID>/`. `run.json` records `sessionId` and frozen-source provenance. Existing result folders are preserved. `blocks.json` marks incomplete blocks `PENDING`, failed blocks `INVALID`, and only fully successful blocks `COMPLETED`. A new invocation creates a new batch; it does not resume an interrupted one. TN3 retains expected rejections as rejected ballots and reports validation PASS/FAIL separately. See [Mode C/EXPERIMENTS.md](<Mode C/EXPERIMENTS.md>) for measurement definitions, circuit reuse and interpretation limits.
+
+After a batch finishes, the runner creates a review bundle at `data/exports/<TN-or-group>/<batch-ID>/`. Upload `data/exports/` to Drive to keep the batches together. Each bundle includes the original batch log/plan/summaries, selected run JSON/CSV files, frozen source and any referenced circuit-setup JSON/CSV files. `bundle.json` separates current measurements from older setup references. Runtime workspaces, dependencies, voter credential files and binary circuit caches are excluded. `SHA256SUMS` verifies the exported files. Failed jobs remain recorded as failures.
+
+To bundle an older finished batch without rerunning experiments:
+
+```bash
+node utils/exportExperiments.js data/batches/TN1/<batch-ID>
+```
+
+Existing exports are preserved. Repository-relative paths inside each bundle match the original manifests.
 
 Run the batch/session regression checks without starting Hardhat or IPFS:
 

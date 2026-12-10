@@ -40,6 +40,11 @@ function artifacts(root, tag = "first", circuit = name) {
   return { publicSignals: 6, sha256: Object.fromEntries([`circuits/${circuit}.circom`, ...files].map((file) => [file, hash(path.join(root, file))])) };
 }
 
+function metrics(circuit = name) {
+  return { circuit, compile_time_s: 1, compile_size_mb: 2, zkey_time_s: 3, zkey_size_mb: 4,
+    export_time_s: 5, export_size_mb: 6, total_time_s: 9, total_size_mb: 12, constraints: 10 };
+}
+
 function identity(root, compiler = "circom 2.1.6") {
   return cache.buildIdentity(root, name, hash(path.join(root, "powers.ptau")), compiler);
 }
@@ -116,12 +121,14 @@ for (const mode of ["A", "B", "C"]) {
         CAMS_SETUP_RUN_DIR: reservation.directory, CAMS_PIPELINE_TOKEN: reservation.token, CAMS_CIRCUIT_CACHE_DIR: shared,
       }, command: () => "circom 2.1.6", build() {
         builds++;
-        return { metrics: { circuit: name, compile_time_s: 1, zkey_time_s: 2, export_time_s: 3, constraints: 10 }, artifacts: artifacts(projectRoot, "build-" + builds) };
+        return { metrics: metrics(), artifacts: artifacts(projectRoot, "build-" + builds) };
       } });
       return { directory: reservation.directory, manifest: JSON.parse(fs.readFileSync(path.join(reservation.directory, "run.json"))) };
     }
     const first = await run(root, "SESSION_1", "TN1");
     const second = await run(root, "SESSION_2", "TN1");
+    // Original run files can be removed without losing setup evidence.
+    fs.rmSync(first.directory, { recursive: true });
     const third = await run(other, "OTHER_BATCH", "TN2");
     assert.equal(builds, 1);
     assert.equal(first.manifest.setup.status, "COMPLETED");
@@ -129,7 +136,16 @@ for (const mode of ["A", "B", "C"]) {
       assert.equal(result.manifest.setup.status, "REUSED");
       assert.equal(result.manifest.setup.metricsFile, null);
       assert.equal(fs.existsSync(path.join(result.directory, "circuit_setup_metrics.csv")), false);
-      assert.equal(result.manifest.setup.reused[name].sourceRun, path.join(first.directory, "run.json"));
+      const reference = result.manifest.setup.reused[name];
+      assert.equal(reference.sourceRun, path.join(first.directory, "run.json"));
+      assert.deepEqual(reference.metrics, metrics());
+      const evidence = path.join(shared, reference.buildKey, reference.generation);
+      assert.deepEqual(JSON.parse(fs.readFileSync(path.join(evidence, "build.json"))).metrics, metrics());
+      assert.equal(result.manifest.setup.reusedMetricsFile, "circuit_setup_reused_metrics.csv");
+      const csv = fs.readFileSync(path.join(result.directory, "circuit_setup_reused_metrics.csv"), "utf8");
+      assert.match(csv, /compile_time_s/);
+      assert.match(csv, /VoteProofCombined/);
+      assert.equal(fs.readFileSync(path.join(evidence, "circuit_setup_metrics.csv"), "utf8").trim().split("\n").length, 2);
     }
     await run(root, "FORCED_BUILD", "TN1", false);
     assert.equal(builds, 2);
@@ -162,7 +178,7 @@ test("mixed reuse records only new circuit timing and verifies every resulting a
       CAMS_PIPELINE_TOKEN: reservation.token,
     }, command: () => "circom 2.1.6", build({ circuitName }) {
       built.push(circuitName);
-      return { metrics: { circuit: circuitName, constraints: 10 }, artifacts: artifacts(root, id, circuitName) };
+      return { metrics: metrics(circuitName), artifacts: artifacts(root, id, circuitName) };
     } });
     const manifest = JSON.parse(fs.readFileSync(path.join(reservation.directory, "run.json")));
     verifySetupArtifacts(root, manifest.setup);
@@ -183,4 +199,75 @@ test("malformed cache metadata falls back to building", (t) => {
   write(root, "data/circuit_build_state.json", "null");
   write(shared, `${key.key}/entry.json`, "null");
   assert.equal(cache.reusableBuild(root, name, key, undefined, shared), null);
+});
+
+
+test("rebuilding the same key preserves earlier measurement generations", (t) => {
+  const root = fixture(t), shared = path.join(root, "shared-cache"), key = identity(root);
+  const first = cache.saveBuild(root, name, key, artifacts(root, "one"), null, shared, metrics());
+  const earlier = path.join(shared, key.key, first.generation, "build.json");
+  const bytes = fs.readFileSync(earlier);
+  const secondMetrics = { ...metrics(), compile_time_s: 7, total_time_s: 15 };
+  const second = cache.saveBuild(root, name, key, artifacts(root, "two"), null, shared, secondMetrics);
+  assert.notEqual(first.generation, second.generation);
+  assert.deepEqual(fs.readFileSync(earlier), bytes);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(shared, key.key, "entry.json"))).metrics, secondMetrics);
+  assert.throws(() => cache.saveBuild(root, name, key, artifacts(root), null, shared, { circuit: name }), /incomplete setup metrics/);
+});
+
+test("prebuild covers TN1 and TN2 once, with no deployment pipeline", () => {
+  const { plan } = require("../../utils/prebuildCircuits");
+  const all = plan([], "PREBUILD");
+  assert.equal(all.jobs.length, 23);
+  assert.ok(all.jobs.every((job) => job.session === 1));
+  assert.equal(plan(["--tn1", "--scenario", "BASE", "--dry-run"], "P").jobs.length, 3);
+  assert.ok(plan(["--dry-run"], "P").dryRun);
+  assert.throws(() => plan(["--scenario", "MISSING"], "P"), /No matching/);
+});
+
+
+test("prebuild requirement replaces a legacy cache without measurements exactly once", async (t) => {
+  const root = fixture(t), shared = path.join(root, "shared-cache"), key = identity(root);
+  cache.saveBuild(root, name, key, artifacts(root, "legacy"), null, shared);
+  const { main } = require("../scripts/circom");
+  let builds = 0;
+  const options = { root, args: [name], env: {
+    PTAU: path.join(root, "powers.ptau"), CAMS_REUSE_CIRCUITS: "1",
+    CAMS_REQUIRE_SETUP_METRICS: "1", CAMS_CIRCUIT_CACHE_DIR: shared,
+  }, command: () => "circom 2.1.6", build() {
+    builds++;
+    return { metrics: metrics(), artifacts: artifacts(root, "measured") };
+  } };
+  await main(options);
+  await main(options);
+  assert.equal(builds, 1);
+  assert.deepEqual(cache.reusableBuild(root, name, key, {}, shared).metrics, metrics());
+});
+
+test("review export retains exact generation measurements after the origin disappears and the key is rebuilt", (t) => {
+  const root = fixture(t), shared = path.join(root, "data/circuit-cache"), key = identity(root);
+  const first = cache.saveBuild(root, name, key, artifacts(root, "original"),
+    path.join(root, "data/batches/PREBUILD/deleted/run.json"), shared, metrics());
+  cache.saveBuild(root, name, key, artifacts(root, "newer"), null, shared, { ...metrics(), total_time_s: 99 });
+  const manifest = { voteStatus: "COMPLETED", setup: { status: "REUSED",
+    artifacts: { [name]: first.artifacts }, reused: { [name]: {
+      buildKey: key.key, generation: first.generation, builtAt: first.builtAt,
+      sourceRun: first.sourceRun, metrics: first.metrics,
+    } }, reusedMetricsFile: "circuit_setup_reused_metrics.csv" } };
+  const run = "Mode C/data/experiments/TN1/BASE/RUN/run.json";
+  const file = write(root, run, JSON.stringify(manifest));
+  write(root, path.dirname(run) + "/ballots.csv", "attempt,status\n1,ACCEPTED\n");
+  write(root, path.dirname(run) + "/circuit_setup_reused_metrics.csv", "original measurements\n");
+  const batch = "data/batches/TN1/BATCH";
+  write(root, batch + "/plan.json", JSON.stringify({ batchId: "BATCH", totalJobs: 1 }));
+  write(root, batch + "/outcomes.json", JSON.stringify([{ status: "COMPLETED", manifestPath: run, manifestSha256: hash(file) }]));
+  write(root, batch + "/batch.log", "[date] FINISHED: 1/1\n");
+  const result = require("../../utils/exportExperiments").exportBatch(root, batch);
+  assert.deepEqual(result.missingFiles, []);
+  const exported = path.join(result.directory, "data/circuit-cache", key.key, first.generation);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(exported, "build.json"))).metrics, metrics());
+  assert.ok(fs.existsSync(path.join(exported, "circuit_setup_metrics.csv")));
+  assert.ok(fs.existsSync(path.join(result.directory, path.dirname(run), "circuit_setup_reused_metrics.csv")));
+  assert.equal(fs.existsSync(path.join(exported, `circuits/build/${name}/${name}.zkey`)), false);
+  assert.throws(() => require("../../utils/exportExperiments").exportBatch(root, batch), /already exists/);
 });

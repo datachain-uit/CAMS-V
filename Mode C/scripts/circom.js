@@ -7,7 +7,7 @@ const { performance } = require("node:perf_hooks");
 const { verifierSource } = require("../utils/verifierSource");
 const { extractConstraints, setupMeasurement, createSetupRecorder, hashFile } = require("../utils/circuitSetup");
 const { updatePipeline } = require("../utils/voteRun");
-const { buildIdentity, reusableBuild, saveBuild } = require("../utils/circuitBuildState");
+const { buildIdentity, reusableBuild, saveBuild, hasSetupMetrics } = require("../utils/circuitBuildState");
 
 function run(cmd, args, capture = false) {
   console.log("\n$ " + cmd + " " + args.join(" "));
@@ -127,7 +127,8 @@ async function main({ root = process.cwd(), env = process.env, args = process.ar
   try {
     for (const circuitName of config.circuits) {
       const identity = environment ? buildIdentity(root, circuitName, environment.ptauSha256, environment.circom) : null;
-      const cached = reuse && identity ? reusableBuild(root, circuitName, identity, undefined, cacheRoot) : null;
+      let cached = reuse && identity ? reusableBuild(root, circuitName, identity, undefined, cacheRoot) : null;
+      if (cached && env.CAMS_REQUIRE_SETUP_METRICS === "1" && !hasSetupMetrics(cached, circuitName)) cached = null;
       if (cached) {
         if (recorder) recorder.reuse(circuitName, cached);
         console.log("Reused verified artifacts: " + circuitName);
@@ -136,7 +137,7 @@ async function main({ root = process.cwd(), env = process.env, args = process.ar
       const result = build({ ...config, circuitName, projectRoot: root, command });
       if (recorder) recorder.record(result);
       if (identity) saveBuild(root, circuitName, identity, result.artifacts,
-        env.CAMS_SETUP_RUN_DIR ? path.join(env.CAMS_SETUP_RUN_DIR, "run.json") : null, cacheRoot);
+        env.CAMS_SETUP_RUN_DIR ? path.join(env.CAMS_SETUP_RUN_DIR, "run.json") : null, cacheRoot, result.metrics);
       console.log("Built " + circuitName + ": " + result.metrics.constraints + " constraints");
     }
     if (recorder) recorder.finish();
