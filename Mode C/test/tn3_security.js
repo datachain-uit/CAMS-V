@@ -1,0 +1,8 @@
+"use strict";
+
+require("../../utils/tn3SecurityScenario").main("C")
+  .then(() => process.exit(0))
+  .catch((error) => {
+    console.error("TN3 security failed:", error.stack ?? error.message);
+    process.exit(1);
+  });

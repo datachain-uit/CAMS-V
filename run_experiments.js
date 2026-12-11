@@ -4,6 +4,7 @@
 // node run_experiments.js --tn1
 // node run_experiments.js --tn2
 // node run_experiments.js --tn3
+// node run_experiments.js --tn3-security
 // node run_experiments.js --tn1 --scenario BASE
 // node run_experiments.js --tn1 --sessions 5 --ballots 100
 // node run_experiments.js --tn1 --sessions 1 --ballots 5 --scenario BASE
@@ -14,13 +15,18 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const { spawnSync } = require("node:child_process");
-const { createWorkspace, assertSnapshotUnchanged } = require("./utils/experimentWorkspace");
+const {
+  createWorkspace,
+  assertSnapshotUnchanged,
+} = require("./utils/experimentWorkspace");
 
 const {
   CASES: TN3_CASES,
   DEFAULTS: TN3_DEFAULTS,
   makePlan: makeTN3Plan,
 } = require("./Mode C/utils/tn3Validation");
+
+const security = require("./utils/tn3Security");
 
 const ROOT = __dirname;
 
@@ -149,6 +155,18 @@ function makeJobs(batchId, groups = ["TN1"], filter = null, options = {}) {
     }
   }
 
+  if (groups.includes("TN3_SECURITY")) {
+    for (const item of security.CASES) {
+      specs.push({
+        mode: item.mode,
+        session: 1,
+        experimentId: "TN3_SECURITY",
+        scenario: { id: item.id, n: 1000, q: 2, s: 1, t: 2, u: 3 },
+        securityValidation: security.makePlan(item.id),
+      });
+    }
+  }
+
   return specs
     .filter((job) => !filter || job.scenario.id === filter)
     .map((job) => {
@@ -166,7 +184,10 @@ function makeJobs(batchId, groups = ["TN1"], filter = null, options = {}) {
         session,
         sessionId,
 
-        measuredBallots: job.validation?.measuredAttempts ?? ballots,
+        measuredBallots:
+          job.securityValidation?.measuredAttempts ??
+          job.validation?.measuredAttempts ??
+          ballots,
 
         runId: `${sessionId}_${job.scenario.id}_${job.mode}`,
 
@@ -192,6 +213,7 @@ function makeJobs(batchId, groups = ["TN1"], filter = null, options = {}) {
             : []),
 
           ...(job.experimentId === "TN3" ? ["--tn3"] : []),
+          ...(job.securityValidation ? ["--tn3-security"] : []),
         ],
       };
     });
@@ -230,11 +252,13 @@ function parseOptions(args) {
       }
     } else if (arg === "--seed" && args[i + 1]) {
       seed = args[++i];
-    } else if (["--tn1", "--tn2", "--tn3"].includes(arg)) {
-      const next = arg.slice(2).toUpperCase();
+    } else if (["--tn1", "--tn2", "--tn3", "--tn3-security"].includes(arg)) {
+      const next = arg.slice(2).toUpperCase().replace(/-/g, "_");
 
       if (group && group !== next) {
-        throw new Error("Choose only one of --tn1, --tn2, --tn3");
+        throw new Error(
+          "Choose only one of --tn1, --tn2, --tn3, --tn3-security",
+        );
       }
 
       group = next;
@@ -243,7 +267,7 @@ function parseOptions(args) {
     } else {
       throw new Error(
         "Usage: node run_experiments.js " +
-          "[--tn1 | --tn2 | --tn3] " +
+          "[--tn1 | --tn2 | --tn3 | --tn3-security] " +
           "[--scenario ID] " +
           "[--sessions N] " +
           "[--ballots N] " +
@@ -494,6 +518,11 @@ function validateResult(job, manifest) {
     throw new Error("Missing run.json manifest");
   }
 
+  if (job.securityValidation) {
+    security.validateResult(job.securityValidation, manifest);
+    return;
+  }
+
   const summary = manifest.summary ?? {};
 
   if (job.experimentId === "TN3") {
@@ -646,8 +675,12 @@ function buildBlockSummary(outcomes, plannedJobs = outcomes) {
   for (const outcome of outcomes) observed.set(outcome.runId, outcome);
 
   return [...blocks].map(([blockId, planned]) => {
-    const members = planned.map((job) => observed.get(job.runId)).filter(Boolean);
-    const failedJobs = members.filter((item) => item.status !== "COMPLETED").length;
+    const members = planned
+      .map((job) => observed.get(job.runId))
+      .filter(Boolean);
+    const failedJobs = members.filter(
+      (item) => item.status !== "COMPLETED",
+    ).length;
     const completed = members.length === planned.length && failedJobs === 0;
     return {
       blockId,
@@ -655,7 +688,8 @@ function buildBlockSummary(outcomes, plannedJobs = outcomes) {
       session: planned[0].session,
       status: failedJobs ? "INVALID" : completed ? "COMPLETED" : "PENDING",
       jobs: planned.length,
-      completedJobs: members.filter((item) => item.status === "COMPLETED").length,
+      completedJobs: members.filter((item) => item.status === "COMPLETED")
+        .length,
       failedJobs,
       runIds: planned.map((item) => item.runId),
     };
@@ -704,7 +738,7 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
 
   console.log(
     `${groupLabel}: ${jobs.length} jobs; ` +
-      `${jobs[0].experimentId === "TN3" ? 1 : options.sessions} session(s); ` +
+      `${["TN3", "TN3_SECURITY"].includes(jobs[0].experimentId) ? 1 : options.sessions} session(s); ` +
       `${totalMeasured} measured + ${totalWarmup} warm-up attempts.`,
   );
 
@@ -723,6 +757,12 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
       console.log("  node " + job.prepareArgs.join(" "));
 
       console.log("  node " + job.pipelineArgs.join(" "));
+
+      if (job.securityValidation) {
+        console.log(
+          `  security=${job.securityValidation.caseId}, trials=${job.securityValidation.trials}, valid control=1`,
+        );
+      }
 
       if (job.validation) {
         console.log(
@@ -787,6 +827,7 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
         sessionId,
         runId,
         measuredBallots,
+        securityValidation,
       }) => ({
         experimentId,
         scenario,
@@ -795,6 +836,7 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
         sessionId,
         runId,
         measuredBallots,
+        ...(securityValidation ? { securityValidation } : {}),
       }),
     ),
   });
@@ -808,6 +850,14 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
   const tn2SummaryFile = path.join(directory, "tn2_summary.csv");
 
   const tn3SummaryFile = path.join(directory, "tn3_summary.csv");
+  const securitySummaryFile = path.join(directory, "tn3_security_summary.csv");
+  if (jobs.some((job) => job.securityValidation)) {
+    fs.writeFileSync(
+      securitySummaryFile,
+      security.SUMMARY_COLUMNS.join(",") + "\n",
+      { flag: "wx" },
+    );
+  }
 
   if (jobs.some((job) => job.experimentId === "TN1")) {
     fs.writeFileSync(tn1SummaryFile, SUMMARY_COLUMNS.join(",") + "\n", {
@@ -827,8 +877,9 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
     });
   }
 
-  const summaryFile =
-    jobs[0].experimentId === "TN3"
+  const summaryFile = jobs[0].securityValidation
+    ? securitySummaryFile
+    : jobs[0].experimentId === "TN3"
       ? tn3SummaryFile
       : jobs.some((job) => job.experimentId === "TN2")
         ? tn2SummaryFile
@@ -852,7 +903,10 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
     report("Git dirty: " + git.dirty, false);
     report("Random seed: " + seed, false);
     report("Frozen source: " + snapshot.provenanceFile, false);
-    if (git.dirty) report("Development snapshot (dirty=true); commit before final measurements.");
+    if (git.dirty)
+      report(
+        "Development snapshot (dirty=true); commit before final measurements.",
+      );
 
     writeJson(outcomesFile, outcomes);
     writeJson(blocksFile, buildBlockSummary(outcomes, jobs));
@@ -884,7 +938,10 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
       );
 
       const manifestFile = path.join(results, "run.json");
-      const workingDirectory = path.join(snapshot.workspaceRoot, "Mode " + job.mode);
+      const workingDirectory = path.join(
+        snapshot.workspaceRoot,
+        "Mode " + job.mode,
+      );
 
       let manifest = null;
       let jobFailed = false;
@@ -922,11 +979,16 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
         "CAMS_PIPELINE_SCOPE",
         "CAMS_REUSE_CIRCUITS",
         "CAMS_TN3_CONFIG",
+        "CAMS_SECURITY_CONFIG",
         "CIRCUITS_DIR",
         "BUILD_DIR",
         "CONTRACTS_DIR",
       ]) {
         delete env[name];
+      }
+
+      if (job.securityValidation) {
+        env.CAMS_SECURITY_CONFIG = JSON.stringify(job.securityValidation);
       }
 
       if (job.validation) {
@@ -980,11 +1042,13 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
           source.dirty !== git.dirty ||
           source.snapshotSha256 !== snapshot.provenance.source.sha256
         ) {
-          throw new Error("Run session/source provenance does not match the batch snapshot");
+          throw new Error(
+            "Run session/source provenance does not match the batch snapshot",
+          );
         }
 
         if (
-          job.validation &&
+          (job.validation || job.securityValidation) &&
           !fs.existsSync(path.join(results, "validation.csv"))
         ) {
           throw new Error("TN3 validation.csv is missing");
@@ -995,8 +1059,13 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
         assertSnapshotUnchanged(snapshot);
 
         const reusedCount = Object.keys(manifest.setup?.reused ?? {}).length;
-        const builtCount = Object.keys(manifest.setup?.artifacts ?? {}).length - reusedCount;
-        report("DONE " + label + ` (${((Date.now() - startTime) / 1000).toFixed(1)}s; circuits: ${builtCount} built, ${reusedCount} reused)`);
+        const builtCount =
+          Object.keys(manifest.setup?.artifacts ?? {}).length - reusedCount;
+        report(
+          "DONE " +
+            label +
+            ` (${((Date.now() - startTime) / 1000).toFixed(1)}s; circuits: ${builtCount} built, ${reusedCount} reused)`,
+        );
         report("Results: " + results, false);
       } catch (error) {
         failed++;
@@ -1085,6 +1154,29 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
         );
       }
 
+      if (job.securityValidation) {
+        const checks = manifest?.validation?.summary ?? {};
+        const values = {
+          caseId: job.securityValidation.caseId,
+          mode: job.mode,
+          status: jobFailed ? "FAILED" : manifest?.status,
+          validationStatus: jobFailed ? "FAIL" : checks.status,
+          checked: checks.checked,
+          passed: checks.passed,
+          failed: checks.failed,
+          controlPassed: checks.controlPassed,
+          accepted: manifest?.summary?.measuredAccepted,
+          rejected: manifest?.summary?.rejected,
+          manifestPath: path.relative(ROOT, manifestFile),
+          manifestSha256: sha256File(manifestFile),
+        };
+        fs.appendFileSync(
+          securitySummaryFile,
+          security.SUMMARY_COLUMNS.map((key) => csv(values[key])).join(",") +
+            "\n",
+        );
+      }
+
       if (errorMessage?.startsWith("Frozen batch source changed:")) break;
     }
 
@@ -1122,8 +1214,13 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
       report("TN3 summary: " + tn3SummaryFile);
     }
 
+    if (fs.existsSync(securitySummaryFile))
+      report("TN3 security summary: " + securitySummaryFile);
+
     if (invalidBlocks.length > 0) {
-      report(`${invalidBlocks.length} invalid comparison block(s); see blocks.json and batch.log.`);
+      report(
+        `${invalidBlocks.length} invalid comparison block(s); see blocks.json and batch.log.`,
+      );
     }
   } finally {
     fs.closeSync(log);
@@ -1131,7 +1228,10 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
 
   let reviewDirectory = null;
   try {
-    const review = require("./utils/exportExperiments").exportBatch(ROOT, directory);
+    const review = require("./utils/exportExperiments").exportBatch(
+      ROOT,
+      directory,
+    );
     reviewDirectory = review.directory;
     console.log("Review folder: " + reviewDirectory);
     if (review.missingFiles.length)

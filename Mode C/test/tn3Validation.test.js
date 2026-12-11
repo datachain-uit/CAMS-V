@@ -131,7 +131,7 @@ test("Root batch propagates the exact TN3 plan, persists summaries and keeps dry
   const previousLog = console.log;
   try {
     write("run_experiments.js", fs.readFileSync(path.join(root, "run_experiments.js")));
-    for (const file of ["utils/experimentWorkspace.js", "utils/provenance.js"])
+    for (const file of ["utils/experimentWorkspace.js", "utils/provenance.js", "utils/tn3Security.js"])
       write(file, fs.readFileSync(path.join(root, file)));
     for (const file of ["Mode C/utils/tn3Validation.js", "Mode C/utils/approvalProfile.js", "Mode C/test/vote_modules/collector.js", "Mode C/test/experiment.config.js"])
       write(file, fs.readFileSync(path.join(root, file)));

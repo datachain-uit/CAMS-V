@@ -9,6 +9,7 @@ const {
 
 const args = process.argv.slice(2);
 const FROM_DEPLOY = args.includes("--from-deploy");
+const SECURITY_VALIDATION = args.includes("--tn3-security");
 const REUSE_CIRCUITS = args.includes("--reuse-circuits");
 const NETWORK = args.filter((arg) => !arg.startsWith("--"))[0] || "localhost";
 
@@ -72,6 +73,14 @@ function planRun(root, env) {
     numSelections: number("NUM_SELECTIONS"),
   };
   const options = readRunOptions(env, number("VOTES_TO_SIMULATE"));
+  const security = require("../../utils/tn3Security").readPlan(env, "B");
+  if (security) {
+    if (config.registeredVoters !== security.n || config.numCandidates !== security.q ||
+        config.numSelections !== security.s || options.measuredBallots !== security.measuredAttempts ||
+        options.warmupBallots !== 1)
+      throw new Error("TN3 security requires BASE, one valid control and the planned observation count");
+    config.securityValidation = security;
+  }
   options.scenarioId ??= `N${config.registeredVoters}_Q${config.numCandidates}_S${config.numSelections}`;
   return { config, options };
 }
@@ -115,6 +124,9 @@ function updateBlockchainConfig(votingAddress, tallyAddress) {
 async function main() {
   ensureFileExists(BLOCKCHAIN_CONFIG_PATH);
   const { config, options } = planRun(ROOT_DIR, process.env);
+  if (SECURITY_VALIDATION !== Boolean(config.securityValidation))
+    throw new Error("Use --tn3-security and CAMS_SECURITY_CONFIG together");
+  if (SECURITY_VALIDATION) config.pipelineScope = "SECURITY_BOUNDARY_VALIDATION";
   const reservation = reservePipeline(
     path.join(ROOT_DIR, "data/experiments"),
     options,
@@ -129,6 +141,7 @@ async function main() {
     CAMS_WARMUP_BALLOTS: String(options.warmupBallots),
     CAMS_PIPELINE_TOKEN: reservation.token,
     CAMS_SETUP_RUN_DIR: reservation.directory,
+    ...(SECURITY_VALIDATION ? { CAMS_PIPELINE_SCOPE: config.pipelineScope } : {}),
     CAMS_REUSE_CIRCUITS: REUSE_CIRCUITS ? "1" : "0",
   };
   const execute = (cmd, args) => runCommand(cmd, args, { env });
@@ -171,7 +184,8 @@ async function main() {
     });
     execute("node", ["scripts/prepare_voters.js"]);
 
-    for (const script of SYSTEM_SCRIPTS) {
+    const selectedScripts = SECURITY_VALIDATION ? ["test/register.js", "test/tn3_security.js"] : (SYSTEM_SCRIPTS);
+    for (const script of selectedScripts) {
       if (script === "scripts/prepare_aggregation.js") {
         updatePipeline(reservation.directory, reservation.token, {
           stage: "end_election",
@@ -186,9 +200,13 @@ async function main() {
       }
       updatePipeline(reservation.directory, reservation.token, {
         stage: script,
-        ready: script === "test/vote.js",
+        ready: script === "test/vote.js" || script === "test/tn3_security.js",
       });
       execute("npx", ["hardhat", "run", script, "--network", NETWORK]);
+    }
+    if (SECURITY_VALIDATION) {
+      updatePipeline(reservation.directory, reservation.token, { stage: "end_election" });
+      execute("npx", ["hardhat", "run", "scripts/end_election.js", "--network", NETWORK]);
     }
     updatePipeline(reservation.directory, reservation.token, {
       stage: "finished",

@@ -1,8 +1,6 @@
-CAMS-V*
+ZCAMS-V*
 EXPERIMENT*
 data
 run*
 !/run_experiments.js
-journal*
-paper*
-Review*
+utils/retry*

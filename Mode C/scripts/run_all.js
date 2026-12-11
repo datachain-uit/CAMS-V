@@ -9,6 +9,7 @@ const {
 
 const args = process.argv.slice(2);
 const FROM_DEPLOY = args.includes("--from-deploy");
+const SECURITY_VALIDATION = args.includes("--tn3-security");
 const ACCEPTANCE_ONLY = args.includes("--acceptance-only");
 const REUSE_CIRCUITS = args.includes("--reuse-circuits");
 const TN3 = args.includes("--tn3");
@@ -85,6 +86,14 @@ function planRun(root, env) {
       config.totalTrustees,
     );
   const options = readRunOptions(env, number("VOTES_TO_SIMULATE"));
+  const security = require("../../utils/tn3Security").readPlan(env, "C");
+  if (security) {
+    if (config.registeredVoters !== security.n || config.numCandidates !== security.q ||
+        config.numSelections !== security.s || options.measuredBallots !== security.measuredAttempts ||
+        options.warmupBallots !== 1 || config.acceptanceThreshold !== security.t || config.totalTrustees !== security.u)
+      throw new Error("TN3 security requires BASE, one valid control and the planned observation count");
+    config.securityValidation = security;
+  }
   const validation = require("../utils/tn3Validation").readPlan(env, config.acceptanceThreshold, config.totalTrustees);
   if (validation) {
     if (config.registeredVoters !== 1000 || config.numCandidates !== 2 || config.numSelections !== 1 ||
@@ -135,9 +144,12 @@ function updateBlockchainConfig(votingAddress, tallyAddress) {
 async function main() {
   ensureFileExists(BLOCKCHAIN_CONFIG_PATH);
   const { config, options } = planRun(ROOT_DIR, process.env);
+  if (SECURITY_VALIDATION !== Boolean(config.securityValidation))
+    throw new Error("Use --tn3-security and CAMS_SECURITY_CONFIG together");
   if (TN3 !== Boolean(config.validation) || (TN3 && !ACCEPTANCE_ONLY))
     throw new Error("TN3 requires --tn3 --acceptance-only and CAMS_TN3_CONFIG together");
-  config.pipelineScope = ACCEPTANCE_ONLY ? "BALLOT_ACCEPTANCE" : "FULL_ELECTION";
+  if (SECURITY_VALIDATION && TN3) throw new Error("Select either TN3 faults or security validation");
+  config.pipelineScope = SECURITY_VALIDATION ? "SECURITY_BOUNDARY_VALIDATION" : ACCEPTANCE_ONLY ? "BALLOT_ACCEPTANCE" : "FULL_ELECTION";
   const reservation = reservePipeline(
     path.join(ROOT_DIR, "data/experiments"),
     options,
@@ -194,7 +206,8 @@ async function main() {
     });
     execute("node", ["scripts/prepare_voters.js"]);
 
-    for (const script of ACCEPTANCE_ONLY ? SYSTEM_SCRIPTS.slice(0, 2) : SYSTEM_SCRIPTS) {
+    const selectedScripts = SECURITY_VALIDATION ? ["test/register.js", "test/tn3_security.js"] : (ACCEPTANCE_ONLY ? SYSTEM_SCRIPTS.slice(0, 2) : SYSTEM_SCRIPTS);
+    for (const script of selectedScripts) {
       if (script === "scripts/prepare_aggregation.js") {
         updatePipeline(reservation.directory, reservation.token, {
           stage: "end_election",
@@ -209,11 +222,11 @@ async function main() {
       }
       updatePipeline(reservation.directory, reservation.token, {
         stage: script,
-        ready: script === "test/vote.js",
+        ready: script === "test/vote.js" || script === "test/tn3_security.js",
       });
       execute("npx", ["hardhat", "run", script, "--network", NETWORK]);
     }
-    if (ACCEPTANCE_ONLY) {
+    if (ACCEPTANCE_ONLY || SECURITY_VALIDATION) {
       updatePipeline(reservation.directory, reservation.token, { stage: "end_election" });
       execute("npx", ["hardhat", "run", "scripts/end_election.js", "--network", NETWORK]);
       console.log("Acceptance-only: aggregation, partial decryption and tally were not run.");
