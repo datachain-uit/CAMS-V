@@ -468,18 +468,6 @@ async function main(mode, root = process.cwd(), env = process.env) {
             { honestCheckRejected: true },
           );
         } else {
-          let refusals = 0,
-            approvals = 0;
-          for (const approve of approvers.slice(plan.t - 1)) {
-            try {
-              await approve(attack);
-              approvals++;
-            } catch (error) {
-              if (!error.message?.includes("Election public inputs mismatch"))
-                throw error;
-              refusals++;
-            }
-          }
           const digest = await contract.getVoteApprovalDigest(
             attack.votePayload.nullifier,
             attack.votePayload.hashCipherAll,
@@ -490,26 +478,27 @@ async function main(mode, root = process.cwd(), env = process.env) {
               .slice(0, plan.t)
               .map((signer) => signer.signMessage(ethers.getBytes(digest))),
           );
-          const evidence = {
-            honestCheckRejected: approvals === 0,
-            honestApprovals: approvals,
-            honestRefusals: refusals,
-          };
-          for (const step of security
-            .steps(plan)
-            .filter((step) => step.trial === trial))
-            await observe(
-              attack,
-              step,
-              () =>
-                contract.submitVoteWithTrusteeSignatures(
-                  attack.votePayload.nullifier,
-                  attack.votePayload.hashCipherAll,
-                  attack.votePayload.cid,
-                  signatures.slice(0, step.corruptSignatures),
-                ),
-              evidence,
-            );
+          for (const step of security.steps(plan).filter((step) => step.trial === trial)) {
+            let refusals = 0, approvals = 0;
+            // Re-evaluate only the honest complement of this step's corrupt set.
+            // The t-1 and t cases have different honest/corrupt role assignments.
+            for (const approve of approvers.slice(step.corruptSignatures)) {
+              try {
+                await approve(attack);
+                approvals++;
+              } catch (error) {
+                if (!error.message?.includes("Election public inputs mismatch")) throw error;
+                refusals++;
+              }
+            }
+            await observe(attack, step, () => contract.submitVoteWithTrusteeSignatures(
+              attack.votePayload.nullifier, attack.votePayload.hashCipherAll,
+              attack.votePayload.cid, signatures.slice(0, step.corruptSignatures)), {
+                honestCheckRejected: approvals === 0 && refusals === plan.u - step.corruptSignatures,
+                honestApprovals: approvals,
+                honestRefusals: refusals,
+              });
+          }
         }
       }
     }
@@ -522,7 +511,7 @@ async function main(mode, root = process.cwd(), env = process.env) {
     );
     updateSummary();
     console.log(
-      `Security validation ${plan.caseId}: PASS; checked=${plan.measuredAttempts}; control=PASS`,
+      `TN3 extended ${plan.caseId}: PASS; checked=${plan.measuredAttempts}; control=PASS`,
     );
   } catch (error) {
     manifest.status = "FAILED";

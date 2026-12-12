@@ -28,7 +28,7 @@ function observation(plan, step, count = 0) {
     publicInputsMatchElection: control || plan.mode === "B",
     referenceConsistent: control || plan.mode !== "B",
     honestCheckRejected: !control,
-    honestApprovals: 0, honestRefusals: plan.u - plan.t + 1,
+    honestApprovals: 0, honestRefusals: plan.u - (step.corruptSignatures ?? 0),
     error: accepted ? undefined : "execution reverted: Not enough signatures",
   };
 }
@@ -116,6 +116,16 @@ test("checks detect incorrect outcomes, wrong CID assumptions and absent on-chai
       assert.equal(security.validateObservation(plan, { ...row, txHash: undefined }).status, "FAIL");
     }
   }
+});
+
+test("C honest/corrupt role counts cover three distinct trustees at both thresholds", () => {
+  const plan = security.makePlan("C_CORRUPT_THRESHOLD");
+  const below = observation(plan, security.steps(plan)[0]);
+  const at = observation(plan, security.steps(plan)[1]);
+  assert.equal(below.honestRefusals, 2);
+  assert.equal(at.honestRefusals, 1);
+  assert.equal(security.validateObservation(plan, at).status, "PASS");
+  assert.equal(security.validateObservation(plan, { ...at, honestRefusals: 2 }).status, "FAIL");
 });
 
 test("missing control, missing observation and duplicate steps cannot complete", (t) => {

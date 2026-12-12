@@ -158,7 +158,7 @@ function validateObservation(plan, row) {
       );
       check(
         row.honestApprovals === 0 &&
-          row.honestRefusals === plan.u - (plan.t - 1),
+          row.honestRefusals === plan.u - expected?.corruptSignatures,
         "Honest trustee refusal evidence is missing",
       );
       if (!accepted)
