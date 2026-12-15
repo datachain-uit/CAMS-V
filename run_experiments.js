@@ -157,7 +157,7 @@ function makeJobs(batchId, groups = ["TN1"], filter = null, options = {}) {
   }
 
   if (groups.includes("TN3_SECURITY")) {
-    for (const item of security.CASES) {
+    for (const item of [...security.CASES, ...security.ADDITIONAL_CASES]) {
       specs.push({
         mode: item.mode,
         session: 1,
@@ -740,7 +740,7 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
   console.log(
     `${groupLabel}: ${jobs.length} jobs; ` +
       `${["TN3", "TN3_SECURITY"].includes(jobs[0].experimentId) ? 1 : options.sessions} session(s); ` +
-      `${totalMeasured} measured + ${totalWarmup} warm-up attempts.`,
+      `${totalMeasured} ${groups.some(group => group.startsWith("TN3")) ? "functional checks" : "measured"} + ${totalWarmup} ${groups.some(group => group.startsWith("TN3")) ? "control" : "warm-up"} attempts.`,
   );
 
   if (options.dryRun) {
@@ -789,6 +789,34 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
 
   const snapshot = createWorkspace(ROOT, directory, jobs, git);
 
+  // Optional local-node transaction limit for experimental hardforks. The
+  // configured limit does not change gasUsed and only affects this workspace.
+  if (process.env.CAMS_LOCAL_GAS_LIMIT) {
+    const limit = Number(process.env.CAMS_LOCAL_GAS_LIMIT);
+    if (!Number.isSafeInteger(limit) || limit < 21000 || limit > 100000000)
+      throw new Error("Invalid CAMS_LOCAL_GAS_LIMIT");
+    for (const mode of new Set(jobs.map((job) => job.mode))) {
+      fs.appendFileSync(path.join(snapshot.workspaceRoot, `Mode ${mode}`, "hardhat.config.js"),
+        `\nmodule.exports.networks.localhost.gas = ${limit};\n`);
+    }
+  }
+
+  // The node does not disclose its hardfork through standard RPC. The
+  // Amsterdam launcher records its explicit node configuration and instance.
+  let network = { hardfork: "UNKNOWN", hardforkEvidence: "RPC metadata unavailable" };
+  const networkResult = spawnSync(process.execPath, [path.join(ROOT, "utils/networkInfo.js")], { encoding: "utf8", timeout: 10000 });
+  if (networkResult.status === 0) {
+    try { network = JSON.parse(networkResult.stdout); } catch (_) {}
+  }
+  if (process.env.CAMS_NETWORK_FILE) {
+    const declared = JSON.parse(fs.readFileSync(process.env.CAMS_NETWORK_FILE, "utf8"));
+    if (!network.instanceId || declared.instanceId !== network.instanceId)
+      throw new Error("Network metadata does not match the active Hardhat instance");
+    network = { ...network, hardfork: declared.hardfork, hardforkEvidence: declared.hardforkEvidence, nodeConfigSha256: declared.nodeConfigSha256 };
+  }
+  if (process.env.CAMS_LOCAL_GAS_LIMIT) network.transactionGasLimit = Number(process.env.CAMS_LOCAL_GAS_LIMIT);
+  writeJson(path.join(directory, "network.json"), network);
+
   const planFile = path.join(directory, "plan.json");
 
   const outcomesFile = path.join(directory, "outcomes.json");
@@ -812,6 +840,7 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
     },
 
     options,
+    network,
 
     totalJobs: jobs.length,
     totalMeasured,
@@ -902,6 +931,7 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
     report("Batch log: " + logFile);
     report("Git commit: " + git.commit, false);
     report("Git dirty: " + git.dirty, false);
+    report(`Network: ${network.clientVersion ?? "unknown"}; hardfork: ${network.hardfork}; ${network.hardforkEvidence}`);
     report("Random seed: " + seed, false);
     report("Frozen source: " + snapshot.provenanceFile, false);
     if (git.dirty)
@@ -1058,6 +1088,11 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
         validateResult(job, manifest);
 
         assertSnapshotUnchanged(snapshot);
+
+        // Keep the execution environment with each result even when the
+        // individual mode folder is shared without the parent batch.
+        manifest.networkExecution = network;
+        writeJson(manifestFile, manifest);
 
         const reusedCount = Object.keys(manifest.setup?.reused ?? {}).length;
         const builtCount =

@@ -296,6 +296,9 @@ This script executes the main phases of the CAMS-V workflow, including:
 
 # Reproduce TN1, TN2 and TN3
 
+For a dedicated local node with an explicitly recorded Osaka or experimental
+Amsterdam hardfork, including baseline runs, see [Amsterdam experiments](Amsterdam/README.md).
+
 Run these commands from the **CAMS-V root** after installing dependencies in all three modes. The real experiments require a running local Hardhat node and IPFS daemon, the `circom` compiler on PATH, and the shared PTAU file at `Mode B/circuits/powersOfTau28_hez_final_17.ptau`.
 
 All three modes enforce the configured voting deadline. For local Hardhat-only
@@ -317,9 +320,9 @@ use newly generated shares.
 | `node run_experiments.js --tn1` | TN1: 5 sessions × 6 scenarios × A/B/C = 90 jobs; 100 measured ballots + 1 warm-up per job; randomized scenario/mode order with a recorded seed |
 | `node run_experiments.js --tn2` | TN2: 5 sessions × C(2/3, 2/5, 3/5, 3/7, 4/7) = 25 fresh acceptance jobs; 100 measured ballots + 1 warm-up per job |
 | `node run_experiments.js --tn3` | TN3: 12 Mode C robustness cases at 2/3 and 4/7; 42 checked ballot attempts + 12 warm-ups                                                         |
-| `node run_experiments.js --tn3-all` | Run all 15 TN3 cases in one batch: 12 Mode C availability cases and three A/B/C boundary cases, with 54 checked attempts and 15 controls |
+| `node run_experiments.js --tn3-all` | Run all 19 TN3 jobs in one batch: 12 availability jobs, three existing A/B/C checks, one Mode C direct-path job and three aggregate-check jobs, with 66 checks and 19 controls |
 
-Use `--tn3-all` to run the full TN3 set in one batch folder. The existing `--tn3` and `--tn3-security` flags remain available for running either subset separately. The three A/B/C boundary cases use N=1000, q=2, s=1 and Mode C 2/3. They add 12 checked observations and three valid controls. Both subsets use fixed per-case workloads independent of `--sessions` and `--ballots`. See [the cases and expected outcomes](<Mode C/EXPERIMENTS.md#tn3-security-trust-boundary-validation>).
+Use `--tn3-all` to run the full TN3 set in one batch folder. The existing `--tn3` and `--tn3-security` flags remain available for running either subset separately. The additional checks use N=1000, q=2, s=1 and Mode C 2/3. Both subsets use fixed per-case workloads independent of `--sessions` and `--ballots`. The three aggregate checks in each mode repeat the actual trustee script on the same incorrect aggregate within one election. They are not independent elections and do not test all trustees individually. See [the cases and expected outcomes](<Mode C/EXPERIMENTS.md#tn3-security-trust-boundary-validation>).
 
 The R5 regression test can be run with `R5_BALLOTS=10 node 'Mode C/test/partialAudit.test.js'`. It uses real ciphertext arithmetic and hashes with in-memory blockchain, IPFS and proof fixtures. It checks correct totals, substituted or incomplete totals and missing or inconsistent data before trustees access their shares. It is a control-flow regression test and does not replace end-to-end tests with deployed contracts, real proofs and IPFS.
 

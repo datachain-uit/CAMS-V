@@ -12,6 +12,8 @@ const hashFile = (file) =>
 async function main(mode, root = process.cwd(), env = process.env) {
   const plan = security.readPlan(env, mode);
   if (!plan) throw new Error("CAMS_SECURITY_CONFIG is required");
+  if (security.isAdditional(plan.caseId))
+    return require("./tn3AdditionalScenario").main(mode, root, env, plan);
   const directory = env.CAMS_SETUP_RUN_DIR,
     token = env.CAMS_PIPELINE_TOKEN;
   if (!directory || !token)

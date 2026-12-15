@@ -23,10 +23,24 @@ const CASES = Object.freeze([
       "Contrast t-1 and t corrupt approvers for an unregistered credential",
   },
 ]);
+const ADDITIONAL_CASES = Object.freeze([
+  {
+    id: "C_DIRECT_NO_CA",
+    mode: "C",
+    description: "Voter obtains trustee approvals and submits without CA relay",
+  },
+  ...["A", "B", "C"].map((mode) => ({
+    id: `${mode}_AGGREGATE_MISMATCH`,
+    mode,
+    description: "Honest trustee refuses an incorrect published aggregate",
+  })),
+]);
 const SCOPE = "SECURITY_BOUNDARY_VALIDATION";
+const isAdditional = (caseId) =>
+  caseId === "C_DIRECT_NO_CA" || /^[ABC]_AGGREGATE_MISMATCH$/.test(caseId);
 
 function makePlan(caseId, trials = 3) {
-  const item = CASES.find((entry) => entry.id === caseId);
+  const item = [...CASES, ...ADDITIONAL_CASES].find((entry) => entry.id === caseId);
   if (!item) throw new Error("Unknown TN3 security case: " + caseId);
   if (!Number.isSafeInteger(trials) || trials < 1 || trials > 100)
     throw new Error("Security trials must be an integer between 1 and 100");
@@ -40,7 +54,7 @@ function makePlan(caseId, trials = 3) {
     s: 1,
     t: 2,
     u: 3,
-    measuredAttempts: trials * (item.mode === "C" ? 2 : 1),
+    measuredAttempts: trials * (item.id === "C_CORRUPT_THRESHOLD" ? 2 : 1),
     controlBallots: 1,
   };
 }
@@ -284,7 +298,37 @@ function createRecorder(directory, plan) {
 
 function validateResult(plan, manifest) {
   const summary = manifest?.validation?.summary;
-  const accepted = steps(plan).filter((step) => step.expectedStatus === "ACCEPTED").length;
+  if (isAdditional(plan.caseId)) {
+    if (
+      manifest?.status !== "COMPLETED" ||
+      manifest.voteStatus !== "COMPLETED" ||
+      manifest.scope !== SCOPE ||
+      !isDeepStrictEqual(manifest.validation?.plan, plan) ||
+      summary?.status !== "PASS" ||
+      summary.checked !== plan.trials ||
+      summary.passed !== plan.trials ||
+      summary.failed !== 0 ||
+      !summary.controlPassed ||
+      !summary.complete ||
+      manifest.planned?.measuredBallots !== plan.measuredAttempts ||
+      manifest.planned?.warmupBallots !== 1 ||
+      manifest.summary?.attempted !== plan.trials + 1 ||
+      manifest.summary?.accepted !== plan.trials + 1 ||
+      manifest.summary?.measuredAttempts !== plan.trials ||
+      manifest.summary?.errors !== 0 ||
+      manifest.config?.registeredVoters !== plan.n ||
+      manifest.config?.numCandidates !== plan.q ||
+      manifest.config?.numSelections !== plan.s ||
+      !["COMPLETED", "REUSED", "PARTIALLY_MEASURED"].includes(
+        manifest.setup?.status,
+      )
+    )
+      throw new Error("TN3 additional validation is incomplete or failed");
+    return;
+  }
+  const accepted = steps(plan).filter(
+    (step) => step.expectedStatus === "ACCEPTED",
+  ).length;
   if (
     manifest?.status !== "COMPLETED" ||
     manifest.voteStatus !== "COMPLETED" ||
@@ -330,6 +374,7 @@ const SUMMARY_COLUMNS = [
 ];
 module.exports = {
   CASES,
+  ADDITIONAL_CASES,
   SCOPE,
   makePlan,
   readPlan,
@@ -338,4 +383,5 @@ module.exports = {
   createRecorder,
   validateResult,
   SUMMARY_COLUMNS,
+  isAdditional,
 };

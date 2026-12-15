@@ -56,14 +56,14 @@ test("new flag has a bounded workload and preserves existing default and fault p
   assert.deepEqual(runner.parseOptions([]).groups, ["TN1", "TN2"]);
   const options = runner.parseOptions(["--tn3-security", "--sessions", "5", "--ballots", "100"]);
   const jobs = runner.makeJobs("TEST", options.groups, null, options);
-  assert.equal(jobs.length, 3);
-  assert.deepEqual(jobs.map((job) => job.mode), ["A", "B", "C"]);
-  assert.deepEqual(jobs.map((job) => job.measuredBallots), [3, 3, 6]);
+  assert.equal(jobs.length, 7);
+  assert.deepEqual(jobs.map((job) => job.mode), ["A", "B", "C", "C", "A", "B", "C"]);
+  assert.deepEqual(jobs.map((job) => job.measuredBallots), [3, 3, 6, 3, 3, 3, 3]);
   assert.ok(jobs.every((job) => job.session === 1 && job.pipelineArgs.includes("--tn3-security") && job.pipelineArgs.includes("--reuse-circuits")));
   assert.equal(runner.makeJobs("TEST", ["TN3"]).length, 12);
   const all = runner.parseOptions(["--tn3-all"]);
   assert.deepEqual(all.groups, ["TN3", "TN3_SECURITY"]);
-  assert.equal(runner.makeJobs("TEST", all.groups).length, 15);
+  assert.equal(runner.makeJobs("TEST", all.groups).length, 19);
   assert.equal(runner.makeJobs("TEST", ["TN3"]).reduce((sum, job) => sum + job.measuredBallots, 0), 42);
   assert.equal(runner.makeJobs("TEST", ["TN1", "TN2"]).length, 115);
   assert.throws(() => runner.parseOptions(["--tn3", "--tn3-security"]), /Choose only one/);
@@ -78,6 +78,27 @@ test("plans reject wrong mode, forged counts and invalid trials", () => {
   assert.throws(() => security.readPlan({ CAMS_SECURITY_CONFIG: JSON.stringify({ ...plan, measuredAttempts: 100 }) }, "A"));
   assert.throws(() => security.makePlan("OTHER"));
   assert.throws(() => security.makePlan("A_CA_BYPASS", 0));
+});
+
+test("new direct and aggregate plans require complete results and remain separate from the original cases", () => {
+  for (const item of security.ADDITIONAL_CASES) {
+    const plan = security.makePlan(item.id);
+    assert.equal(plan.measuredAttempts, 3);
+    const manifest = {
+      status: "COMPLETED", voteStatus: "COMPLETED", scope: security.SCOPE,
+      setup: { status: "REUSED" },
+      config: { registeredVoters: 1000, numCandidates: 2, numSelections: 1 },
+      planned: { measuredBallots: 3, warmupBallots: 1 },
+      summary: { attempted: 4, accepted: 4, measuredAttempts: 3, errors: 0 },
+      validation: { plan, summary: { status: "PASS", checked: 3, passed: 3, failed: 0, controlPassed: true, complete: true } },
+    };
+    assert.doesNotThrow(() => security.validateResult(plan, manifest));
+    for (const mutate of [m => m.validation.summary.checked = 2, m => m.validation.summary.controlPassed = false,
+      m => m.summary.errors = 1, m => m.config.numCandidates = 4]) {
+      const bad = structuredClone(manifest); mutate(bad);
+      assert.throws(() => security.validateResult(plan, bad), /incomplete or failed/);
+    }
+  }
 });
 
 for (const item of security.CASES) {
