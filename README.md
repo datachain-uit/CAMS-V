@@ -298,13 +298,30 @@ This script executes the main phases of the CAMS-V workflow, including:
 
 Run these commands from the **CAMS-V root** after installing dependencies in all three modes. The real experiments require a running local Hardhat node and IPFS daemon, the `circom` compiler on PATH, and the shared PTAU file at `Mode B/circuits/powersOfTau28_hez_final_17.ptau`.
 
+All three modes enforce the configured voting deadline. For local Hardhat-only
+tests, prefix experiment commands with `CAMS_LOCAL_ADVANCE_TIME=1` to advance
+the node to the deadline after voting. This changes the clock of the entire
+node, so use a dedicated test node. On a real network, do not set this flag
+and wait until the deadline before ending the election. The default registration
+duration is seven days and can be changed using
+`CAMS_ELECTION_DURATION_SECONDS` before running registration.
+
+Ballot encryption samples nonzero subgroup scalars using rejection sampling.
+The centralized prototype also uses rejection sampling for threshold-sharing
+polynomial coefficients, including zero. Existing election keys and previously
+generated ballots are not altered by this change. Register a fresh election to
+use newly generated shares.
+
 | Command                         | Workload                                                                                                                                         |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `node run_experiments.js --tn1` | TN1: 5 sessions × 6 scenarios × A/B/C = 90 jobs; 100 measured ballots + 1 warm-up per job; randomized scenario/mode order with a recorded seed |
 | `node run_experiments.js --tn2` | TN2: 5 sessions × C(2/3, 2/5, 3/5, 3/7, 4/7) = 25 fresh acceptance jobs; 100 measured ballots + 1 warm-up per job |
 | `node run_experiments.js --tn3` | TN3: 12 Mode C robustness cases at 2/3 and 4/7; 42 checked ballot attempts + 12 warm-ups                                                         |
+| `node run_experiments.js --tn3-all` | Run all 15 TN3 cases in one batch: 12 Mode C availability cases and three A/B/C boundary cases, with 54 checked attempts and 15 controls |
 
-The additional command `node run_experiments.js --tn3-security` runs three trust-boundary cases across A/B/C at N=1000, q=2, s=1. It performs 12 checked observations and 3 valid control ballots. Mode C uses 2/3. This is a separate bounded validation suite, independent of `--sessions` and `--ballots`. It does not run automatically with TN1/TN2 or `--tn3`. See [the security cases and expected outcomes](<Mode C/EXPERIMENTS.md#tn3-security-trust-boundary-validation>).
+Use `--tn3-all` to run the full TN3 set in one batch folder. The existing `--tn3` and `--tn3-security` flags remain available for running either subset separately. The three A/B/C boundary cases use N=1000, q=2, s=1 and Mode C 2/3. They add 12 checked observations and three valid controls. Both subsets use fixed per-case workloads independent of `--sessions` and `--ballots`. See [the cases and expected outcomes](<Mode C/EXPERIMENTS.md#tn3-security-trust-boundary-validation>).
+
+The R5 regression test can be run with `R5_BALLOTS=10 node 'Mode C/test/partialAudit.test.js'`. It uses real ciphertext arithmetic and hashes with in-memory blockchain, IPFS and proof fixtures. It checks correct totals, substituted or incomplete totals and missing or inconsistent data before trustees access their shares. It is a control-flow regression test and does not replace end-to-end tests with deployed contracts, real proofs and IPFS.
 
 The runner calls `prepare.js` and `scripts/run_all.js` sequentially in an isolated copy of each mode. TN1 runs the full pipeline; TN2/TN3 run ballot acceptance only. With no group flag, `node run_experiments.js` runs TN1 followed by TN2. TN3 is selected explicitly with `--tn3` and keeps its bounded validation workload, independently of `--sessions`.
 

@@ -370,6 +370,8 @@ async function main() {
   );
   assert.equal(await contract.isNullifierUsed(bytes32(signals[0])), false);
   content = validInput;
+  await assert.rejects(contract.endElection(), /Voting deadline not reached/);
+  assert.equal((await contract.info()).status, 1n);
   const timings = {};
   const receipt = await submit(valid.proof, signals, payload, timings);
   assert.equal(receipt.code, 0);
@@ -383,7 +385,10 @@ async function main() {
   console.log(
     `PASS: CID check in client; valid proof accepted on-chain once (gas=${receipt.gasUsed})`,
   );
-  await (await contract.endElection()).wait();
+  await ethers.provider.send("evm_setNextBlockTimestamp", [Number((await contract.info()).endDate)]);
+  await ethers.provider.send("evm_mine", []);
+  await assert.rejects(send(valid), /Voting deadline passed/);
+  await (await contract.connect(outsider).endElection()).wait();
   await assert.rejects(
     contract.setMerkleRoot(bytes32(2)),
     /Election configuration locked/,

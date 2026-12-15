@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
 const crypto = require("node:crypto");
+const { sampleScalar } = require("../../utils/randomScalar");
 const { gitInfo: readGitInfo } = require("../../utils/provenance");
 const { performance } = require("node:perf_hooks");
 const hre = require("hardhat");
@@ -73,7 +74,7 @@ async function encryptVote(
   const randomness = Array.from(
     { length: numCandidates },
     () =>
-      BigInt("0x" + crypto.randomBytes(32).toString("hex")) % babyjub.subOrder,
+      sampleScalar(babyjub.subOrder, { nonZero: true }),
   );
   const ciphertext = { C1x: [], C1y: [], C2x: [], C2y: [] };
   for (let i = 0; i < numCandidates; i++) {
@@ -271,6 +272,8 @@ async function preflight(votingOrFactory, vkey, babyjub, poseidon, options) {
       numCandidates: NUM_CANDIDATES,
       numSelections: NUM_SELECTIONS,
       electionId: ELECTION_ID,
+      votingStartTimestamp: Number(info.startDate),
+      votingEndTimestamp: Number(info.endDate),
       merkleRoot: root,
       electionHash: String(electionHash),
       encryptionKey: [String(x), String(y)],
@@ -290,6 +293,7 @@ async function preflight(votingOrFactory, vkey, babyjub, poseidon, options) {
 async function provenance() {
   const files = [
     __filename,
+    path.join(ROOT, "../utils/randomScalar.js"),
     path.join(ROOT, "utils/voteRun.js"),
     path.join(ROOT, "utils/voteAcceptance.js"),
     path.join(ROOT, "circuits/VoteProofCombined.circom"),

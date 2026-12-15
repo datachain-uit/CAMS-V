@@ -20,6 +20,10 @@ const { aggregateAcceptedBallots } = require("../utils/aggregation");
 const { hashCiphertext, hashElectionId } = require("../utils/ballot");
 
 async function main() {
+  async function endAtDeadline(election) {
+    await ethers.provider.send("evm_setNextBlockTimestamp", [Number((await election.info()).endDate)]);
+    await (await election.endElection()).wait();
+  }
   const bj = await buildBabyjub();
   const poseidon = await buildPoseidon();
   const F = bj.F,
@@ -130,7 +134,7 @@ async function main() {
     ).deploy(partialVerifier.target, voteVerifier.target);
     await contract.waitForDeployment();
     await (
-      await contract.setElectionInfo("R3-test", "R3 regression", 0, 9999999999)
+      await contract.setElectionInfo("R3-test", "R3 regression", 0, Number((await ethers.provider.getBlock("latest")).timestamp) + 86400)
     ).wait();
     await (await contract.addCandidate("A")).wait();
     await (await contract.addCandidate("B")).wait();
@@ -181,7 +185,7 @@ async function main() {
     contract.connect(trustees[0]).submitPartialDecryption(...zeroProof, 0, c1),
     /Election not ended/,
   );
-  await (await contract.endElection()).wait();
+  await endAtDeadline(contract);
   await assert.rejects(
     contract.connect(trustees[0]).submitPartialDecryption(...zeroProof, 0, c1),
     /Totals not published/,
@@ -525,7 +529,7 @@ async function main() {
     );
   }
   const second = await setup();
-  await (await second.endElection()).wait();
+  await endAtDeadline(second);
   await (
     await second.connect(aggregator).publishAllCipherTotals(c1, c2)
   ).wait();
@@ -565,7 +569,7 @@ async function main() {
   );
 
   const empty = await setup(0);
-  await (await empty.endElection()).wait();
+  await endAtDeadline(empty);
   const identity = [
     ["0", "1"],
     ["0", "1"],

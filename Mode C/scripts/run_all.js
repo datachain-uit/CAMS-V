@@ -86,7 +86,7 @@ function planRun(root, env) {
       config.totalTrustees,
     );
   const options = readRunOptions(env, number("VOTES_TO_SIMULATE"));
-  const security = require("../../utils/tn3Security").readPlan(env, "C");
+  const security = require("../../utils/tn3/tn3Security").readPlan(env, "C");
   if (security) {
     if (config.registeredVoters !== security.n || config.numCandidates !== security.q ||
         config.numSelections !== security.s || options.measuredBallots !== security.measuredAttempts ||

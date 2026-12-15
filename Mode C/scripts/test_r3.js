@@ -16,6 +16,10 @@ const { aggregateAcceptedBallots } = require("../utils/aggregation");
 const { createTrusteeApprover } = require("../utils/voteApproval");
 
 async function main() {
+  async function endAtDeadline(contract) {
+    await ethers.provider.send("evm_setNextBlockTimestamp", [Number((await contract.info()).endDate)]);
+    await (await contract.endElection()).wait();
+  }
   const root = path.resolve(__dirname, "..");
   const read = f => fs.readFileSync(f, "utf8");
   const build = name => path.join(root, "circuits/build", name);
@@ -79,7 +83,8 @@ async function main() {
   async function setup(number=3) {
     const contract = await factory.deploy(partialVerifier.target,combinedVerifier.target);
     await contract.waitForDeployment();
-    await(await contract.setElectionInfo("R3-test","Mode C R3",0,9999999999)).wait();
+    const end = Number((await ethers.provider.getBlock("latest")).timestamp) + 86400;
+    await(await contract.setElectionInfo("R3-test","Mode C R3",0,end)).wait();
     for(const c of ["A","B"]) await(await contract.addCandidate(c)).wait();
     await(await contract.setMerkleRoot(ethers.toBeHex(merkleRoot,32))).wait();
     await(await contract.setElectionCryptoParams(electionHash,...coords(pk))).wait();
@@ -121,7 +126,7 @@ async function main() {
   const c2=[coords(point(21n*4567n+2n)),coords(point(33n*4567n+1n))];
   await assert.rejects(contract.revealResults([2,1],selected,...zeros,0),/Election not ended/);
   await assert.rejects(contract.connect(aggregator).publishAllCipherTotals(c1,c2),/Election not ended/);
-  await(await contract.endElection()).wait();
+  await endAtDeadline(contract);
   await assert.rejects(contract.connect(trustees[0]).submitPartialDecryption(...zeros,0,c1),/Totals not published/);
   await assert.rejects(contract.setTrusteePublicKey(trustees[0].address,...coords(point(5))),/configuration locked/);
   await assert.rejects(contract.registerTrustees([outsider.address],1),/configuration locked/);
@@ -209,7 +214,7 @@ async function main() {
     assert.equal(contract.interface.hasFunction(fragment),false);
   }
   console.log("PASS: selected trustee set, derived weights, C2/D/counts and count sum enforced; results recorded once; legacy bypass absent");
-  const second=await setup();await(await second.endElection()).wait();
+  const second=await setup();await endAtDeadline(second);
   await(await second.connect(aggregator).publishAllCipherTotals(c1,c2)).wait();
   await assert.rejects(submit(second,0,partials[0],Ds[0]),/Invalid partial proof/);
   const solve=createDiscreteLogSolver(bj,100001);
@@ -218,7 +223,7 @@ async function main() {
   const large={...input,maxVotes:"10001",counts:["10001","0"],C2x:[],C2y:[]};
   for(let j=0;j<2;j++){const ct=coords(bj.addPoint(mask(j),point(large.counts[j])));large.C2x.push(ct[0]);large.C2y.push(ct[1]);}
   await prove("TallyValidity",large);
-  const empty=await setup(0);await(await empty.endElection()).wait();
+  const empty=await setup(0);await endAtDeadline(empty);
   const identity=[["0","1"],["0","1"]];await(await empty.connect(aggregator).publishAllCipherTotals(identity,identity)).wait();
   const ec=String(await empty.decryptionContext());
   for(let i=0;i<threshold;i++)await(await submit(empty,i,await prove("PartialDecryption",partialInput(i,ec,identity)),identity)).wait();

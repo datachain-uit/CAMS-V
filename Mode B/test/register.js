@@ -1,6 +1,6 @@
 const fs = require("fs");
 const path = require("path");
-const crypto = require("crypto");
+const { sampleScalar } = require("../../utils/randomScalar");
 const hre = require("hardhat");
 const { buildBabyjub, buildPoseidon } = require("circomlibjs");
 const { hashElectionId } = require("../utils/ballot");
@@ -17,7 +17,7 @@ const DKG_FOLDER = path.join(__dirname, "../data/dkgKeys");
 
 const ELECTION_ID = "ELC2026";
 const ELECTION_NAME = "Demo Election";
-const ELECTION_DURATION = 7 * 24 * 3600;
+const ELECTION_DURATION = Number(process.env.CAMS_ELECTION_DURATION_SECONDS || 7 * 24 * 3600);
 const THRESHOLD = 2;
 const NUM_CANDIDATES = 2;
 
@@ -37,6 +37,8 @@ function evalPolynomial(coeffs, x, n) {
 }
 
 async function main() {
+  if (!Number.isSafeInteger(ELECTION_DURATION) || ELECTION_DURATION <= 0)
+    throw new Error("CAMS_ELECTION_DURATION_SECONDS must be a positive integer");
   const { votingContract } = await getContract();
   const signers = await hre.ethers.getSigners();
 
@@ -57,7 +59,7 @@ async function main() {
 
   const root = BigInt(rootEntry.root);
 
-  const startDate = Math.floor(Date.now() / 1000);
+  const startDate = Number((await ethers.provider.getBlock("latest")).timestamp);
   const endDate = startDate + ELECTION_DURATION;
   const rootHex = ethers.zeroPadValue(ethers.toBeHex(root), 32);
 
@@ -94,7 +96,7 @@ async function main() {
     ...trustee,
     coeffs: Array.from(
       { length: THRESHOLD },
-      () => BigInt(`0x${crypto.randomBytes(32).toString("hex")}`) % n,
+      () => sampleScalar(n),
     ),
   }));
 

@@ -1,6 +1,8 @@
 const { performance } = require("node:perf_hooks");
 
-function createVoteSubmitter(votingContract) {
+function createVoteSubmitter(votingContract, method = "submitVoteWithTrusteeSignatures") {
+  if (!["submitVoteWithTrusteeSignatures", "submitVoteDirect"].includes(method))
+    throw new Error("Unknown submission method");
   const seen = new Set();
 
   return async function submitVoteWithThreshold(packet, signatures, timings = {}) {
@@ -11,7 +13,7 @@ function createVoteSubmitter(votingContract) {
 
     timings.submitStartedAt = performance.now();
     try {
-      const tx = await votingContract.submitVoteWithTrusteeSignatures(
+      const tx = await votingContract[method](
         packet.votePayload.nullifier,
         packet.votePayload.hashCipherAll,
         packet.votePayload.cid,

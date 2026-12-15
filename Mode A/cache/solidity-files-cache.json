@@ -414,7 +414,10 @@
         "settings": {
           "optimizer": {
             "enabled": true,
-            "runs": 200
+            "runs": 200,
+            "details": {
+              "yul": false
+            }
           },
           "evmVersion": "paris",
           "outputSelection": {
@@ -453,7 +456,10 @@
         "settings": {
           "optimizer": {
             "enabled": true,
-            "runs": 200
+            "runs": 200,
+            "details": {
+              "yul": false
+            }
           },
           "evmVersion": "paris",
           "outputSelection": {
@@ -481,15 +487,18 @@
       ]
     },
     "/home/phithong/zk-voting/CAMS-V/Mode A/contracts/PartialDecryptionVerifier.sol": {
-      "lastModificationDate": 1795442476694,
-      "contentHash": "f39f6cacdcd4fc1e34bbdf7c82777459",
+      "lastModificationDate": 1797236099012,
+      "contentHash": "dc69268054484b05eefbfc78914747b9",
       "sourceName": "contracts/PartialDecryptionVerifier.sol",
       "solcConfig": {
         "version": "0.8.20",
         "settings": {
           "optimizer": {
             "enabled": true,
-            "runs": 200
+            "runs": 200,
+            "details": {
+              "yul": false
+            }
           },
           "evmVersion": "paris",
           "outputSelection": {
@@ -525,7 +534,10 @@
         "settings": {
           "optimizer": {
             "enabled": true,
-            "runs": 200
+            "runs": 200,
+            "details": {
+              "yul": false
+            }
           },
           "evmVersion": "paris",
           "outputSelection": {
@@ -553,15 +565,18 @@
       ]
     },
     "/home/phithong/zk-voting/CAMS-V/Mode A/contracts/TallyValidityVerifier.sol": {
-      "lastModificationDate": 1795442426774,
-      "contentHash": "3cd172e6b75bbb1929f7c85650b2b57b",
+      "lastModificationDate": 1797236098804,
+      "contentHash": "b0a6d83216e9aef3b22c74953f7e97d8",
       "sourceName": "contracts/TallyValidityVerifier.sol",
       "solcConfig": {
         "version": "0.8.20",
         "settings": {
           "optimizer": {
             "enabled": true,
-            "runs": 200
+            "runs": 200,
+            "details": {
+              "yul": false
+            }
           },
           "evmVersion": "paris",
           "outputSelection": {
@@ -597,7 +612,10 @@
         "settings": {
           "optimizer": {
             "enabled": true,
-            "runs": 200
+            "runs": 200,
+            "details": {
+              "yul": false
+            }
           },
           "evmVersion": "paris",
           "outputSelection": {
@@ -627,15 +645,18 @@
       ]
     },
     "/home/phithong/zk-voting/CAMS-V/Mode A/contracts/VoteProofCombinedVerifier.sol": {
-      "lastModificationDate": 1795442359956,
-      "contentHash": "5cf8df68dec39ea334d31337f1d1d9ad",
+      "lastModificationDate": 1797236098577,
+      "contentHash": "e3332557cfd4306f05491b23741ee416",
       "sourceName": "contracts/VoteProofCombinedVerifier.sol",
       "solcConfig": {
         "version": "0.8.20",
         "settings": {
           "optimizer": {
             "enabled": true,
-            "runs": 200
+            "runs": 200,
+            "details": {
+              "yul": false
+            }
           },
           "evmVersion": "paris",
           "outputSelection": {

@@ -321,6 +321,7 @@ async function main() {
   await assert.rejects(approvers[2](p), /Double vote detected/);
   assert.equal((await submit(p, signatures)).code, 2);
   console.log(`PASS: threshold enforced; tampering, unauthorized/legacy calls and cross-contract replay rejected; valid ballot accepted once (gas=${receipt.gasUsed})`);
+  await ethers.provider.send("evm_setNextBlockTimestamp", [Number((await contract.info()).endDate)]);
   await (await contract.endElection()).wait();
   for (const change of changes) await assert.rejects(change(), /Election configuration locked/);
   await assert.rejects(send(p, signatures), /Election not active/);

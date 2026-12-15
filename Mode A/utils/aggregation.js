@@ -51,4 +51,46 @@ async function aggregateAcceptedBallots(contract, fetchBallot) {
   };
 }
 
-module.exports = { aggregateAcceptedBallots };
+// An honest decryption trustee must authorize the aggregate independently.
+// Checking a valid partial-decryption proof alone does not authorize its input.
+async function assertPublishedTotals(contract, C1, C2, fetchBallot) {
+  try {
+    const points = [
+      ...(Array.isArray(C1) ? C1 : []),
+      ...(Array.isArray(C2) ? C2 : []),
+    ];
+    if (
+      !Array.isArray(C1) ||
+      !Array.isArray(C2) ||
+      C1.length !== C2.length ||
+      points.some((point) => !Array.isArray(point) || point.length !== 2)
+    ) {
+      throw new Error("Malformed published totals");
+    }
+    const own = await aggregateAcceptedBallots(contract, fetchBallot);
+    if (C1.length !== own.nCandidates) {
+      throw new Error("Published candidate count differs from the election");
+    }
+    for (let j = 0; j < own.nCandidates; j++) {
+      const expected = [
+        own.C1_total_x[j],
+        own.C1_total_y[j],
+        own.C2_total_x[j],
+        own.C2_total_y[j],
+      ];
+      const published = [...C1[j], ...C2[j]];
+      if (published.some((value, i) => BigInt(value) !== BigInt(expected[i]))) {
+        throw new Error(
+          `Published total for candidate ${
+            j + 1
+          } differs from accepted ballots`,
+        );
+      }
+    }
+    return own;
+  } catch (error) {
+    throw new Error(`Refuse to decrypt: ${error.message}`, { cause: error });
+  }
+}
+
+module.exports = { aggregateAcceptedBallots, assertPublishedTotals };

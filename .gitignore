@@ -5,3 +5,4 @@ run*
 !/run_experiments.js
 utils/retry*
 draw
+*.test

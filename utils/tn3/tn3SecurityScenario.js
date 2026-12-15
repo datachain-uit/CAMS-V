@@ -5,7 +5,7 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 const { createRequire } = require("node:module");
 const security = require("./tn3Security");
-const { gitInfo } = require("./provenance");
+const { gitInfo } = require("../provenance");
 const hashFile = (file) =>
   crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
 

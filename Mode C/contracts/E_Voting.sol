@@ -43,6 +43,7 @@ contract E_Voting {
         21888242871839275222246405745257275088548364400416034343698204186575808495617;
 
     event VoteApprovalVerified(bytes32 indexed nullifier, bytes32 indexed hashCipherAll, address[] signers);
+    event VoteSubmittedDirect(bytes32 indexed nullifier, address indexed submitter);
     event ElectionCreated(string electionId, string name);
     event MerkleRootUpdated(bytes32 root);
     event CandidateAdded(uint id, string name);
@@ -69,6 +70,7 @@ contract E_Voting {
 
     modifier onlyActiveElection() {
         require(info.status == ElectionStatus.Active, "Election not active");
+        require(block.timestamp < info.endDate, "Voting deadline passed");
         _;
     }
 
@@ -154,6 +156,7 @@ contract E_Voting {
 
     function startElection() external onlyAdmin onlyConfiguration {
         require(electionConfigured && cryptoParamsConfigured, "Election not configured");
+        require(block.timestamp < info.endDate, "Voting deadline passed");
         require(info.merkleRoot != bytes32(0), "Merkle root not configured");
         require(candidates.length > 0, "No candidates");
         require(trusteeCount > 0, "Trustees not initialized");
@@ -188,8 +191,9 @@ contract E_Voting {
         emit EpkPublished(epk);
     }
 
-    function endElection() external onlyAdmin {
+    function endElection() external {
         require(info.status == ElectionStatus.Active, "Not active");
+        require(block.timestamp >= info.endDate, "Voting deadline not reached");
         info.status = ElectionStatus.Ended;
         emit ElectionEnded();
     }
@@ -258,6 +262,25 @@ contract E_Voting {
         string calldata _cid,
         bytes[] calldata signatures
     ) external onlyActiveElection onlyAdmin {
+        _acceptApprovedVote(_nullifier, _hashCipherAll, _cid, signatures);
+    }
+
+    function submitVoteDirect(
+        bytes32 _nullifier,
+        bytes32 _hashCipherAll,
+        string calldata _cid,
+        bytes[] calldata signatures
+    ) external onlyActiveElection {
+        _acceptApprovedVote(_nullifier, _hashCipherAll, _cid, signatures);
+        emit VoteSubmittedDirect(_nullifier, msg.sender);
+    }
+
+    function _acceptApprovedVote(
+        bytes32 _nullifier,
+        bytes32 _hashCipherAll,
+        string calldata _cid,
+        bytes[] calldata signatures
+    ) internal {
         require(!isNullifierUsed[_nullifier], "Double vote detected");
         require(
             trusteeCount > 0 && thresholdRequired > 0,

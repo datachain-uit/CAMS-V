@@ -1,6 +1,6 @@
 const fs = require("fs");
 const path = require("path");
-const crypto = require("crypto");
+const { sampleScalar } = require("../../utils/randomScalar");
 const { buildBabyjub } = require("circomlibjs");
 const { performance } = require("perf_hooks");
 
@@ -70,8 +70,7 @@ async function encryptVote(babyjub, publicKey, numCandidates, selectedChoices) {
   const C2y = [];
 
   for (let i = 0; i < numCandidates; i++) {
-    const randomBytes = crypto.randomBytes(32);
-    const randomness = BigInt(`0x${randomBytes.toString("hex")}`) % n;
+    const randomness = sampleScalar(n, { nonZero: true });
 
     const C1 = babyjub.mulPointEscalar(G, randomness);
     const rPK = babyjub.mulPointEscalar(publicKey, randomness);

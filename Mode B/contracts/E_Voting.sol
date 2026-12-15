@@ -68,6 +68,7 @@ contract E_Voting {
 
     modifier onlyActiveElection() {
         require(info.status == ElectionStatus.Active, "Election not active");
+        require(block.timestamp < info.endDate, "Voting deadline passed");
         _;
     }
 
@@ -110,6 +111,7 @@ contract E_Voting {
 
     function startElection() external onlyAdmin onlyConfiguration {
         require(electionConfigured && cryptoParamsConfigured, "Election not configured");
+        require(block.timestamp < info.endDate, "Voting deadline passed");
         require(info.merkleRoot != bytes32(0), "Merkle root not configured");
         require(candidates.length > 0, "No candidates");
         require(trusteeKeysConfigured == 3, "Trustee keys not configured");
@@ -142,8 +144,9 @@ contract E_Voting {
         emit EpkPublished(epk);
     }
 
-    function endElection() external onlyAdmin {
+    function endElection() external {
         require(info.status == ElectionStatus.Active, "Not active");
+        require(block.timestamp >= info.endDate, "Voting deadline not reached");
         info.status = ElectionStatus.Ended;
         emit ElectionEnded();
     }

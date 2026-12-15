@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
 const crypto = require("node:crypto");
-const security = require("../../utils/tn3Security");
+const security = require("../../utils/tn3/tn3Security");
 const runner = require("../../run_experiments");
 const { exportBatch } = require("../../utils/exportExperiments");
 
@@ -61,6 +61,9 @@ test("new flag has a bounded workload and preserves existing default and fault p
   assert.deepEqual(jobs.map((job) => job.measuredBallots), [3, 3, 6]);
   assert.ok(jobs.every((job) => job.session === 1 && job.pipelineArgs.includes("--tn3-security") && job.pipelineArgs.includes("--reuse-circuits")));
   assert.equal(runner.makeJobs("TEST", ["TN3"]).length, 12);
+  const all = runner.parseOptions(["--tn3-all"]);
+  assert.deepEqual(all.groups, ["TN3", "TN3_SECURITY"]);
+  assert.equal(runner.makeJobs("TEST", all.groups).length, 15);
   assert.equal(runner.makeJobs("TEST", ["TN3"]).reduce((sum, job) => sum + job.measuredBallots, 0), 42);
   assert.equal(runner.makeJobs("TEST", ["TN1", "TN2"]).length, 115);
   assert.throws(() => runner.parseOptions(["--tn3", "--tn3-security"]), /Choose only one/);

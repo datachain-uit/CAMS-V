@@ -1,4 +1,4 @@
-const crypto = require("crypto");
+const { sampleScalar } = require("../../../utils/randomScalar");
 const { ethers } = require("hardhat");
 
 const { hashElectionId } = require("../../utils/ballot");
@@ -38,10 +38,9 @@ async function encryptVote(
     messages[idx] = 1n;
   }
 
-  const randomness = Array.from({ length: numCandidates }, () => {
-    const randomBytes = crypto.randomBytes(32);
-    return BigInt(`0x${randomBytes.toString("hex")}`) % n;
-  });
+  const randomness = Array.from({ length: numCandidates }, () =>
+    sampleScalar(n, { nonZero: true }),
+  );
 
   const C1x = [];
   const C1y = [];

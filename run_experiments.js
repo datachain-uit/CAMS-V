@@ -4,6 +4,7 @@
 // node run_experiments.js --tn1
 // node run_experiments.js --tn2
 // node run_experiments.js --tn3
+// node run_experiments.js --tn3-all
 // node run_experiments.js --tn3-security
 // node run_experiments.js --tn1 --scenario BASE
 // node run_experiments.js --tn1 --sessions 5 --ballots 100
@@ -26,7 +27,7 @@ const {
   makePlan: makeTN3Plan,
 } = require("./Mode C/utils/tn3Validation");
 
-const security = require("./utils/tn3Security");
+const security = require("./utils/tn3/tn3Security");
 
 const ROOT = __dirname;
 
@@ -252,7 +253,7 @@ function parseOptions(args) {
       }
     } else if (arg === "--seed" && args[i + 1]) {
       seed = args[++i];
-    } else if (["--tn1", "--tn2", "--tn3", "--tn3-security"].includes(arg)) {
+    } else if (["--tn1", "--tn2", "--tn3", "--tn3-all", "--tn3-security"].includes(arg)) {
       const next = arg.slice(2).toUpperCase().replace(/-/g, "_");
 
       if (group && group !== next) {
@@ -267,7 +268,7 @@ function parseOptions(args) {
     } else {
       throw new Error(
         "Usage: node run_experiments.js " +
-          "[--tn1 | --tn2 | --tn3 | --tn3-security] " +
+          "[--tn1 | --tn2 | --tn3 | --tn3-all | --tn3-security] " +
           "[--scenario ID] " +
           "[--sessions N] " +
           "[--ballots N] " +
@@ -281,7 +282,7 @@ function parseOptions(args) {
 
   return {
     dryRun,
-    groups: group ? [group] : ["TN1", "TN2"],
+    groups: group === "TN3_ALL" ? ["TN3", "TN3_SECURITY"] : group ? [group] : ["TN1", "TN2"],
     filter,
     sessions,
     ballots,
@@ -728,9 +729,9 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
     }
   }
 
-  const groupLabel = [...new Set(jobs.map((job) => job.experimentId))].join(
-    "_",
-  );
+  const groups = [...new Set(jobs.map((job) => job.experimentId))];
+  const groupLabel = groups.length === 2 && groups.includes("TN3") && groups.includes("TN3_SECURITY")
+    ? "TN3" : groups.join("_");
 
   const totalMeasured = jobs.reduce((sum, job) => sum + job.measuredBallots, 0);
 

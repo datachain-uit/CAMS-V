@@ -1,6 +1,6 @@
 "use strict";
 
-require("../../utils/tn3SecurityScenario")
+require("../../utils/tn3/tn3SecurityScenario")
   .main("A")
   .then(() => process.exit(0))
   .catch((error) => {

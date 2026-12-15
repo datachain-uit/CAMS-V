@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
 const crypto = require("node:crypto");
+const { sampleScalar } = require("../../utils/randomScalar");
 const { gitInfo: readGitInfo } = require("../../utils/provenance");
 const { performance } = require("node:perf_hooks");
 const hre = require("hardhat");
@@ -80,7 +81,7 @@ async function encryptVote(
   const randomness = Array.from(
     { length: numCandidates },
     () =>
-      BigInt("0x" + crypto.randomBytes(32).toString("hex")) % babyjub.subOrder,
+      sampleScalar(babyjub.subOrder, { nonZero: true }),
   );
   const ciphertext = { C1x: [], C1y: [], C2x: [], C2y: [] };
   for (let i = 0; i < numCandidates; i++) {
@@ -290,6 +291,8 @@ async function preflight(votingOrFactory, vkey, babyjub, poseidon, options) {
       numCandidates: NUM_CANDIDATES,
       numSelections: NUM_SELECTIONS,
       electionId: ELECTION_ID,
+      votingStartTimestamp: Number(info.startDate),
+      votingEndTimestamp: Number(info.endDate),
       merkleRoot: root,
       electionHash: String(electionHash),
       encryptionKey: [String(x), String(y)],
@@ -312,6 +315,7 @@ async function preflight(votingOrFactory, vkey, babyjub, poseidon, options) {
 async function provenance() {
   const files = [
     __filename,
+    path.join(ROOT, "../utils/randomScalar.js"),
     path.join(ROOT, "utils/voteRun.js"),
     path.join(ROOT, "utils/tn3Validation.js"),
     path.join(ROOT, "utils/ballot.js"),
@@ -361,6 +365,9 @@ async function waitForTrusteesToDrain(approval, attempt, deadlineMs) {
 async function main() {
   const options = readRunOptions(process.env, VOTES_TO_SIMULATE);
   const validationPlan = tn3.readPlan(process.env, THRESHOLD, TOTAL_TRUSTEES);
+  const submissionMode = process.env.CAMS_SUBMISSION_MODE || "relay";
+  if (!["relay", "direct"].includes(submissionMode)) throw new Error("CAMS_SUBMISSION_MODE must be relay or direct");
+  if (validationPlan && submissionMode !== "relay") throw new Error("Existing TN3 fault profiles use the CA relay path");
   if (validationPlan && (NUM_CANDIDATES !== 2 || NUM_SELECTIONS !== 1 || options.warmupBallots !== 1 || options.measuredBallots !== validationPlan.measuredAttempts))
     throw new Error("TN3 options do not match the fixed validation plan");
   let voting;
@@ -381,7 +388,19 @@ async function main() {
     NUM_CANDIDATES +
     "_S" +
     NUM_SELECTIONS + "_T" + THRESHOLD + "_U" + TOTAL_TRUSTEES + "_" + state.config.approvalProfile.scenarioId;
-  const submit = createVoteSubmitter(voting);
+  let sender = voting;
+  if (submissionMode === "direct") {
+    const index = Number(process.env.CAMS_DIRECT_SENDER_INDEX || TOTAL_TRUSTEES + 2);
+    if (!Number.isSafeInteger(index) || index < 1) throw new Error("Direct sender must be a non-admin account");
+    const direct = await getContract(index);
+    if (!direct.signer) throw new Error("Direct sender account unavailable");
+    sender = direct.votingContract.connect(new hre.ethers.NonceManager(direct.signer));
+    if ((await direct.signer.getAddress()).toLowerCase() === (await voting.admin()).toLowerCase())
+      throw new Error("Direct sender must not be the CA admin");
+  }
+  state.config.submissionMode = submissionMode;
+  state.config.submissionSender = await sender.runner.getAddress();
+  const submit = createVoteSubmitter(sender, submissionMode === "direct" ? "submitVoteDirect" : undefined);
   const experiment = state.config.approvalProfile;
   const version = (name) =>
     readJson(path.join(ROOT, "node_modules", name, "package.json")).version;

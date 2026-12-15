@@ -6,6 +6,8 @@ const { performance } = require("node:perf_hooks");
 const { buildBabyjub } = require("circomlibjs");
 const { getContract } = require("../configs/blockchain");
 const { readTotals, prove } = require("../utils/tally");
+const { assertPublishedTotals } = require("../utils/aggregation");
+const { fetchBallotFromIPFS } = require("../utils/ipfs");
 
 const DKG_PATH = path.join(__dirname, "../data/dkgKeys");
 const RUN_CONFIG = [
@@ -17,7 +19,6 @@ async function main() {
   const babyjub = await buildBabyjub();
   const { F } = babyjub;
   const { votingContract: reader } = await getContract(0);
-  const { context, C1 } = await readTotals(reader);
   for (const trustee of RUN_CONFIG) {
     const started = performance.now();
     const { votingContract, signer } = await getContract(trustee.index);
@@ -25,6 +26,10 @@ async function main() {
       console.log(`${trustee.name}: partial already submitted`);
       continue;
     }
+    // Repeat independently for each trustee, before reading its secret share.
+    const { context, C1, C2 } = await readTotals(votingContract);
+    const checked = await assertPublishedTotals(votingContract, C1, C2, fetchBallotFromIPFS);
+    console.log(`${trustee.name}: totals match ${checked.validVotes} accepted ballots`);
     const key = JSON.parse(
       fs.readFileSync(path.join(DKG_PATH, trustee.keyFile), "utf8"),
     );

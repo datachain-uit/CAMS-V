@@ -291,6 +291,8 @@ async function main() {
       ),
     /Not authorized/,
   );
+  await assert.rejects(contract.endElection(), /Voting deadline not reached/);
+  assert.equal((await contract.info()).status, 1n);
   const acceptanceTimings = {};
   const accepted = await tryAccept(validInput, valid, {}, acceptanceTimings);
   assert.equal(accepted.code, 0);
@@ -301,7 +303,10 @@ async function main() {
   console.log(
     "PASS: payload/CID mismatch rejected; valid vote accepted once; outsider rejected",
   );
-  await (await contract.endElection()).wait();
+  await ethers.provider.send("evm_setNextBlockTimestamp", [Number((await contract.info()).endDate)]);
+  await ethers.provider.send("evm_mine", []);
+  await assert.rejects(contract.submitVote(bytes32(valid.publicSignals[0]), bytes32(valid.publicSignals[1]), "ipfs://fixture"), /Voting deadline passed/);
+  await (await contract.connect(outsider).endElection()).wait();
   await assert.rejects(
     contract.setMerkleRoot(bytes32(2)),
     /Election configuration locked/,
