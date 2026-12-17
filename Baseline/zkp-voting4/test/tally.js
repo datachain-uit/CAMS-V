@@ -1,4 +1,4 @@
-const { ethers } = require("ethers"); // ⚠️ ethers thuần
+const { ethers } = require("ethers");
 const fs = require("fs");
 const { performance } = require("perf_hooks");
 

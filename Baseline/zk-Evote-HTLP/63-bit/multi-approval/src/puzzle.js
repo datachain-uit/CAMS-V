@@ -1,11 +1,11 @@
-const { generatePrimeSync } = require('crypto');
+const { generatePrimeSync } = require("crypto");
 const {
   gcdBigInt,
   modInv,
   getRandomBigInt,
   pow,
   poseidon,
-} = require('./utils');
+} = require("./utils");
 
 class RandomPuzzle {
   constructor(n, t) {
@@ -22,7 +22,7 @@ class RandomPuzzle {
 
     this._p = (this.p - 1n) / 2n;
     this._q = (this.q - 1n) / 2n;
-    this.order_QR = this._p * this._q; // = phi/4
+    this.order_QR = this._p * this._q;
     this.phi_order_QR = (this._p - 1n) * (this._q - 1n);
 
     this.N_square = this.N * this.N;
@@ -38,11 +38,14 @@ class RandomPuzzle {
     while (true) {
       g1 = getRandomBigInt(this.n);
       if (g1 !== 1n && gcdBigInt(g1, this.N) === 1n) {
-
         g = g1 ** 2n % this.N; // g \in QR and its order \in {_q, _p, order_QR}
-        if (pow(g, this._p, this.N) !== 1n && pow(g, this._p, this.N) !== 1n)
-        // check that g order is not _q nor _p, then it must be order_QR
-        { return g; } // g is a geenerator of QR
+        if (
+          pow(g, this._p, this.N) !== 1n &&
+          pow(g, this._p, this.N) !== 1n
+        ) 
+        {
+          return g;
+        } 
       }
     }
   }
@@ -72,7 +75,6 @@ class RandomPuzzle {
   }
 
   solveSha256(_x) {
-
     const _w = pow(
       _x,
       pow(2n, (this.T - 1n) % this.phi_order_QR, this.order_QR),
@@ -93,7 +95,7 @@ class RandomPuzzle {
       // let r = poseidon([u, x, _T_halving, y]);
       const r = BigInt(
         ethers.utils.soliditySha256(
-          ['uint256', 'uint256', 'uint256', 'uint256'],
+          ["uint256", "uint256", "uint256", "uint256"],
           [u, x, _T_halving, y],
         ),
       );

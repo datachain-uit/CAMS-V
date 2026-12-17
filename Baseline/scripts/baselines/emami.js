@@ -1,7 +1,5 @@
 "use strict";
 
-// Reuse native crypto modules, the fixed 10-ballot circuit and its real keys.
-// This adapter changes orchestration and measurement only.
 const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
@@ -47,7 +45,10 @@ exports.execute = async function ({ hre, native, root, run, options }) {
     "Requires the existing 10-ballot circuit",
   );
   const work = fs.mkdtempSync(path.join(os.tmpdir(), "camsv-emami-"));
-  fs.copyFileSync(path.join(artifactDir, "abi.json"), path.join(work, "abi.json"));
+  fs.copyFileSync(
+    path.join(artifactDir, "abi.json"),
+    path.join(work, "abi.json"),
+  );
   const point = (p) => [p.x.toString(), p.y.toString()];
   const makeTree = (leaves) => {
     const t = new Merkle();
@@ -57,9 +58,17 @@ exports.execute = async function ({ hre, native, root, run, options }) {
   };
   const retryRead = async (fn) => {
     for (let i = 0; ; i++) {
-      try { return await fn(); } catch (e) {
-        if (i >= 5 || !/socket|other side closed|fetch failed|ECONNRESET|EPIPE|ETIMEDOUT/i.test(String(e.message))) throw e;
-        await new Promise(resolve => setTimeout(resolve, 1500));
+      try {
+        return await fn();
+      } catch (e) {
+        if (
+          i >= 5 ||
+          !/socket|other side closed|fetch failed|ECONNRESET|EPIPE|ETIMEDOUT/i.test(
+            String(e.message),
+          )
+        )
+          throw e;
+        await new Promise((resolve) => setTimeout(resolve, 1500));
       }
     }
   };
@@ -68,7 +77,6 @@ exports.execute = async function ({ hre, native, root, run, options }) {
     await vote[name](1),
   ];
   const zok = (args, input) => {
-    // Read-only circuit/key mounts. Witness and proof never overwrite native files.
     const r = spawnSync(
       "docker",
       [
@@ -176,8 +184,6 @@ exports.execute = async function ({ hre, native, root, run, options }) {
       const batch = [];
       let receipt;
       try {
-        // Finish this ready batch before generating the next. There is no injected
-        // arrival delay or queue of all 1,000 ballots prepared at the start.
         for (let k = 0; k < 10; k++) {
           const start = performance.now();
           const index = offset + k,
@@ -232,9 +238,18 @@ exports.execute = async function ({ hre, native, root, run, options }) {
         const prevRoot = expectedRoot,
           prevR = R,
           prevC = C;
-        assert.equal((await retryRead(() => vote.merkleRoot())).toString(), prevRoot);
-        assert.deepEqual((await retryRead(() => readPoint(vote, "R"))).map(String), point(R));
-        assert.deepEqual((await retryRead(() => readPoint(vote, "C"))).map(String), point(C));
+        assert.equal(
+          (await retryRead(() => vote.merkleRoot())).toString(),
+          prevRoot,
+        );
+        assert.deepEqual(
+          (await retryRead(() => readPoint(vote, "R"))).map(String),
+          point(R),
+        );
+        assert.deepEqual(
+          (await retryRead(() => readPoint(vote, "C"))).map(String),
+          point(C),
+        );
         const paths = [];
         for (const item of batch) {
           const {
@@ -327,28 +342,44 @@ exports.execute = async function ({ hre, native, root, run, options }) {
         const p = output.proof;
         const freshProvider = new ethers.JsonRpcProvider(options.rpcUrl);
         const freshSigner = await freshProvider.getSigner(3);
-        const freshVote = new ethers.Contract(await vote.getAddress(), vote.interface, freshSigner);
+        const freshVote = new ethers.Contract(
+          await vote.getAddress(),
+          vote.interface,
+          freshSigner,
+        );
         const submit = performance.now();
         receipt = await (
-          await freshVote
-            .castVote(
-              p.a,
-              p.b,
-              p.c,
-              prevRoot,
-              point(prevR),
-              point(prevC),
-              expectedRoot,
-              point(R),
-              point(C),
-              { gasLimit: Number(process.env.CAMS_BASELINE_GAS_LIMIT || 8_000_000) },
-            )
+          await freshVote.castVote(
+            p.a,
+            p.b,
+            p.c,
+            prevRoot,
+            point(prevR),
+            point(prevC),
+            expectedRoot,
+            point(R),
+            point(C),
+            {
+              gasLimit: Number(
+                process.env.CAMS_BASELINE_GAS_LIMIT || 8_000_000,
+              ),
+            },
+          )
         ).wait();
         const end = performance.now();
         const raw = receiptData(receipt);
-        assert.equal((await retryRead(() => vote.merkleRoot())).toString(), expectedRoot);
-        assert.deepEqual((await retryRead(() => readPoint(vote, "R"))).map(String), point(R));
-        assert.deepEqual((await retryRead(() => readPoint(vote, "C"))).map(String), point(C));
+        assert.equal(
+          (await retryRead(() => vote.merkleRoot())).toString(),
+          expectedRoot,
+        );
+        assert.deepEqual(
+          (await retryRead(() => readPoint(vote, "R"))).map(String),
+          point(R),
+        );
+        assert.deepEqual(
+          (await retryRead(() => readPoint(vote, "C"))).map(String),
+          point(C),
+        );
         for (const b of batch) {
           yesCount += b.choice;
           run.add({

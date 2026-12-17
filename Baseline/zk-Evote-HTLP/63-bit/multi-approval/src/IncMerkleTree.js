@@ -28,7 +28,6 @@ class MerkleTree {
   }
 
   insertLeaves(leaves) {
-    // eslint-disable-next-line no-param-reassign
     leaves = leaves.map(BigInt);
 
     this.tree[0] = this.tree[0].concat(leaves);
@@ -40,7 +39,6 @@ class MerkleTree {
   }
 
   generateProof(element) {
-    // eslint-disable-next-line no-param-reassign
     element = BigInt(element);
 
     const elements = [];

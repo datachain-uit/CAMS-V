@@ -190,7 +190,6 @@ describe("zk-Evote-HTLP (benchmark version)", function () {
     for (let i = 0; i < nVoters; i++) {
       const voter = voters[i];
 
-      // Start ballot timing
       const online0 = performance.now();
 
       const p0 = performance.now();
@@ -214,7 +213,6 @@ describe("zk-Evote-HTLP (benchmark version)", function () {
         `${i + 1},${txConfirmMs},${receipt.gasUsed.toString()}\n`,
       );
 
-      // Stop ballot timing at receipt
       const online1 = performance.now();
       const onlineTotalMs = online1 - online0;
 

@@ -30,16 +30,17 @@ exports.execute = async function ({ hre, native, root, run, options }) {
   } = native("./test/utils.js");
   const provider = new ethers.providers.JsonRpcProvider(options.rpcUrl);
   const signer = provider.getSigner(0);
-  const factory = async name => { const a = await hre.artifacts.readArtifact(name); return new ethers.ContractFactory(a.abi, a.bytecode, signer); };
+  const factory = async (name) => {
+    const a = await hre.artifacts.readArtifact(name);
+    return new ethers.ContractFactory(a.abi, a.bytecode, signer);
+  };
   const hasher = await new ethers.ContractFactory(
     mimcSpongecontract.abi,
     mimcSpongecontract.createCode("mimcsponge", 220),
     signer,
   ).deploy();
   await hasher.deployed();
-  const verifier = await (
-    await factory("Verifier")
-  ).deploy();
+  const verifier = await (await factory("Verifier")).deploy();
   await verifier.deployed();
   const vote = await (
     await factory("ZKTreeVote")

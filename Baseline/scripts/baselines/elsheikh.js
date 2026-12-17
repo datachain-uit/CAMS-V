@@ -48,7 +48,6 @@ exports.execute = async function ({ hre, native, run, options }) {
   const commitments = new Commitments(10);
   const puzzle = new RandomPuzzle(63, 40);
   assert(1n << 20n < puzzle.N);
-  // Native dynamically generated Poseidon bytecode, without rewriting source artifacts.
   const libAddresses = {};
   for (const [name, arity] of [
     ["PoseidonT3", 2],
@@ -121,8 +120,6 @@ exports.execute = async function ({ hre, native, run, options }) {
     const v = voters[i];
     const start = performance.now();
     try {
-      // Credentials are pre-registered. Resample the actual voting choice and encryption
-      // randomness here, so voter-side ballot work is inside the OAL window.
       const choice = randomInt(2);
       v.d = choice ? [0, 1] : [1, 0];
       v.aggregated_d = BigInt(v.d[0]) + (BigInt(v.d[1]) << 10n);

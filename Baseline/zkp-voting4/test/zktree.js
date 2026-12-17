@@ -1,28 +1,3 @@
-
-
-//   calculateMerkleRootAndZKProof,
-// } = require("zk-merkle-tree");
-
-//   const providerUrl = "http://127.0.0.1:8545/";
-
-//       const cd1 = await calculateMerkleRootAndZKProof(
-
-//       `Tally timing: fetch=${t7 - t6}ms decrypt=${t8 - t7}ms count=${
-
-//   // calculateMerkleRootAndZKProof, // ❌ KHÔNG DÙNG – GIẢ PROOF
-// } = require("zk-merkle-tree");
-
-//   const providerUrl = "http://127.0.0.1:8545/";
-
-// describe("ZKTree Smart contract benchmark (fake proof)", () => {
-
-//     // ⭐ bật benchmark mode
-//     await zktreevote.setBenchmarkMode(true);
-
-//       // ===== FAKE PROOF (GIỮ LOG TIMING) =====
-
-//       `Tally timing: fetch=${t7 - t6}ms decrypt=${t8 - t7}ms count=${
-
 const { mimcSpongecontract } = require("circomlibjs");
 const { ethers } = require("hardhat");
 const {
@@ -46,14 +21,26 @@ const { performance } = require("perf_hooks");
 const SEED = "mimcsponge";
 const TREE_LEVELS = 20;
 const CANDIDATES = 2;
-const REGISTERED_VOTERS = Number(process.env.BASELINE_REGISTERED_VOTERS ?? 1000);
+const REGISTERED_VOTERS = Number(
+  process.env.BASELINE_REGISTERED_VOTERS ?? 1000,
+);
 const ITERATIONS = Number(process.env.BASELINE_BALLOTS ?? REGISTERED_VOTERS);
-if (!Number.isInteger(REGISTERED_VOTERS) || REGISTERED_VOTERS < 1 ||
-    REGISTERED_VOTERS > 2 ** TREE_LEVELS || !Number.isInteger(ITERATIONS) ||
-    ITERATIONS < 1 || ITERATIONS > REGISTERED_VOTERS) {
-  throw new Error("Require 1 <= BASELINE_BALLOTS <= BASELINE_REGISTERED_VOTERS <= 2^20");
+if (
+  !Number.isInteger(REGISTERED_VOTERS) ||
+  REGISTERED_VOTERS < 1 ||
+  REGISTERED_VOTERS > 2 ** TREE_LEVELS ||
+  !Number.isInteger(ITERATIONS) ||
+  ITERATIONS < 1 ||
+  ITERATIONS > REGISTERED_VOTERS
+) {
+  throw new Error(
+    "Require 1 <= BASELINE_BALLOTS <= BASELINE_REGISTERED_VOTERS <= 2^20",
+  );
 }
-const RUN_ID = new Date().toISOString().replace(/[-:.]/g, "") + "_" + randomUUID().slice(0, 8);
+const RUN_ID =
+  new Date().toISOString().replace(/[-:.]/g, "") +
+  "_" +
+  randomUUID().slice(0, 8);
 const DATA_DIR = process.env.BASELINE_DATA_DIR
   ? path.resolve(process.env.BASELINE_DATA_DIR)
   : path.join(process.cwd(), "data", "experiments", "BASELINE", RUN_ID);
@@ -69,7 +56,11 @@ const run = {
   merkleDepth: TREE_LEVELS,
   registrationOrder: "ALL_BEFORE_VOTING",
 };
-const saveRun = () => fs.writeFileSync(path.join(DATA_DIR, "run.json"), JSON.stringify(run, null, 2) + "\n");
+const saveRun = () =>
+  fs.writeFileSync(
+    path.join(DATA_DIR, "run.json"),
+    JSON.stringify(run, null, 2) + "\n",
+  );
 
 async function createSigner1() {
   const providerUrl = process.env.BASELINE_RPC_URL || "http://127.0.0.1:8545/";
@@ -86,15 +77,20 @@ describe("ZKTree Smart contract test", () => {
 
   before(async () => {
     const signer = await createSigner1();
-    const build = await require("hardhat").artifacts.getBuildInfo("contracts/ZKTreeVote.sol:ZKTreeVote");
+    const build = await require("hardhat").artifacts.getBuildInfo(
+      "contracts/ZKTreeVote.sol:ZKTreeVote",
+    );
     assert.ok(build, "Compile the baseline before running it");
     assert.equal(build.solcVersion, "0.8.20", "Recompile with Solidity 0.8.20");
     assert.equal(build.input.settings.optimizer.enabled, true);
     assert.equal(build.input.settings.optimizer.runs, 200);
     assert.equal(build.input.settings.optimizer.details.yul, false);
     assert.equal(build.input.settings.evmVersion, "paris");
-    run.compiler = { version: build.solcVersion, optimizer: build.input.settings.optimizer,
-      evmVersion: build.input.settings.evmVersion };
+    run.compiler = {
+      version: build.solcVersion,
+      optimizer: build.input.settings.optimizer,
+      evmVersion: build.input.settings.evmVersion,
+    };
 
     const MiMCSponge = new ethers.ContractFactory(
       mimcSpongecontract.abi,
@@ -114,9 +110,14 @@ describe("ZKTree Smart contract test", () => {
       CANDIDATES,
     );
     await zktreevote.deployed();
-    assert.equal(await zktreevote.benchmarkMode(), false, "Proof verification must remain enabled");
+    assert.equal(
+      await zktreevote.benchmarkMode(),
+      false,
+      "Proof verification must remain enabled",
+    );
 
-    if (fs.existsSync(DATA_DIR)) throw new Error("Result directory already exists: " + DATA_DIR);
+    if (fs.existsSync(DATA_DIR))
+      throw new Error("Result directory already exists: " + DATA_DIR);
     fs.mkdirSync(DATA_DIR, { recursive: true });
     saveRun();
     console.log("Baseline results: " + DATA_DIR);
@@ -145,7 +146,6 @@ describe("ZKTree Smart contract test", () => {
       );
     }
 
-    // ✅ NEW: online timing CSV (encrypt + proof + tx confirm)
     if (!fs.existsSync(path.join(DATA_DIR, "data_vote_online.csv"))) {
       fs.writeFileSync(
         path.join(DATA_DIR, "data_vote_online.csv"),
@@ -162,7 +162,6 @@ describe("ZKTree Smart contract test", () => {
       );
     }
 
-    // ✅ NEW: offline tally timing (1 dòng cho toàn bộ)
     if (!fs.existsSync(path.join(DATA_DIR, "data_tally_offline.csv"))) {
       fs.writeFileSync(
         path.join(DATA_DIR, "data_tally_offline.csv"),
@@ -192,13 +191,12 @@ describe("ZKTree Smart contract test", () => {
     let totalRegisterTime = 0;
     let totalRegisterGas = 0;
 
-    let totalTxConfirmTime = 0; // chỉ tx wait
-    let totalOnlineTime = 0; // encrypt + proof + tx wait
+    let totalTxConfirmTime = 0;
+    let totalOnlineTime = 0; 
     let totalVoteGas = 0;
 
     const commitments = [];
     for (let i = 0; i < REGISTERED_VOTERS; i++) {
-
       const t0 = performance.now();
       const commitment = await generateCommitment();
       commitments.push(commitment);
@@ -222,14 +220,17 @@ describe("ZKTree Smart contract test", () => {
         `${i + 1},${registerTime},${gasRegister},${gasRegisterUSD}\n`,
         "utf8",
       );
-
     }
-    const finalRoot = await zktreevote.roots(await zktreevote.currentRootIndex());
+    const finalRoot = await zktreevote.roots(
+      await zktreevote.currentRootIndex(),
+    );
     run.contractAddress = zktreevote.address;
     run.registrationRoot = finalRoot;
     run.registrationCompletedAt = new Date().toISOString();
     saveRun();
-    console.log(`Registered ${REGISTERED_VOTERS} credentials. Starting ${ITERATIONS} ballot workflows.`);
+    console.log(
+      `Registered ${REGISTERED_VOTERS} credentials. Starting ${ITERATIONS} ballot workflows.`,
+    );
 
     const expectedCounts = {};
     for (let i = 0; i < ITERATIONS; i++) {
@@ -257,7 +258,11 @@ describe("ZKTree Smart contract test", () => {
       );
       const t3 = performance.now();
       const proofTime = t3 - t2;
-      assert.equal(BigInt(cd1.root), BigInt(finalRoot), "Vote proof must use the final registration root");
+      assert.equal(
+        BigInt(cd1.root),
+        BigInt(finalRoot),
+        "Vote proof must use the final registration root",
+      );
 
       const t4 = performance.now();
       tx = await zktreevote
@@ -303,7 +308,6 @@ describe("ZKTree Smart contract test", () => {
         },${onlineTime},${encryptTime},${proofTime},${txConfirmTime},${gasVote},${gasVoteUSD}\n`,
         "utf8",
       );
-
     }
 
     const avgRegisterTime = totalRegisterTime / REGISTERED_VOTERS;
@@ -336,9 +340,21 @@ describe("ZKTree Smart contract test", () => {
     const t8 = performance.now();
 
     const result = calcVoteCount(decryptedBallots);
-    assert.equal(ballots.length, ITERATIONS, "Every accepted ballot must be stored");
-    assert.equal(decryptedBallots.length, ITERATIONS, "Every stored ballot must decrypt");
-    assert.deepEqual(result, expectedCounts, "Tally must match generated choices");
+    assert.equal(
+      ballots.length,
+      ITERATIONS,
+      "Every accepted ballot must be stored",
+    );
+    assert.equal(
+      decryptedBallots.length,
+      ITERATIONS,
+      "Every stored ballot must decrypt",
+    );
+    assert.deepEqual(
+      result,
+      expectedCounts,
+      "Tally must match generated choices",
+    );
     const t9 = performance.now();
 
     const fetchTime = t7 - t6;
