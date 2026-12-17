@@ -1,8 +1,8 @@
 {
-  "name": "cams-v-amsterdam-node",
+  "name": "cams-v-local-node",
   "version": "1.0.0",
   "private": true,
-  "description": "Isolated experimental Amsterdam Hardhat node for CAMS-V",
+  "description": "Isolated Osaka and Amsterdam Hardhat node for CAMS-V",
   "scripts": { "node": "hardhat node --hostname 127.0.0.1" },
   "devDependencies": { "hardhat": "2.30.0" }
 }

@@ -455,6 +455,7 @@ const SUMMARY_COLUMNS = [
   "thresholdP95Ms",
   "acceptanceMedianMs",
   "acceptanceP95Ms",
+  "oalMeanMs",
   "oalMedianMs",
   "oalP95Ms",
   "signaturesMean",
@@ -503,6 +504,7 @@ function summaryRow(job, manifest, file, reused = false) {
     timings.acceptancePhaseMs?.median,
     timings.acceptancePhaseMs?.p95,
 
+    timings.endToEndMs?.mean,
     timings.endToEndMs?.median,
     timings.endToEndMs?.p95,
 

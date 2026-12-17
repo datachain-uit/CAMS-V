@@ -461,6 +461,8 @@ function collect(source, options = {}) {
           "gasSdOfRunMeans",
           "oalMeanOfRunMeansMs",
           "oalSdOfRunMeansMs",
+          "oalMeanOfRunMediansMs",
+          "oalMeanOfRunP95Ms",
         ];
         const avg = (values) =>
           values.reduce((a, b) => a + b, 0) / values.length;
@@ -492,6 +494,10 @@ function collect(source, options = {}) {
               sd(gas),
               oal.length ? avg(oal) : null,
               sd(oal),
+              selected.length && selected.every((r) => Number.isFinite(r.oalMedianMs))
+                ? avg(selected.map((r) => r.oalMedianMs)) : null,
+              selected.length && selected.every((r) => Number.isFinite(r.oalP95Ms))
+                ? avg(selected.map((r) => r.oalP95Ms)) : null,
             ];
           });
         fs.writeFileSync(

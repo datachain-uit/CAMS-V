@@ -318,6 +318,7 @@ async function main(argv) {
     "bvcSampleSdGas",
     "oalMeanMs",
     "oalSampleSdMs",
+    "oalMedianMs",
     "oalP95Ms",
   ];
   fs.writeFileSync(path.join(dir, "runs.csv"), csv(runColumns));
@@ -404,6 +405,7 @@ async function main(argv) {
         bvcSampleSdGas: r.bvcGas?.sampleSd,
         oalMeanMs: r.oalMs?.mean,
         oalSampleSdMs: r.oalMs?.sampleSd,
+        oalMedianMs: r.oalMs?.median,
         oalP95Ms: r.oalMs?.p95,
       };
       fs.appendFileSync(
@@ -441,6 +443,8 @@ async function main(argv) {
       "bvcBetweenSessionSdGas",
       "oalMeanMs",
       "oalBetweenSessionSdMs",
+      "oalMeanOfRunMediansMs",
+      "oalMeanOfRunP95Ms",
     ];
     const lines = [csv(summaryColumns)];
     for (const system of [...new Set(completed.map((r) => r.system))]) {
@@ -455,6 +459,8 @@ async function main(argv) {
         bvcBetweenSessionSdGas: gas.sampleSd,
         oalMeanMs: latency.mean,
         oalBetweenSessionSdMs: latency.sampleSd,
+        oalMeanOfRunMediansMs: stats(rows.map((r) => r.oalMedianMs)).mean,
+        oalMeanOfRunP95Ms: stats(rows.map((r) => r.oalP95Ms)).mean,
       };
       lines.push(csv(summaryColumns.map((k) => row[k])));
     }

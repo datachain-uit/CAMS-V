@@ -304,6 +304,13 @@ locally available Git tags. Each batch remains separate. E3 contains functional
 checks. Original results, including failed jobs, remain in their original paths.
 E4 also includes `runs.csv` and `summary.csv`, calculated from completed runs.
 
+E1, E2, E4 and E5 retain per-run OAL mean, median and P95 for accepted
+measured ballots, excluding warm-up. Median is the middle value, or the
+average of the two middle values. P95 uses the nearest-rank method. E4 and E5
+also report the mean of the per-run medians and P95 values in `summary.csv`.
+These are not percentiles of all pooled ballots. E3 records functional
+outcomes. Emami ballots within a batch share an acceptance transaction.
+
 The collection excludes credentials, raw logs, runtime workspaces and binary
 proving artifacts. It is for reviewing data, not a complete source artifact.
 To add an older batch or update the tag index:
@@ -321,7 +328,7 @@ tagging the current commit.
 # Reproduce TN1, TN2 and TN3
 
 For a dedicated local node with an explicitly recorded Osaka or experimental
-Amsterdam hardfork, including baseline runs, see [Amsterdam experiments](Amsterdam/README.md).
+Amsterdam hardfork, including baseline runs, see [local node experiments](LocalNode/README.md).
 For baseline dependencies, compiler settings, and the separately distributed
 proof artifacts, see [Baseline reproduction](Baseline/README.md). The compiler
 EVM target is not evidence of the node's active hardfork.

@@ -76,6 +76,10 @@ test("collects Sepolia success and failure without copying logs or secrets", (t)
   assert.equal(fs.existsSync(path.join(output, "batch.log")), false);
   assert.equal(JSON.parse(fs.readFileSync(path.join(output, "runs/A/S01/run.json"))).privateKey, "[redacted]");
   assert.match(fs.readFileSync(path.join(output, "summary.csv"), "utf8"), /A,1,1,100,,250,/);
+  const rows = fs.readFileSync(path.join(output, "summary.csv"), "utf8").trim().split("\n").map((line) => line.split(","));
+  const summary = Object.fromEntries(rows[0].map((name, i) => [name, rows[1][i]]));
+  assert.equal(summary.oalMeanOfRunMediansMs, "250");
+  assert.equal(summary.oalMeanOfRunP95Ms, "250");
 });
 
 test("separates E1 and E2 from a combined Hardhat batch", (t) => {

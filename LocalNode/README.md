@@ -11,7 +11,7 @@ The launcher requires port 8545 to be free and local IPFS for CAMS-V. It will
 not replace an already running node. Install its isolated dependency once:
 
 ```bash
-cd Amsterdam
+cd LocalNode
 npm ci
 cd ..
 ```
@@ -20,17 +20,17 @@ From the CAMS-V root, examples:
 
 ```bash
 # Small three-mode BASE checks, one warm-up and three measured ballots per job.
-node Amsterdam/experiment.js --hardfork osaka --tn1 --scenario BASE --sessions 1 --ballots 3
-node Amsterdam/experiment.js --hardfork amsterdam --tn1 --scenario BASE --sessions 1 --ballots 3
+node LocalNode/experiment.js --hardfork osaka --tn1 --scenario BASE --sessions 1 --ballots 3
+node LocalNode/experiment.js --hardfork amsterdam --tn1 --scenario BASE --sessions 1 --ballots 3
 
 # Full TN1 and TN2. TN3 uses its predefined functional cases.
-node Amsterdam/experiment.js --hardfork osaka --tn1 --sessions 5 --ballots 100
-node Amsterdam/experiment.js --hardfork osaka --tn2 --sessions 5 --ballots 100
-node Amsterdam/experiment.js --hardfork osaka --tn3-all
+node LocalNode/experiment.js --hardfork osaka --tn1 --sessions 5 --ballots 100
+node LocalNode/experiment.js --hardfork osaka --tn2 --sessions 5 --ballots 100
+node LocalNode/experiment.js --hardfork osaka --tn3-all
 
 # Baselines, each using their existing native workload and adapters.
-node Amsterdam/experiment.js --hardfork osaka --baseline --sessions 5 --ballots 100 --registered 1000
-node Amsterdam/experiment.js --hardfork amsterdam --baseline --sessions 1 --ballots 10 --registered 1000
+node LocalNode/experiment.js --hardfork osaka --baseline --sessions 5 --ballots 100 --registered 1000
+node LocalNode/experiment.js --hardfork amsterdam --baseline --sessions 1 --ballots 10 --registered 1000
 ```
 
 The full TN runners require a clean Git checkout. Use `--allow-dirty` only for
@@ -47,7 +47,7 @@ the measured ballot count to be a multiple of 10 and uses a 10-ballot warm-up.
 Its figures represent amortized batch gas and batch-completion latency.
 
 Every launcher run records `network.json`, the node log and an outcome under
-`Amsterdam/results/<id>_<hardfork>_<target>/`. CAMS-V TN batches also record a
+`LocalNode/results/<id>_<hardfork>_<target>/`. CAMS-V TN batches also record a
 copy of the network information in `data/batches/<TN>/<id>/network.json` and
 `plan.json`. The network's instance ID is checked against the launcher's
 metadata. Completed individual TN and baseline `run.json` files also include

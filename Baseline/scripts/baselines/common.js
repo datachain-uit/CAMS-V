@@ -41,7 +41,7 @@ function json(file, value) {
   );
   fs.renameSync(file + ".tmp", file);
 }
-function stats(values) {
+function stats(values, { nearestRankP95 = false } = {}) {
   if (!values.length) return null;
   assert(values.every(Number.isFinite), "Non-finite measurement");
   const n = values.length;
@@ -61,7 +61,7 @@ function stats(values) {
         : null,
     min: sorted[0],
     median: quantile(0.5),
-    p95: quantile(0.95),
+    p95: nearestRankP95 ? sorted[Math.ceil(0.95 * n) - 1] : quantile(0.95),
     max: sorted[n - 1],
   };
 }
@@ -241,7 +241,7 @@ class Run {
       measuredTransactions: measuredTx.length,
       measuredTotalGas: measuredTx.reduce((a, g) => a + g[0].txGasUsed, 0),
       bvcGas: stats(measured.map((r) => r.bvcGas)),
-      oalMs: stats(measured.map((r) => r.oalMs)),
+      oalMs: stats(measured.map((r) => r.oalMs), { nearestRankP95: true }),
       batchServiceMs:
         this.metadata.batchSize > 1
           ? stats(

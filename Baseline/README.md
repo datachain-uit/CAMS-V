@@ -84,3 +84,7 @@ implementation. Emami's measured ballot count must be a multiple of ten.
 The runner records run-level and ballot-level results, proof-artifact hashes,
 compiler settings and node information. Gas and timing comparisons remain
 conditional on each system's distinct cryptographic and batching parameters.
+For OAL, `runs.csv` reports the mean, median and nearest-rank P95 of accepted
+measured ballots in each run. `summary.csv` reports the mean of the per-run
+medians and P95 values, not percentiles of pooled ballots. Ballots within an
+Emami batch share a batch acceptance transaction.
