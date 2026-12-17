@@ -342,6 +342,14 @@ async function main() {
     }
   } finally {
     fs.closeSync(fd);
+    try {
+      if (fs.existsSync(path.join(directory, "outcomes.json"))) {
+        const result = require("../utils/collectResults").collect(directory);
+        for (const folder of result.made) console.log("Combined results: " + folder);
+      }
+    } catch (error) {
+      console.error("Original results retained; combined collection failed: " + error.message);
+    }
   }
 }
 

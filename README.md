@@ -294,6 +294,29 @@ This script executes the main phases of the CAMS-V workflow, including:
 
 ---
 
+# Collected experiment results
+
+After a batch finishes, the TN1/TN2/TN3, Sepolia and baseline runners also
+copy review files into `data/results/E1` through `E5`. Open
+`data/results/INDEX.csv` to find the batch, its outcome, workload, commit and
+locally available Git tags. Each batch remains separate. E3 contains functional
+checks. Original results, including failed jobs, remain in their original paths.
+E4 also includes `runs.csv` and `summary.csv`, calculated from completed runs.
+
+The collection excludes credentials, raw logs, runtime workspaces and binary
+proving artifacts. It is for reviewing data, not a complete source artifact.
+To add an older batch or update the tag index:
+
+```bash
+node utils/collectResults.js add <batch-folder>
+node utils/collectResults.js index
+```
+
+For an unfinished batch, `add <batch-folder> --include-incomplete` creates a
+separate, explicitly labelled snapshot. Git tags must be created intentionally
+on the exact measured commit. A dirty or unrecorded source is not made clean by
+tagging the current commit.
+
 # Reproduce TN1, TN2 and TN3
 
 For a dedicated local node with an explicitly recorded Osaka or experimental

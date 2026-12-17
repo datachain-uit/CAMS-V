@@ -1,0 +1,10 @@
+**/node_modules
+**/node_modules.stage
+**/artifacts/
+**/cache/
+/data/
+/zkp-voting4/keys/
+/zk-Evote-HTLP/63-bit/multi-approval/build/
+/zoff-hardhat/circuit/voteBatch/out
+/zoff-hardhat/circuit/voteBatch/proving.key
+**/.env

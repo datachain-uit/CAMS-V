@@ -3,6 +3,8 @@ EXPERIMENT*
 data
 run*
 !/run_experiments.js
+!/Baseline/run_baselines.js
+/baseline-proof-artifacts.tar.gz
 utils/retry*
 draw
 *.test

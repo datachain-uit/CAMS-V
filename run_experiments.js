@@ -1276,6 +1276,13 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
     console.error("Results retained; review export failed: " + error.message);
   }
 
+  try {
+    const collected = require("./utils/collectResults").collect(directory);
+    for (const folder of collected.made) console.log("Combined results: " + folder);
+  } catch (error) {
+    console.error("Original results retained; combined collection failed: " + error.message);
+  }
+
   return {
     failed,
     batchId,

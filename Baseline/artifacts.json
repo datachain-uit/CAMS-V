@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "path": "zkp-voting4/keys/Verifier.zkey",
+      "legacyPath": "zkp-voting4/keys/Verifier.zkey",
+      "bytes": 14951812,
+      "sha256": "6555883a30b4735ebb6dc8f8748039c0b1fb6817da15510c3d8fcc7ce8edc62a"
+    },
+    {
+      "path": "zk-Evote-HTLP/63-bit/multi-approval/build/castVote_mainFinal.zkey",
+      "legacyPath": "zk-Evote-HTLP/63-bit/multi-approval/build/castVote_mainFinal.zkey",
+      "bytes": 32525408,
+      "sha256": "7338b6fee27fedd9bb1b8126e4fbd7c05012195d5f10511c34153f65766d5ae8"
+    },
+    {
+      "path": "zk-Evote-HTLP/63-bit/multi-approval/build/castVote_main_js/castVote_main.wasm",
+      "legacyPath": "zk-Evote-HTLP/63-bit/multi-approval/build/castVote_main_js/castVote_main.wasm",
+      "bytes": 2444351,
+      "sha256": "203cb672e939cb7b4bfa466f98de663ff4539c6738881831d52a4ea486d1542c"
+    },
+    {
+      "path": "zk-Evote-HTLP/63-bit/multi-approval/build/verifier_castVote_main.json",
+      "legacyPath": "zk-Evote-HTLP/63-bit/multi-approval/build/verifier_castVote_main.json",
+      "bytes": 2925,
+      "sha256": "cc1605c6e81b89d41fcbc15a9e6ada2d5fe61f484a8c1c783317855b849b830f"
+    },
+    {
+      "path": "zoff-hardhat/circuit/voteBatch/out",
+      "legacyPath": "zoff-hardhat/circuit/voteBatch/out",
+      "bytes": 125055120,
+      "sha256": "51926bb1198ef73bb46c66926438f340a93b5d3239cf5492be4995a69770a2c4"
+    },
+    {
+      "path": "zoff-hardhat/circuit/voteBatch/proving.key",
+      "legacyPath": "zoff-hardhat/circuit/voteBatch/proving.key",
+      "bytes": 201465816,
+      "sha256": "50c90c70651e17ce9c46b531edf7fd3f2e65a4d1fdbcdcaefbb8b1c43056985b"
+    }
+  ]
+}
