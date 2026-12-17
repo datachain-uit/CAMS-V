@@ -341,7 +341,7 @@ exports.execute = async function ({ hre, native, root, run, options }) {
               expectedRoot,
               point(R),
               point(C),
-              { gasLimit: 8_000_000 },
+              { gasLimit: Number(process.env.CAMS_BASELINE_GAS_LIMIT || 8_000_000) },
             )
         ).wait();
         const end = performance.now();

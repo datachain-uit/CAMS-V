@@ -297,7 +297,8 @@ This script executes the main phases of the CAMS-V workflow, including:
 # Collected experiment results
 
 After a batch finishes, the TN1/TN2/TN3, Sepolia and baseline runners also
-copy review files into `data/results/E1` through `E5`. Open
+create and copy review files into `data/results/E1` through `E5`. These
+generated directories are not tracked in Git. Open
 `data/results/INDEX.csv` to find the batch, its outcome, workload, commit and
 locally available Git tags. Each batch remains separate. E3 contains functional
 checks. Original results, including failed jobs, remain in their original paths.
@@ -321,6 +322,9 @@ tagging the current commit.
 
 For a dedicated local node with an explicitly recorded Osaka or experimental
 Amsterdam hardfork, including baseline runs, see [Amsterdam experiments](Amsterdam/README.md).
+For baseline dependencies, compiler settings, and the separately distributed
+proof artifacts, see [Baseline reproduction](Baseline/README.md). The compiler
+EVM target is not evidence of the node's active hardfork.
 
 Run these commands from the **CAMS-V root** after installing dependencies in all three modes. The real experiments require a running local Hardhat node and IPFS daemon, the `circom` compiler on PATH, and the shared PTAU file at `Mode B/circuits/powersOfTau28_hez_final_17.ptau`.
 

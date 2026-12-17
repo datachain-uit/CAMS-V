@@ -115,7 +115,7 @@ function makePlan(o) {
 }
 async function worker(configFile) {
   const config = JSON.parse(fs.readFileSync(configFile));
-  const { options, system, session, dir, batchId } = config;
+  const { options, system, session, dir, batchId, network } = config;
   const root = path.join(options.projectsRoot, SYSTEMS[system]);
   process.chdir(root);
   process.env.HARDHAT_CONFIG = path.join(root, "hardhat.config.js");
@@ -180,6 +180,7 @@ async function worker(configFile) {
       sourceHashes,
       compiler,
       dependencies,
+      networkExecution: network,
       chain: {
         rpcUrl: options.rpcUrl,
         chainId,
@@ -253,6 +254,15 @@ async function main(argv) {
       console.log("Session " + j.session + " / " + j.system);
     return;
   }
+  let network = { rpc: o.rpcUrl, hardfork: "UNKNOWN", hardforkEvidence: "No launcher metadata supplied" };
+  if (process.env.CAMS_NETWORK_FILE) {
+    const declared = JSON.parse(fs.readFileSync(process.env.CAMS_NETWORK_FILE, "utf8"));
+    assert.equal(o.rpcUrl, declared.rpc, "Baseline RPC URL differs from launcher metadata");
+    const actual = await require("../utils/networkInfo").getNetworkInfo();
+    assert(actual.instanceId && actual.instanceId === declared.instanceId,
+      "Baseline node instance differs from launcher metadata");
+    network = declared;
+  }
   const id =
     new Date().toISOString().replace(/[-:.]/g, "") +
     "_" +
@@ -283,6 +293,7 @@ async function main(argv) {
     batchId: id,
     status: "RUNNING",
     git: git(__dirname),
+    network,
     startedAt: new Date().toISOString(),
     options: o,
     runnerHashes,
@@ -342,6 +353,7 @@ async function main(argv) {
         session: job.session,
         dir: runDir,
         batchId: id,
+        network,
       });
       job.status = "RUNNING";
       saveBatch();
