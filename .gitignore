@@ -1,5 +1,6 @@
 ZCAMS-V*
 EXPERIMENT*
+!/Mode C/EXPERIMENTS.md
 data
 run*
 !/run_experiments.js
