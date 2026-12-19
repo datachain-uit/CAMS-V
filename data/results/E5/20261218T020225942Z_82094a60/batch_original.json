@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "batchId": "20261218T020225942Z_82094a60",
+  "status": "COMPLETED",
+  "git": {
+    "commit": "80b9b10c39e7cc4ab6a70326156ce393be32d29d",
+    "dirty": false
+  },
+  "network": {
+    "rpc": "[redacted URL]",
+    "chainId": "0x7a69",
+    "clientVersion": "HardhatNetwork/2.30.0/@nomicfoundation/edr/0.3.8",
+    "blockNumber": "0x0",
+    "blockGasLimit": "0x5f5e100",
+    "instanceId": "0x60a0d013101ce1bb2d5117055501ed3ce8803f4f6cc2f8f4d5cd9f012294bd37",
+    "hardfork": "osaka",
+    "hardforkEvidence": "Explicitly configured by this launcher for its own local node",
+    "nodeConfigSha256": "d55d93aa60aeebb4a61e88a2197853df02a58e748286610267025ffb9ba99090",
+    "hardhatVersion": "2.30.0",
+    "experimental": false,
+    "transactionGasLimit": null,
+    "timestamp": "2026-12-18T02:02:25.593Z"
+  },
+  "startedAt": "2026-12-18T02:02:25.981Z",
+  "options": {
+    "system": "all",
+    "sessions": 5,
+    "ballots": 100,
+    "registered": 1000,
+    "projectsRoot": "/home/phithong/zk-voting/CAMS-V/Baseline",
+    "rpcUrl": "[redacted URL]",
+    "output": "/home/phithong/zk-voting/CAMS-V/LocalNode/results/20261218T020223500Z_e54e7635_osaka_baseline/baseline",
+    "seed": 2158428633,
+    "dryRun": false
+  },
+  "runnerHashes": {
+    "run_baselines.js": "e47003b1ab4a18dfae63aa9f5f4162ed4eff96104c97519a9fe966954a7a24f3",
+    "scripts/baselines/common.js": "0738edf25abfd697e16a083f5b545553c8cd6cd5ce392888203db0f498193d42",
+    "scripts/baselines/sangraula.js": "1b4e009c6dd6b20fcdf6dfabdc2d66cad4e25427997fc73a53e9276b4bc26569",
+    "scripts/baselines/emami.js": "b0af201b3a0fd8cb1e536382648df9fef0b5bbc937c5524eaa235897928ad6ff",
+    "scripts/baselines/elsheikh.js": "a248c942f071487945fc6dfe55ef116acf79369bc207cdd8806e00bd010d10e0"
+  },
+  "jobs": [
+    {
+      "session": 1,
+      "system": "sangraula",
+      "status": "COMPLETED",
+      "runId": "S01_82094a60",
+      "index": 1,
+      "durationSeconds": 670.789
+    },
+    {
+      "session": 1,
+      "system": "elsheikh",
+      "status": "COMPLETED",
+      "runId": "S01_82094a60",
+      "index": 2,
+      "durationSeconds": 539.881
+    },
+    {
+      "session": 1,
+      "system": "emami",
+      "status": "COMPLETED",
+      "runId": "S01_82094a60",
+      "index": 3,
+      "durationSeconds": 953.586
+    },
+    {
+      "session": 2,
+      "system": "elsheikh",
+      "status": "COMPLETED",
+      "runId": "S02_82094a60",
+      "index": 4,
+      "durationSeconds": 550.57
+    },
+    {
+      "session": 2,
+      "system": "emami",
+      "status": "COMPLETED",
+      "runId": "S02_82094a60",
+      "index": 5,
+      "durationSeconds": 967.658
+    },
+    {
+      "session": 2,
+      "system": "sangraula",
+      "status": "COMPLETED",
+      "runId": "S02_82094a60",
+      "index": 6,
+      "durationSeconds": 704.991
+    },
+    {
+      "session": 3,
+      "system": "sangraula",
+      "status": "COMPLETED",
+      "runId": "S03_82094a60",
+      "index": 7,
+      "durationSeconds": 714.641
+    },
+    {
+      "session": 3,
+      "system": "emami",
+      "status": "COMPLETED",
+      "runId": "S03_82094a60",
+      "index": 8,
+      "durationSeconds": 973.557
+    },
+    {
+      "session": 3,
+      "system": "elsheikh",
+      "status": "COMPLETED",
+      "runId": "S03_82094a60",
+      "index": 9,
+      "durationSeconds": 557.12
+    },
+    {
+      "session": 4,
+      "system": "emami",
+      "status": "COMPLETED",
+      "runId": "S04_82094a60",
+      "index": 10,
+      "durationSeconds": 946.358
+    },
+    {
+      "session": 4,
+      "system": "sangraula",
+      "status": "COMPLETED",
+      "runId": "S04_82094a60",
+      "index": 11,
+      "durationSeconds": 720.841
+    },
+    {
+      "session": 4,
+      "system": "elsheikh",
+      "status": "COMPLETED",
+      "runId": "S04_82094a60",
+      "index": 12,
+      "durationSeconds": 566.141
+    },
+    {
+      "session": 5,
+      "system": "elsheikh",
+      "status": "COMPLETED",
+      "runId": "S05_82094a60",
+      "index": 13,
+      "durationSeconds": 581.643
+    },
+    {
+      "session": 5,
+      "system": "emami",
+      "status": "COMPLETED",
+      "runId": "S05_82094a60",
+      "index": 14,
+      "durationSeconds": 1004.804
+    },
+    {
+      "session": 5,
+      "system": "sangraula",
+      "status": "COMPLETED",
+      "runId": "S05_82094a60",
+      "index": 15,
+      "durationSeconds": 761.623
+    }
+  ],
+  "finishedAt": "2026-12-18T05:09:20.796Z"
+}

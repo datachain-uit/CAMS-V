@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "experiment": "E4",
+  "batchId": "20261219T022832713Z_bcf5e2b6",
+  "originalKind": "sepolia",
+  "status": "COMPLETED",
+  "plannedJobs": 15,
+  "completedJobs": 15,
+  "failedJobs": 0,
+  "pendingJobs": 0,
+  "collectedAt": "2026-12-19T04:21:25.203Z",
+  "originalDirectory": "/home/phithong/zk-voting/CAMS-V/Sepolia/results/20261219T022832713Z_bcf5e2b6",
+  "commit": "80b9b10c39e7cc4ab6a70326156ce393be32d29d",
+  "dirty": false,
+  "note": "Existing results copied for review. Check run.json for individual provenance and measurement scope. Credentials, private files, runtime workspaces, binary proving artifacts and raw logs are excluded. Sensitive fields and credential-bearing URLs are redacted.",
+  "runs": [
+    {
+      "mode": "A",
+      "session": 1,
+      "runId": "20261219T022832713Z_bcf5e2b6_S1_A",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "d98bfa767f2baa14313f5d0ae897ea5811930bc481cb5db16b4d119cd4b414e3"
+    },
+    {
+      "mode": "B",
+      "session": 1,
+      "runId": "20261219T022832713Z_bcf5e2b6_S1_B",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "35dc3a0ba7e79f013bed5614106f2c42d4fb86ad193c8172e7db2bd0f294fff6"
+    },
+    {
+      "mode": "C",
+      "session": 1,
+      "runId": "20261219T022832713Z_bcf5e2b6_S1_C",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "07c385e761d78c3cc9319923a3a3fc72a853e3ecc1d179497f753565761b4a99"
+    },
+    {
+      "mode": "C",
+      "session": 2,
+      "runId": "20261219T022832713Z_bcf5e2b6_S2_C",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "8d327dcb236c3844afa63809eb5e05f2319986e5328c1dc5fe0d4d54afdaba3a"
+    },
+    {
+      "mode": "B",
+      "session": 2,
+      "runId": "20261219T022832713Z_bcf5e2b6_S2_B",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "dd8530fd8b32972b436b2c6767e7de6ad0088bf3cd9754f1359a46935f53519a"
+    },
+    {
+      "mode": "A",
+      "session": 2,
+      "runId": "20261219T022832713Z_bcf5e2b6_S2_A",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "2107c34851c4df130a4896fe76bdb6fe39c0715be009e7ba2b2fa556f34839c9"
+    },
+    {
+      "mode": "C",
+      "session": 3,
+      "runId": "20261219T022832713Z_bcf5e2b6_S3_C",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "e6375db379b6513832cc6a88075f5c107ba5bad46ab75472e3ac125d78d730fe"
+    },
+    {
+      "mode": "A",
+      "session": 3,
+      "runId": "20261219T022832713Z_bcf5e2b6_S3_A",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "7e3a2d1e252fea096a6c017f9f790bbbb33af932e6046f8bdc96da1f15cdda7e"
+    },
+    {
+      "mode": "B",
+      "session": 3,
+      "runId": "20261219T022832713Z_bcf5e2b6_S3_B",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "aab2403f1f442c2be34ec1f50286e1ac96785e8c20862145e7f64ec07318c1d1"
+    },
+    {
+      "mode": "C",
+      "session": 4,
+      "runId": "20261219T022832713Z_bcf5e2b6_S4_C",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "ac565060207cf07f6e80583699c548d3ee4118711633084dd547b41c9c141e72"
+    },
+    {
+      "mode": "B",
+      "session": 4,
+      "runId": "20261219T022832713Z_bcf5e2b6_S4_B",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "5201db3cd5b52ee5622677ec930218f140dc9082ea535dd082d3744473e9e668"
+    },
+    {
+      "mode": "A",
+      "session": 4,
+      "runId": "20261219T022832713Z_bcf5e2b6_S4_A",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "2f9a0ad3944acaec8956c49cbfe2414c50accfe762542fe6e81438c4115976d8"
+    },
+    {
+      "mode": "C",
+      "session": 5,
+      "runId": "20261219T022832713Z_bcf5e2b6_S5_C",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "4ac88bb95873266abdb82e46c99ab2db59a1ece2b45f1ff80bef7291c313d69f"
+    },
+    {
+      "mode": "B",
+      "session": 5,
+      "runId": "20261219T022832713Z_bcf5e2b6_S5_B",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "00a2e0e8bb358a1d9787036bc0a24161ae6f68b9eda3117f20a551e71ad5cff7"
+    },
+    {
+      "mode": "A",
+      "session": 5,
+      "runId": "20261219T022832713Z_bcf5e2b6_S5_A",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "9faf96650b72857e30f252db44d6da72ec01949cf0a23bfb63cfe2ac62fca7e6"
+    }
+  ],
+  "network": {
+    "name": "sepolia",
+    "hardfork": "UNKNOWN"
+  },
+  "scenarios": [
+    "BASE"
+  ],
+  "registered": [
+    1000
+  ],
+  "measuredPerRun": [
+    20
+  ],
+  "sessions": 5,
+  "gitTagsAtCollection": [
+    "v1-experiments"
+  ],
+  "missingRuns": 0,
+  "mismatchedRuns": 0,
+  "runsMissingBallots": 0
+}

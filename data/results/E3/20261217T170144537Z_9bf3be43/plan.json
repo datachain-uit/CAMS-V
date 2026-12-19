@@ -1,0 +1,441 @@
+{
+  "batchId": "20261217T170144537Z_9bf3be43",
+  "seed": "20261217T170144537Z_9bf3be43",
+  "createdAt": "2026-12-17T17:01:45.262Z",
+  "git": {
+    "commit": "80b9b10c39e7cc4ab6a70326156ce393be32d29d",
+    "dirty": false
+  },
+  "source": {
+    "provenancePath": "data/batches/TN3/20261217T170144537Z_9bf3be43/source.json",
+    "snapshotSha256": "2641a6a8f05858a526fe61dd212742d98f17575b6ffa64669cdc9ba0890d726d",
+    "execution": "ISOLATED_WORKSPACE"
+  },
+  "options": {
+    "dryRun": false,
+    "groups": [
+      "TN3",
+      "TN3_SECURITY"
+    ],
+    "filter": null,
+    "sessions": 5,
+    "ballots": 100,
+    "seed": null,
+    "allowDirty": false,
+    "rebuildCircuits": false
+  },
+  "network": {
+    "rpc": "[redacted URL]",
+    "chainId": "0x7a69",
+    "clientVersion": "HardhatNetwork/2.30.0/@nomicfoundation/edr/0.3.8",
+    "blockNumber": "0x0",
+    "blockGasLimit": "0x5f5e100",
+    "instanceId": "0xbb84910c9afa3d61d3e7803e107a429e5f7ee79a41549d6609b50a18c6d9bc15",
+    "hardfork": "osaka",
+    "hardforkEvidence": "Explicitly configured by this launcher for its own local node",
+    "nodeConfigSha256": "d55d93aa60aeebb4a61e88a2197853df02a58e748286610267025ffb9ba99090"
+  },
+  "totalJobs": 19,
+  "totalMeasured": 66,
+  "totalWarmup": 19,
+  "totalBallotAttempts": 85,
+  "jobs": [
+    {
+      "experimentId": "TN3",
+      "scenario": {
+        "id": "C23_SLOW_REDUNDANT",
+        "n": 1000,
+        "q": 2,
+        "s": 1,
+        "t": 2,
+        "u": 3
+      },
+      "mode": "C",
+      "session": 1,
+      "sessionId": "20261217T170144537Z_9bf3be43_TN3_S01",
+      "runId": "20261217T170144537Z_9bf3be43_TN3_S01_C23_SLOW_REDUNDANT_C",
+      "measuredBallots": 3
+    },
+    {
+      "experimentId": "TN3",
+      "scenario": {
+        "id": "C23_SLOW_CRITICAL",
+        "n": 1000,
+        "q": 2,
+        "s": 1,
+        "t": 2,
+        "u": 3
+      },
+      "mode": "C",
+      "session": 1,
+      "sessionId": "20261217T170144537Z_9bf3be43_TN3_S01",
+      "runId": "20261217T170144537Z_9bf3be43_TN3_S01_C23_SLOW_CRITICAL_C",
+      "measuredBallots": 3
+    },
+    {
+      "experimentId": "TN3",
+      "scenario": {
+        "id": "C23_OFFLINE_BOUNDARY",
+        "n": 1000,
+        "q": 2,
+        "s": 1,
+        "t": 2,
+        "u": 3
+      },
+      "mode": "C",
+      "session": 1,
+      "sessionId": "20261217T170144537Z_9bf3be43_TN3_S01",
+      "runId": "20261217T170144537Z_9bf3be43_TN3_S01_C23_OFFLINE_BOUNDARY_C",
+      "measuredBallots": 3
+    },
+    {
+      "experimentId": "TN3",
+      "scenario": {
+        "id": "C23_OFFLINE_INSUFFICIENT",
+        "n": 1000,
+        "q": 2,
+        "s": 1,
+        "t": 2,
+        "u": 3
+      },
+      "mode": "C",
+      "session": 1,
+      "sessionId": "20261217T170144537Z_9bf3be43_TN3_S01",
+      "runId": "20261217T170144537Z_9bf3be43_TN3_S01_C23_OFFLINE_INSUFFICIENT_C",
+      "measuredBallots": 3
+    },
+    {
+      "experimentId": "TN3",
+      "scenario": {
+        "id": "C23_REFUSE_INSUFFICIENT",
+        "n": 1000,
+        "q": 2,
+        "s": 1,
+        "t": 2,
+        "u": 3
+      },
+      "mode": "C",
+      "session": 1,
+      "sessionId": "20261217T170144537Z_9bf3be43_TN3_S01",
+      "runId": "20261217T170144537Z_9bf3be43_TN3_S01_C23_REFUSE_INSUFFICIENT_C",
+      "measuredBallots": 3
+    },
+    {
+      "experimentId": "TN3",
+      "scenario": {
+        "id": "C23_LATE_RECOVERY",
+        "n": 1000,
+        "q": 2,
+        "s": 1,
+        "t": 2,
+        "u": 3
+      },
+      "mode": "C",
+      "session": 1,
+      "sessionId": "20261217T170144537Z_9bf3be43_TN3_S01",
+      "runId": "20261217T170144537Z_9bf3be43_TN3_S01_C23_LATE_RECOVERY_C",
+      "measuredBallots": 6
+    },
+    {
+      "experimentId": "TN3",
+      "scenario": {
+        "id": "C47_SLOW_REDUNDANT",
+        "n": 1000,
+        "q": 2,
+        "s": 1,
+        "t": 4,
+        "u": 7
+      },
+      "mode": "C",
+      "session": 1,
+      "sessionId": "20261217T170144537Z_9bf3be43_TN3_S01",
+      "runId": "20261217T170144537Z_9bf3be43_TN3_S01_C47_SLOW_REDUNDANT_C",
+      "measuredBallots": 3
+    },
+    {
+      "experimentId": "TN3",
+      "scenario": {
+        "id": "C47_SLOW_CRITICAL",
+        "n": 1000,
+        "q": 2,
+        "s": 1,
+        "t": 4,
+        "u": 7
+      },
+      "mode": "C",
+      "session": 1,
+      "sessionId": "20261217T170144537Z_9bf3be43_TN3_S01",
+      "runId": "20261217T170144537Z_9bf3be43_TN3_S01_C47_SLOW_CRITICAL_C",
+      "measuredBallots": 3
+    },
+    {
+      "experimentId": "TN3",
+      "scenario": {
+        "id": "C47_OFFLINE_BOUNDARY",
+        "n": 1000,
+        "q": 2,
+        "s": 1,
+        "t": 4,
+        "u": 7
+      },
+      "mode": "C",
+      "session": 1,
+      "sessionId": "20261217T170144537Z_9bf3be43_TN3_S01",
+      "runId": "20261217T170144537Z_9bf3be43_TN3_S01_C47_OFFLINE_BOUNDARY_C",
+      "measuredBallots": 3
+    },
+    {
+      "experimentId": "TN3",
+      "scenario": {
+        "id": "C47_OFFLINE_INSUFFICIENT",
+        "n": 1000,
+        "q": 2,
+        "s": 1,
+        "t": 4,
+        "u": 7
+      },
+      "mode": "C",
+      "session": 1,
+      "sessionId": "20261217T170144537Z_9bf3be43_TN3_S01",
+      "runId": "20261217T170144537Z_9bf3be43_TN3_S01_C47_OFFLINE_INSUFFICIENT_C",
+      "measuredBallots": 3
+    },
+    {
+      "experimentId": "TN3",
+      "scenario": {
+        "id": "C47_REFUSE_INSUFFICIENT",
+        "n": 1000,
+        "q": 2,
+        "s": 1,
+        "t": 4,
+        "u": 7
+      },
+      "mode": "C",
+      "session": 1,
+      "sessionId": "20261217T170144537Z_9bf3be43_TN3_S01",
+      "runId": "20261217T170144537Z_9bf3be43_TN3_S01_C47_REFUSE_INSUFFICIENT_C",
+      "measuredBallots": 3
+    },
+    {
+      "experimentId": "TN3",
+      "scenario": {
+        "id": "C47_LATE_RECOVERY",
+        "n": 1000,
+        "q": 2,
+        "s": 1,
+        "t": 4,
+        "u": 7
+      },
+      "mode": "C",
+      "session": 1,
+      "sessionId": "20261217T170144537Z_9bf3be43_TN3_S01",
+      "runId": "20261217T170144537Z_9bf3be43_TN3_S01_C47_LATE_RECOVERY_C",
+      "measuredBallots": 6
+    },
+    {
+      "experimentId": "TN3_SECURITY",
+      "scenario": {
+        "id": "A_CA_BYPASS",
+        "n": 1000,
+        "q": 2,
+        "s": 1,
+        "t": 2,
+        "u": 3
+      },
+      "mode": "A",
+      "session": 1,
+      "sessionId": "20261217T170144537Z_9bf3be43_TN3_SECURITY_S01",
+      "runId": "20261217T170144537Z_9bf3be43_TN3_SECURITY_S01_A_CA_BYPASS_A",
+      "measuredBallots": 3,
+      "securityValidation": {
+        "kind": "TN3_SECURITY",
+        "caseId": "A_CA_BYPASS",
+        "mode": "A",
+        "trials": 3,
+        "n": 1000,
+        "q": 2,
+        "s": 1,
+        "t": 2,
+        "u": 3,
+        "measuredAttempts": 3,
+        "controlBallots": 1
+      }
+    },
+    {
+      "experimentId": "TN3_SECURITY",
+      "scenario": {
+        "id": "B_CID_SUBSTITUTION",
+        "n": 1000,
+        "q": 2,
+        "s": 1,
+        "t": 2,
+        "u": 3
+      },
+      "mode": "B",
+      "session": 1,
+      "sessionId": "20261217T170144537Z_9bf3be43_TN3_SECURITY_S01",
+      "runId": "20261217T170144537Z_9bf3be43_TN3_SECURITY_S01_B_CID_SUBSTITUTION_B",
+      "measuredBallots": 3,
+      "securityValidation": {
+        "kind": "TN3_SECURITY",
+        "caseId": "B_CID_SUBSTITUTION",
+        "mode": "B",
+        "trials": 3,
+        "n": 1000,
+        "q": 2,
+        "s": 1,
+        "t": 2,
+        "u": 3,
+        "measuredAttempts": 3,
+        "controlBallots": 1
+      }
+    },
+    {
+      "experimentId": "TN3_SECURITY",
+      "scenario": {
+        "id": "C_CORRUPT_THRESHOLD",
+        "n": 1000,
+        "q": 2,
+        "s": 1,
+        "t": 2,
+        "u": 3
+      },
+      "mode": "C",
+      "session": 1,
+      "sessionId": "20261217T170144537Z_9bf3be43_TN3_SECURITY_S01",
+      "runId": "20261217T170144537Z_9bf3be43_TN3_SECURITY_S01_C_CORRUPT_THRESHOLD_C",
+      "measuredBallots": 6,
+      "securityValidation": {
+        "kind": "TN3_SECURITY",
+        "caseId": "C_CORRUPT_THRESHOLD",
+        "mode": "C",
+        "trials": 3,
+        "n": 1000,
+        "q": 2,
+        "s": 1,
+        "t": 2,
+        "u": 3,
+        "measuredAttempts": 6,
+        "controlBallots": 1
+      }
+    },
+    {
+      "experimentId": "TN3_SECURITY",
+      "scenario": {
+        "id": "C_DIRECT_NO_CA",
+        "n": 1000,
+        "q": 2,
+        "s": 1,
+        "t": 2,
+        "u": 3
+      },
+      "mode": "C",
+      "session": 1,
+      "sessionId": "20261217T170144537Z_9bf3be43_TN3_SECURITY_S01",
+      "runId": "20261217T170144537Z_9bf3be43_TN3_SECURITY_S01_C_DIRECT_NO_CA_C",
+      "measuredBallots": 3,
+      "securityValidation": {
+        "kind": "TN3_SECURITY",
+        "caseId": "C_DIRECT_NO_CA",
+        "mode": "C",
+        "trials": 3,
+        "n": 1000,
+        "q": 2,
+        "s": 1,
+        "t": 2,
+        "u": 3,
+        "measuredAttempts": 3,
+        "controlBallots": 1
+      }
+    },
+    {
+      "experimentId": "TN3_SECURITY",
+      "scenario": {
+        "id": "A_AGGREGATE_MISMATCH",
+        "n": 1000,
+        "q": 2,
+        "s": 1,
+        "t": 2,
+        "u": 3
+      },
+      "mode": "A",
+      "session": 1,
+      "sessionId": "20261217T170144537Z_9bf3be43_TN3_SECURITY_S01",
+      "runId": "20261217T170144537Z_9bf3be43_TN3_SECURITY_S01_A_AGGREGATE_MISMATCH_A",
+      "measuredBallots": 3,
+      "securityValidation": {
+        "kind": "TN3_SECURITY",
+        "caseId": "A_AGGREGATE_MISMATCH",
+        "mode": "A",
+        "trials": 3,
+        "n": 1000,
+        "q": 2,
+        "s": 1,
+        "t": 2,
+        "u": 3,
+        "measuredAttempts": 3,
+        "controlBallots": 1
+      }
+    },
+    {
+      "experimentId": "TN3_SECURITY",
+      "scenario": {
+        "id": "B_AGGREGATE_MISMATCH",
+        "n": 1000,
+        "q": 2,
+        "s": 1,
+        "t": 2,
+        "u": 3
+      },
+      "mode": "B",
+      "session": 1,
+      "sessionId": "20261217T170144537Z_9bf3be43_TN3_SECURITY_S01",
+      "runId": "20261217T170144537Z_9bf3be43_TN3_SECURITY_S01_B_AGGREGATE_MISMATCH_B",
+      "measuredBallots": 3,
+      "securityValidation": {
+        "kind": "TN3_SECURITY",
+        "caseId": "B_AGGREGATE_MISMATCH",
+        "mode": "B",
+        "trials": 3,
+        "n": 1000,
+        "q": 2,
+        "s": 1,
+        "t": 2,
+        "u": 3,
+        "measuredAttempts": 3,
+        "controlBallots": 1
+      }
+    },
+    {
+      "experimentId": "TN3_SECURITY",
+      "scenario": {
+        "id": "C_AGGREGATE_MISMATCH",
+        "n": 1000,
+        "q": 2,
+        "s": 1,
+        "t": 2,
+        "u": 3
+      },
+      "mode": "C",
+      "session": 1,
+      "sessionId": "20261217T170144537Z_9bf3be43_TN3_SECURITY_S01",
+      "runId": "20261217T170144537Z_9bf3be43_TN3_SECURITY_S01_C_AGGREGATE_MISMATCH_C",
+      "measuredBallots": 3,
+      "securityValidation": {
+        "kind": "TN3_SECURITY",
+        "caseId": "C_AGGREGATE_MISMATCH",
+        "mode": "C",
+        "trials": 3,
+        "n": 1000,
+        "q": 2,
+        "s": 1,
+        "t": 2,
+        "u": 3,
+        "measuredAttempts": 3,
+        "controlBallots": 1
+      }
+    }
+  ],
+  "collectionNote": "Filtered to E3. The original batch may contain other experiments.",
+  "originalTotalJobs": 19
+}

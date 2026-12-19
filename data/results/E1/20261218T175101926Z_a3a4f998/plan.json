@@ -1,0 +1,255 @@
+{
+  "batchId": "20261218T175101926Z_a3a4f998",
+  "seed": "20261218T175101926Z_a3a4f998",
+  "createdAt": "2026-12-18T17:51:02.485Z",
+  "git": {
+    "commit": "80b9b10c39e7cc4ab6a70326156ce393be32d29d",
+    "dirty": false
+  },
+  "source": {
+    "provenancePath": "data/batches/TN1/20261218T175101926Z_a3a4f998/source.json",
+    "snapshotSha256": "2641a6a8f05858a526fe61dd212742d98f17575b6ffa64669cdc9ba0890d726d",
+    "execution": "ISOLATED_WORKSPACE"
+  },
+  "options": {
+    "dryRun": false,
+    "groups": [
+      "TN1"
+    ],
+    "filter": "Q4",
+    "sessions": 5,
+    "ballots": 100,
+    "seed": null,
+    "allowDirty": false,
+    "rebuildCircuits": false
+  },
+  "network": {
+    "rpc": "[redacted URL]",
+    "chainId": "0x7a69",
+    "clientVersion": "HardhatNetwork/2.30.0/@nomicfoundation/edr/0.3.8",
+    "blockNumber": "0x0",
+    "blockGasLimit": "0x5f5e100",
+    "instanceId": "0x05c7694b1f98a49267acb64db4e66187333ca976ce5f6250f772f0d45c4b04bb",
+    "hardfork": "osaka",
+    "hardforkEvidence": "Explicitly configured by this launcher for its own local node",
+    "nodeConfigSha256": "d55d93aa60aeebb4a61e88a2197853df02a58e748286610267025ffb9ba99090"
+  },
+  "totalJobs": 15,
+  "totalMeasured": 1500,
+  "totalWarmup": 15,
+  "totalBallotAttempts": 1515,
+  "jobs": [
+    {
+      "experimentId": "TN1",
+      "scenario": {
+        "id": "Q4",
+        "n": 1000,
+        "q": 4,
+        "s": 1
+      },
+      "mode": "A",
+      "session": 1,
+      "sessionId": "20261218T175101926Z_a3a4f998_TN1_S01",
+      "runId": "20261218T175101926Z_a3a4f998_TN1_S01_Q4_A",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN1",
+      "scenario": {
+        "id": "Q4",
+        "n": 1000,
+        "q": 4,
+        "s": 1
+      },
+      "mode": "B",
+      "session": 1,
+      "sessionId": "20261218T175101926Z_a3a4f998_TN1_S01",
+      "runId": "20261218T175101926Z_a3a4f998_TN1_S01_Q4_B",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN1",
+      "scenario": {
+        "id": "Q4",
+        "n": 1000,
+        "q": 4,
+        "s": 1
+      },
+      "mode": "C",
+      "session": 1,
+      "sessionId": "20261218T175101926Z_a3a4f998_TN1_S01",
+      "runId": "20261218T175101926Z_a3a4f998_TN1_S01_Q4_C",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN1",
+      "scenario": {
+        "id": "Q4",
+        "n": 1000,
+        "q": 4,
+        "s": 1
+      },
+      "mode": "A",
+      "session": 2,
+      "sessionId": "20261218T175101926Z_a3a4f998_TN1_S02",
+      "runId": "20261218T175101926Z_a3a4f998_TN1_S02_Q4_A",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN1",
+      "scenario": {
+        "id": "Q4",
+        "n": 1000,
+        "q": 4,
+        "s": 1
+      },
+      "mode": "C",
+      "session": 2,
+      "sessionId": "20261218T175101926Z_a3a4f998_TN1_S02",
+      "runId": "20261218T175101926Z_a3a4f998_TN1_S02_Q4_C",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN1",
+      "scenario": {
+        "id": "Q4",
+        "n": 1000,
+        "q": 4,
+        "s": 1
+      },
+      "mode": "B",
+      "session": 2,
+      "sessionId": "20261218T175101926Z_a3a4f998_TN1_S02",
+      "runId": "20261218T175101926Z_a3a4f998_TN1_S02_Q4_B",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN1",
+      "scenario": {
+        "id": "Q4",
+        "n": 1000,
+        "q": 4,
+        "s": 1
+      },
+      "mode": "C",
+      "session": 3,
+      "sessionId": "20261218T175101926Z_a3a4f998_TN1_S03",
+      "runId": "20261218T175101926Z_a3a4f998_TN1_S03_Q4_C",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN1",
+      "scenario": {
+        "id": "Q4",
+        "n": 1000,
+        "q": 4,
+        "s": 1
+      },
+      "mode": "B",
+      "session": 3,
+      "sessionId": "20261218T175101926Z_a3a4f998_TN1_S03",
+      "runId": "20261218T175101926Z_a3a4f998_TN1_S03_Q4_B",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN1",
+      "scenario": {
+        "id": "Q4",
+        "n": 1000,
+        "q": 4,
+        "s": 1
+      },
+      "mode": "A",
+      "session": 3,
+      "sessionId": "20261218T175101926Z_a3a4f998_TN1_S03",
+      "runId": "20261218T175101926Z_a3a4f998_TN1_S03_Q4_A",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN1",
+      "scenario": {
+        "id": "Q4",
+        "n": 1000,
+        "q": 4,
+        "s": 1
+      },
+      "mode": "B",
+      "session": 4,
+      "sessionId": "20261218T175101926Z_a3a4f998_TN1_S04",
+      "runId": "20261218T175101926Z_a3a4f998_TN1_S04_Q4_B",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN1",
+      "scenario": {
+        "id": "Q4",
+        "n": 1000,
+        "q": 4,
+        "s": 1
+      },
+      "mode": "C",
+      "session": 4,
+      "sessionId": "20261218T175101926Z_a3a4f998_TN1_S04",
+      "runId": "20261218T175101926Z_a3a4f998_TN1_S04_Q4_C",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN1",
+      "scenario": {
+        "id": "Q4",
+        "n": 1000,
+        "q": 4,
+        "s": 1
+      },
+      "mode": "A",
+      "session": 4,
+      "sessionId": "20261218T175101926Z_a3a4f998_TN1_S04",
+      "runId": "20261218T175101926Z_a3a4f998_TN1_S04_Q4_A",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN1",
+      "scenario": {
+        "id": "Q4",
+        "n": 1000,
+        "q": 4,
+        "s": 1
+      },
+      "mode": "C",
+      "session": 5,
+      "sessionId": "20261218T175101926Z_a3a4f998_TN1_S05",
+      "runId": "20261218T175101926Z_a3a4f998_TN1_S05_Q4_C",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN1",
+      "scenario": {
+        "id": "Q4",
+        "n": 1000,
+        "q": 4,
+        "s": 1
+      },
+      "mode": "B",
+      "session": 5,
+      "sessionId": "20261218T175101926Z_a3a4f998_TN1_S05",
+      "runId": "20261218T175101926Z_a3a4f998_TN1_S05_Q4_B",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN1",
+      "scenario": {
+        "id": "Q4",
+        "n": 1000,
+        "q": 4,
+        "s": 1
+      },
+      "mode": "A",
+      "session": 5,
+      "sessionId": "20261218T175101926Z_a3a4f998_TN1_S05",
+      "runId": "20261218T175101926Z_a3a4f998_TN1_S05_Q4_A",
+      "measuredBallots": 100
+    }
+  ],
+  "collectionNote": "Filtered to E1. The original batch may contain other experiments.",
+  "originalTotalJobs": 15
+}

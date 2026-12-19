@@ -1,0 +1,11 @@
+{
+  "rpc": "[redacted URL]",
+  "chainId": "0x7a69",
+  "clientVersion": "HardhatNetwork/2.30.0/@nomicfoundation/edr/0.3.8",
+  "blockNumber": "0x0",
+  "blockGasLimit": "0x5f5e100",
+  "instanceId": "0x2790d7350b10d5469c785bbefed62fe05a9333823b47c6d2cd7bf1c2e4d809c2",
+  "hardfork": "osaka",
+  "hardforkEvidence": "Explicitly configured by this launcher for its own local node",
+  "nodeConfigSha256": "d55d93aa60aeebb4a61e88a2197853df02a58e748286610267025ffb9ba99090"
+}

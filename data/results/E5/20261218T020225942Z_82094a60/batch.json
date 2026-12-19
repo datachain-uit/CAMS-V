@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "experiment": "E5",
+  "batchId": "20261218T020225942Z_82094a60",
+  "originalKind": "baseline",
+  "status": "COMPLETED",
+  "plannedJobs": 15,
+  "completedJobs": 15,
+  "failedJobs": 0,
+  "pendingJobs": 0,
+  "collectedAt": "2026-12-18T05:09:20.864Z",
+  "originalDirectory": "/home/phithong/zk-voting/CAMS-V/LocalNode/results/20261218T020223500Z_e54e7635_osaka_baseline/baseline/20261218T020225942Z_82094a60",
+  "commit": "80b9b10c39e7cc4ab6a70326156ce393be32d29d",
+  "dirty": false,
+  "note": "Existing results copied for review. Check run.json for individual provenance and measurement scope. Credentials, private files, runtime workspaces, binary proving artifacts and raw logs are excluded. Sensitive fields and credential-bearing URLs are redacted.",
+  "runs": [
+    {
+      "system": "sangraula",
+      "session": 1,
+      "runId": "S01_82094a60",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "77dcfa94ead1eaa6e4792d31e7a5bed33a9ae1c36b97cfed075b903781cd3eec",
+      "sourceGit": {
+        "commit": "80b9b10c39e7cc4ab6a70326156ce393be32d29d",
+        "dirty": false
+      }
+    },
+    {
+      "system": "elsheikh",
+      "session": 1,
+      "runId": "S01_82094a60",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "a24a53776f31f9ece24579fc5da5dac9b66c135fd23397e6b54aa63cb4412855",
+      "sourceGit": {
+        "commit": "80b9b10c39e7cc4ab6a70326156ce393be32d29d",
+        "dirty": false
+      }
+    },
+    {
+      "system": "emami",
+      "session": 1,
+      "runId": "S01_82094a60",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "a8bdf4851ae2445fbe93722508b27155843b0acbf8a5cac7cff9022bbab84625",
+      "sourceGit": {
+        "commit": "80b9b10c39e7cc4ab6a70326156ce393be32d29d",
+        "dirty": false
+      }
+    },
+    {
+      "system": "elsheikh",
+      "session": 2,
+      "runId": "S02_82094a60",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "d223cda407a88e08fd68ac34330019d17e2617de2573c1ed103dbcd5b0d705e4",
+      "sourceGit": {
+        "commit": "80b9b10c39e7cc4ab6a70326156ce393be32d29d",
+        "dirty": false
+      }
+    },
+    {
+      "system": "emami",
+      "session": 2,
+      "runId": "S02_82094a60",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "c7c74664efdb9e777a2c568d1b8762ec0c478883ca4a70609bdf5fdc8446358b",
+      "sourceGit": {
+        "commit": "80b9b10c39e7cc4ab6a70326156ce393be32d29d",
+        "dirty": false
+      }
+    },
+    {
+      "system": "sangraula",
+      "session": 2,
+      "runId": "S02_82094a60",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "f79b7ce77e4a2c4bc649a3a691a4031b32d18099321c50ae07338db1a6ea5bfb",
+      "sourceGit": {
+        "commit": "80b9b10c39e7cc4ab6a70326156ce393be32d29d",
+        "dirty": false
+      }
+    },
+    {
+      "system": "sangraula",
+      "session": 3,
+      "runId": "S03_82094a60",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "0c21f027c05c078e7e45dcbe999f8e10798557324d3365e5ead7a2ad3cbaa95f",
+      "sourceGit": {
+        "commit": "80b9b10c39e7cc4ab6a70326156ce393be32d29d",
+        "dirty": false
+      }
+    },
+    {
+      "system": "emami",
+      "session": 3,
+      "runId": "S03_82094a60",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "e2152e5001207735c0fc9034a81047c68e084ffc48a1bd5ffca11700d4cf7f51",
+      "sourceGit": {
+        "commit": "80b9b10c39e7cc4ab6a70326156ce393be32d29d",
+        "dirty": false
+      }
+    },
+    {
+      "system": "elsheikh",
+      "session": 3,
+      "runId": "S03_82094a60",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "df017682a9d1e1c3c04a534df9f98dbe706b29c99a08264f9fec1df40178f141",
+      "sourceGit": {
+        "commit": "80b9b10c39e7cc4ab6a70326156ce393be32d29d",
+        "dirty": false
+      }
+    },
+    {
+      "system": "emami",
+      "session": 4,
+      "runId": "S04_82094a60",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "15ea5bb375302c00b6917c7c20e4890463e774a8d1054559dba07f4a370097e6",
+      "sourceGit": {
+        "commit": "80b9b10c39e7cc4ab6a70326156ce393be32d29d",
+        "dirty": false
+      }
+    },
+    {
+      "system": "sangraula",
+      "session": 4,
+      "runId": "S04_82094a60",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "27dc3d8db3f0d46ce53a3bc62787e3b0723dee6306642e33278d7ae7d769b09b",
+      "sourceGit": {
+        "commit": "80b9b10c39e7cc4ab6a70326156ce393be32d29d",
+        "dirty": false
+      }
+    },
+    {
+      "system": "elsheikh",
+      "session": 4,
+      "runId": "S04_82094a60",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "8598b8c4962677f7f87d6f6aaf2e0c728e6f4844f12b2a32ee6296471e47c8df",
+      "sourceGit": {
+        "commit": "80b9b10c39e7cc4ab6a70326156ce393be32d29d",
+        "dirty": false
+      }
+    },
+    {
+      "system": "elsheikh",
+      "session": 5,
+      "runId": "S05_82094a60",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "a3c3d5124ef59d79a2444471749ca112a026282c257b5d53b7974b18e31829db",
+      "sourceGit": {
+        "commit": "80b9b10c39e7cc4ab6a70326156ce393be32d29d",
+        "dirty": false
+      }
+    },
+    {
+      "system": "emami",
+      "session": 5,
+      "runId": "S05_82094a60",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "646e3afbe954ba629354c57f3e0b9b57fe4a249905f59cc955a69339be6736ae",
+      "sourceGit": {
+        "commit": "80b9b10c39e7cc4ab6a70326156ce393be32d29d",
+        "dirty": false
+      }
+    },
+    {
+      "system": "sangraula",
+      "session": 5,
+      "runId": "S05_82094a60",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "c07a48bb2029e898399fbf0f73bd2456512ae0c6c58af851043c430b2dea3433",
+      "sourceGit": {
+        "commit": "80b9b10c39e7cc4ab6a70326156ce393be32d29d",
+        "dirty": false
+      }
+    }
+  ],
+  "network": {
+    "rpc": "[redacted URL]",
+    "chainId": "0x7a69",
+    "clientVersion": "HardhatNetwork/2.30.0/@nomicfoundation/edr/0.3.8",
+    "blockNumber": "0x0",
+    "blockGasLimit": "0x5f5e100",
+    "instanceId": "0x60a0d013101ce1bb2d5117055501ed3ce8803f4f6cc2f8f4d5cd9f012294bd37",
+    "hardfork": "osaka",
+    "hardforkEvidence": "Explicitly configured by this launcher for its own local node",
+    "nodeConfigSha256": "d55d93aa60aeebb4a61e88a2197853df02a58e748286610267025ffb9ba99090",
+    "hardhatVersion": "2.30.0",
+    "experimental": false,
+    "transactionGasLimit": null,
+    "timestamp": "2026-12-18T02:02:25.593Z"
+  },
+  "scenarios": [],
+  "registered": [
+    1000
+  ],
+  "measuredPerRun": [
+    100
+  ],
+  "sessions": 5,
+  "gitTagsAtCollection": [
+    "v1-experiments"
+  ],
+  "missingRuns": 0,
+  "mismatchedRuns": 0,
+  "runsMissingBallots": 0,
+  "sourceDirty": false,
+  "sourceCommits": [
+    "80b9b10c39e7cc4ab6a70326156ce393be32d29d"
+  ]
+}

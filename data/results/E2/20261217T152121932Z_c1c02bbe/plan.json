@@ -1,0 +1,445 @@
+{
+  "batchId": "20261217T152121932Z_c1c02bbe",
+  "seed": "20261217T152121932Z_c1c02bbe",
+  "createdAt": "2026-12-17T15:21:22.714Z",
+  "git": {
+    "commit": "80b9b10c39e7cc4ab6a70326156ce393be32d29d",
+    "dirty": false
+  },
+  "source": {
+    "provenancePath": "data/batches/TN2/20261217T152121932Z_c1c02bbe/source.json",
+    "snapshotSha256": "2641a6a8f05858a526fe61dd212742d98f17575b6ffa64669cdc9ba0890d726d",
+    "execution": "ISOLATED_WORKSPACE"
+  },
+  "options": {
+    "dryRun": false,
+    "groups": [
+      "TN2"
+    ],
+    "filter": null,
+    "sessions": 5,
+    "ballots": 100,
+    "seed": null,
+    "allowDirty": false,
+    "rebuildCircuits": false
+  },
+  "network": {
+    "rpc": "[redacted URL]",
+    "chainId": "0x7a69",
+    "clientVersion": "HardhatNetwork/2.30.0/@nomicfoundation/edr/0.3.8",
+    "blockNumber": "0x0",
+    "blockGasLimit": "0x5f5e100",
+    "instanceId": "0xd2ad70ffdbdb6547d623cc2b1299fa0d178cf29e105e18a7afe95b1ae0100933",
+    "hardfork": "osaka",
+    "hardforkEvidence": "Explicitly configured by this launcher for its own local node",
+    "nodeConfigSha256": "d55d93aa60aeebb4a61e88a2197853df02a58e748286610267025ffb9ba99090"
+  },
+  "totalJobs": 25,
+  "totalMeasured": 2500,
+  "totalWarmup": 25,
+  "totalBallotAttempts": 2525,
+  "jobs": [
+    {
+      "experimentId": "TN2",
+      "scenario": {
+        "id": "C47",
+        "t": 4,
+        "u": 7,
+        "n": 1000,
+        "q": 2,
+        "s": 1
+      },
+      "mode": "C",
+      "session": 1,
+      "sessionId": "20261217T152121932Z_c1c02bbe_TN2_S01",
+      "runId": "20261217T152121932Z_c1c02bbe_TN2_S01_C47_C",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN2",
+      "scenario": {
+        "id": "C23",
+        "t": 2,
+        "u": 3,
+        "n": 1000,
+        "q": 2,
+        "s": 1
+      },
+      "mode": "C",
+      "session": 1,
+      "sessionId": "20261217T152121932Z_c1c02bbe_TN2_S01",
+      "runId": "20261217T152121932Z_c1c02bbe_TN2_S01_C23_C",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN2",
+      "scenario": {
+        "id": "C35",
+        "t": 3,
+        "u": 5,
+        "n": 1000,
+        "q": 2,
+        "s": 1
+      },
+      "mode": "C",
+      "session": 1,
+      "sessionId": "20261217T152121932Z_c1c02bbe_TN2_S01",
+      "runId": "20261217T152121932Z_c1c02bbe_TN2_S01_C35_C",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN2",
+      "scenario": {
+        "id": "C25",
+        "t": 2,
+        "u": 5,
+        "n": 1000,
+        "q": 2,
+        "s": 1
+      },
+      "mode": "C",
+      "session": 1,
+      "sessionId": "20261217T152121932Z_c1c02bbe_TN2_S01",
+      "runId": "20261217T152121932Z_c1c02bbe_TN2_S01_C25_C",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN2",
+      "scenario": {
+        "id": "C37",
+        "t": 3,
+        "u": 7,
+        "n": 1000,
+        "q": 2,
+        "s": 1
+      },
+      "mode": "C",
+      "session": 1,
+      "sessionId": "20261217T152121932Z_c1c02bbe_TN2_S01",
+      "runId": "20261217T152121932Z_c1c02bbe_TN2_S01_C37_C",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN2",
+      "scenario": {
+        "id": "C25",
+        "t": 2,
+        "u": 5,
+        "n": 1000,
+        "q": 2,
+        "s": 1
+      },
+      "mode": "C",
+      "session": 2,
+      "sessionId": "20261217T152121932Z_c1c02bbe_TN2_S02",
+      "runId": "20261217T152121932Z_c1c02bbe_TN2_S02_C25_C",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN2",
+      "scenario": {
+        "id": "C35",
+        "t": 3,
+        "u": 5,
+        "n": 1000,
+        "q": 2,
+        "s": 1
+      },
+      "mode": "C",
+      "session": 2,
+      "sessionId": "20261217T152121932Z_c1c02bbe_TN2_S02",
+      "runId": "20261217T152121932Z_c1c02bbe_TN2_S02_C35_C",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN2",
+      "scenario": {
+        "id": "C37",
+        "t": 3,
+        "u": 7,
+        "n": 1000,
+        "q": 2,
+        "s": 1
+      },
+      "mode": "C",
+      "session": 2,
+      "sessionId": "20261217T152121932Z_c1c02bbe_TN2_S02",
+      "runId": "20261217T152121932Z_c1c02bbe_TN2_S02_C37_C",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN2",
+      "scenario": {
+        "id": "C23",
+        "t": 2,
+        "u": 3,
+        "n": 1000,
+        "q": 2,
+        "s": 1
+      },
+      "mode": "C",
+      "session": 2,
+      "sessionId": "20261217T152121932Z_c1c02bbe_TN2_S02",
+      "runId": "20261217T152121932Z_c1c02bbe_TN2_S02_C23_C",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN2",
+      "scenario": {
+        "id": "C47",
+        "t": 4,
+        "u": 7,
+        "n": 1000,
+        "q": 2,
+        "s": 1
+      },
+      "mode": "C",
+      "session": 2,
+      "sessionId": "20261217T152121932Z_c1c02bbe_TN2_S02",
+      "runId": "20261217T152121932Z_c1c02bbe_TN2_S02_C47_C",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN2",
+      "scenario": {
+        "id": "C25",
+        "t": 2,
+        "u": 5,
+        "n": 1000,
+        "q": 2,
+        "s": 1
+      },
+      "mode": "C",
+      "session": 3,
+      "sessionId": "20261217T152121932Z_c1c02bbe_TN2_S03",
+      "runId": "20261217T152121932Z_c1c02bbe_TN2_S03_C25_C",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN2",
+      "scenario": {
+        "id": "C35",
+        "t": 3,
+        "u": 5,
+        "n": 1000,
+        "q": 2,
+        "s": 1
+      },
+      "mode": "C",
+      "session": 3,
+      "sessionId": "20261217T152121932Z_c1c02bbe_TN2_S03",
+      "runId": "20261217T152121932Z_c1c02bbe_TN2_S03_C35_C",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN2",
+      "scenario": {
+        "id": "C37",
+        "t": 3,
+        "u": 7,
+        "n": 1000,
+        "q": 2,
+        "s": 1
+      },
+      "mode": "C",
+      "session": 3,
+      "sessionId": "20261217T152121932Z_c1c02bbe_TN2_S03",
+      "runId": "20261217T152121932Z_c1c02bbe_TN2_S03_C37_C",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN2",
+      "scenario": {
+        "id": "C47",
+        "t": 4,
+        "u": 7,
+        "n": 1000,
+        "q": 2,
+        "s": 1
+      },
+      "mode": "C",
+      "session": 3,
+      "sessionId": "20261217T152121932Z_c1c02bbe_TN2_S03",
+      "runId": "20261217T152121932Z_c1c02bbe_TN2_S03_C47_C",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN2",
+      "scenario": {
+        "id": "C23",
+        "t": 2,
+        "u": 3,
+        "n": 1000,
+        "q": 2,
+        "s": 1
+      },
+      "mode": "C",
+      "session": 3,
+      "sessionId": "20261217T152121932Z_c1c02bbe_TN2_S03",
+      "runId": "20261217T152121932Z_c1c02bbe_TN2_S03_C23_C",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN2",
+      "scenario": {
+        "id": "C25",
+        "t": 2,
+        "u": 5,
+        "n": 1000,
+        "q": 2,
+        "s": 1
+      },
+      "mode": "C",
+      "session": 4,
+      "sessionId": "20261217T152121932Z_c1c02bbe_TN2_S04",
+      "runId": "20261217T152121932Z_c1c02bbe_TN2_S04_C25_C",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN2",
+      "scenario": {
+        "id": "C23",
+        "t": 2,
+        "u": 3,
+        "n": 1000,
+        "q": 2,
+        "s": 1
+      },
+      "mode": "C",
+      "session": 4,
+      "sessionId": "20261217T152121932Z_c1c02bbe_TN2_S04",
+      "runId": "20261217T152121932Z_c1c02bbe_TN2_S04_C23_C",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN2",
+      "scenario": {
+        "id": "C37",
+        "t": 3,
+        "u": 7,
+        "n": 1000,
+        "q": 2,
+        "s": 1
+      },
+      "mode": "C",
+      "session": 4,
+      "sessionId": "20261217T152121932Z_c1c02bbe_TN2_S04",
+      "runId": "20261217T152121932Z_c1c02bbe_TN2_S04_C37_C",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN2",
+      "scenario": {
+        "id": "C35",
+        "t": 3,
+        "u": 5,
+        "n": 1000,
+        "q": 2,
+        "s": 1
+      },
+      "mode": "C",
+      "session": 4,
+      "sessionId": "20261217T152121932Z_c1c02bbe_TN2_S04",
+      "runId": "20261217T152121932Z_c1c02bbe_TN2_S04_C35_C",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN2",
+      "scenario": {
+        "id": "C47",
+        "t": 4,
+        "u": 7,
+        "n": 1000,
+        "q": 2,
+        "s": 1
+      },
+      "mode": "C",
+      "session": 4,
+      "sessionId": "20261217T152121932Z_c1c02bbe_TN2_S04",
+      "runId": "20261217T152121932Z_c1c02bbe_TN2_S04_C47_C",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN2",
+      "scenario": {
+        "id": "C37",
+        "t": 3,
+        "u": 7,
+        "n": 1000,
+        "q": 2,
+        "s": 1
+      },
+      "mode": "C",
+      "session": 5,
+      "sessionId": "20261217T152121932Z_c1c02bbe_TN2_S05",
+      "runId": "20261217T152121932Z_c1c02bbe_TN2_S05_C37_C",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN2",
+      "scenario": {
+        "id": "C35",
+        "t": 3,
+        "u": 5,
+        "n": 1000,
+        "q": 2,
+        "s": 1
+      },
+      "mode": "C",
+      "session": 5,
+      "sessionId": "20261217T152121932Z_c1c02bbe_TN2_S05",
+      "runId": "20261217T152121932Z_c1c02bbe_TN2_S05_C35_C",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN2",
+      "scenario": {
+        "id": "C25",
+        "t": 2,
+        "u": 5,
+        "n": 1000,
+        "q": 2,
+        "s": 1
+      },
+      "mode": "C",
+      "session": 5,
+      "sessionId": "20261217T152121932Z_c1c02bbe_TN2_S05",
+      "runId": "20261217T152121932Z_c1c02bbe_TN2_S05_C25_C",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN2",
+      "scenario": {
+        "id": "C23",
+        "t": 2,
+        "u": 3,
+        "n": 1000,
+        "q": 2,
+        "s": 1
+      },
+      "mode": "C",
+      "session": 5,
+      "sessionId": "20261217T152121932Z_c1c02bbe_TN2_S05",
+      "runId": "20261217T152121932Z_c1c02bbe_TN2_S05_C23_C",
+      "measuredBallots": 100
+    },
+    {
+      "experimentId": "TN2",
+      "scenario": {
+        "id": "C47",
+        "t": 4,
+        "u": 7,
+        "n": 1000,
+        "q": 2,
+        "s": 1
+      },
+      "mode": "C",
+      "session": 5,
+      "sessionId": "20261217T152121932Z_c1c02bbe_TN2_S05",
+      "runId": "20261217T152121932Z_c1c02bbe_TN2_S05_C47_C",
+      "measuredBallots": 100
+    }
+  ],
+  "collectionNote": "Filtered to E2. The original batch may contain other experiments.",
+  "originalTotalJobs": 25
+}

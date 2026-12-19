@@ -1,0 +1,125 @@
+{
+  "id": "20261219T022832713Z_bcf5e2b6",
+  "options": {
+    "modes": [
+      "A",
+      "B",
+      "C"
+    ],
+    "sessions": 5,
+    "ballots": 20,
+    "warmup": 1,
+    "dryRun": false
+  },
+  "git": {
+    "commit": "80b9b10c39e7cc4ab6a70326156ce393be32d29d",
+    "dirty": false
+  },
+  "outcomes": [
+    {
+      "session": 1,
+      "mode": "A",
+      "runId": "20261219T022832713Z_bcf5e2b6_S1_A",
+      "status": "COMPLETED",
+      "results": "results/Mode A/SEPOLIA/BASE/20261219T022832713Z_bcf5e2b6_S1_A"
+    },
+    {
+      "session": 1,
+      "mode": "B",
+      "runId": "20261219T022832713Z_bcf5e2b6_S1_B",
+      "status": "COMPLETED",
+      "results": "results/Mode B/SEPOLIA/BASE/20261219T022832713Z_bcf5e2b6_S1_B"
+    },
+    {
+      "session": 1,
+      "mode": "C",
+      "runId": "20261219T022832713Z_bcf5e2b6_S1_C",
+      "status": "COMPLETED",
+      "results": "results/Mode C/SEPOLIA/BASE/20261219T022832713Z_bcf5e2b6_S1_C"
+    },
+    {
+      "session": 2,
+      "mode": "C",
+      "runId": "20261219T022832713Z_bcf5e2b6_S2_C",
+      "status": "COMPLETED",
+      "results": "results/Mode C/SEPOLIA/BASE/20261219T022832713Z_bcf5e2b6_S2_C"
+    },
+    {
+      "session": 2,
+      "mode": "B",
+      "runId": "20261219T022832713Z_bcf5e2b6_S2_B",
+      "status": "COMPLETED",
+      "results": "results/Mode B/SEPOLIA/BASE/20261219T022832713Z_bcf5e2b6_S2_B"
+    },
+    {
+      "session": 2,
+      "mode": "A",
+      "runId": "20261219T022832713Z_bcf5e2b6_S2_A",
+      "status": "COMPLETED",
+      "results": "results/Mode A/SEPOLIA/BASE/20261219T022832713Z_bcf5e2b6_S2_A"
+    },
+    {
+      "session": 3,
+      "mode": "C",
+      "runId": "20261219T022832713Z_bcf5e2b6_S3_C",
+      "status": "COMPLETED",
+      "results": "results/Mode C/SEPOLIA/BASE/20261219T022832713Z_bcf5e2b6_S3_C"
+    },
+    {
+      "session": 3,
+      "mode": "A",
+      "runId": "20261219T022832713Z_bcf5e2b6_S3_A",
+      "status": "COMPLETED",
+      "results": "results/Mode A/SEPOLIA/BASE/20261219T022832713Z_bcf5e2b6_S3_A"
+    },
+    {
+      "session": 3,
+      "mode": "B",
+      "runId": "20261219T022832713Z_bcf5e2b6_S3_B",
+      "status": "COMPLETED",
+      "results": "results/Mode B/SEPOLIA/BASE/20261219T022832713Z_bcf5e2b6_S3_B"
+    },
+    {
+      "session": 4,
+      "mode": "C",
+      "runId": "20261219T022832713Z_bcf5e2b6_S4_C",
+      "status": "COMPLETED",
+      "results": "results/Mode C/SEPOLIA/BASE/20261219T022832713Z_bcf5e2b6_S4_C"
+    },
+    {
+      "session": 4,
+      "mode": "B",
+      "runId": "20261219T022832713Z_bcf5e2b6_S4_B",
+      "status": "COMPLETED",
+      "results": "results/Mode B/SEPOLIA/BASE/20261219T022832713Z_bcf5e2b6_S4_B"
+    },
+    {
+      "session": 4,
+      "mode": "A",
+      "runId": "20261219T022832713Z_bcf5e2b6_S4_A",
+      "status": "COMPLETED",
+      "results": "results/Mode A/SEPOLIA/BASE/20261219T022832713Z_bcf5e2b6_S4_A"
+    },
+    {
+      "session": 5,
+      "mode": "C",
+      "runId": "20261219T022832713Z_bcf5e2b6_S5_C",
+      "status": "COMPLETED",
+      "results": "results/Mode C/SEPOLIA/BASE/20261219T022832713Z_bcf5e2b6_S5_C"
+    },
+    {
+      "session": 5,
+      "mode": "B",
+      "runId": "20261219T022832713Z_bcf5e2b6_S5_B",
+      "status": "COMPLETED",
+      "results": "results/Mode B/SEPOLIA/BASE/20261219T022832713Z_bcf5e2b6_S5_B"
+    },
+    {
+      "session": 5,
+      "mode": "A",
+      "runId": "20261219T022832713Z_bcf5e2b6_S5_A",
+      "status": "COMPLETED",
+      "results": "results/Mode A/SEPOLIA/BASE/20261219T022832713Z_bcf5e2b6_S5_A"
+    }
+  ]
+}

@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "experiment": "E1",
+  "batchId": "20261218T175101926Z_a3a4f998",
+  "originalKind": "hardhat",
+  "status": "COMPLETED",
+  "plannedJobs": 15,
+  "completedJobs": 15,
+  "failedJobs": 0,
+  "pendingJobs": 0,
+  "collectedAt": "2026-12-18T19:12:54.634Z",
+  "originalDirectory": "/home/phithong/zk-voting/CAMS-V/data/batches/TN1/20261218T175101926Z_a3a4f998",
+  "commit": "80b9b10c39e7cc4ab6a70326156ce393be32d29d",
+  "dirty": false,
+  "note": "Existing results copied for review. Check run.json for individual provenance and measurement scope. Credentials, private files, runtime workspaces, binary proving artifacts and raw logs are excluded. Sensitive fields and credential-bearing URLs are redacted.",
+  "runs": [
+    {
+      "scenario": "Q4",
+      "mode": "A",
+      "session": 1,
+      "runId": "20261218T175101926Z_a3a4f998_TN1_S01_Q4_A",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "d826c0fd32e90ed06e652298e470136c5686a2a5fd2465f4ebfd78528cb98e91",
+      "recordedManifestSha256": "d826c0fd32e90ed06e652298e470136c5686a2a5fd2465f4ebfd78528cb98e91",
+      "integrity": "MATCH"
+    },
+    {
+      "scenario": "Q4",
+      "mode": "B",
+      "session": 1,
+      "runId": "20261218T175101926Z_a3a4f998_TN1_S01_Q4_B",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "1cceaf6525aad2cd2c1cbb268ee4c13fa1238cbebb008fd45a07d760ce4e0c78",
+      "recordedManifestSha256": "1cceaf6525aad2cd2c1cbb268ee4c13fa1238cbebb008fd45a07d760ce4e0c78",
+      "integrity": "MATCH"
+    },
+    {
+      "scenario": "Q4",
+      "mode": "C",
+      "session": 1,
+      "runId": "20261218T175101926Z_a3a4f998_TN1_S01_Q4_C",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "22f0af1e0bdad8f1c8e3e85ffeb6159d44c86d33efe8ab360132097e3b9bafcb",
+      "recordedManifestSha256": "22f0af1e0bdad8f1c8e3e85ffeb6159d44c86d33efe8ab360132097e3b9bafcb",
+      "integrity": "MATCH"
+    },
+    {
+      "scenario": "Q4",
+      "mode": "A",
+      "session": 2,
+      "runId": "20261218T175101926Z_a3a4f998_TN1_S02_Q4_A",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "f2bab80b8f4f765aff07c927ab02a8fbcb19c91bd17f0c45d72802dfb744377d",
+      "recordedManifestSha256": "f2bab80b8f4f765aff07c927ab02a8fbcb19c91bd17f0c45d72802dfb744377d",
+      "integrity": "MATCH"
+    },
+    {
+      "scenario": "Q4",
+      "mode": "C",
+      "session": 2,
+      "runId": "20261218T175101926Z_a3a4f998_TN1_S02_Q4_C",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "0fae26e17cc5fbb9c9785ce297a60ed9082d80f211e76395f15c7f691014911a",
+      "recordedManifestSha256": "0fae26e17cc5fbb9c9785ce297a60ed9082d80f211e76395f15c7f691014911a",
+      "integrity": "MATCH"
+    },
+    {
+      "scenario": "Q4",
+      "mode": "B",
+      "session": 2,
+      "runId": "20261218T175101926Z_a3a4f998_TN1_S02_Q4_B",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "b28919bb15e402c3c67253370bbd1f20c0fccdb15c8d4343b4958ef6f776fcc0",
+      "recordedManifestSha256": "b28919bb15e402c3c67253370bbd1f20c0fccdb15c8d4343b4958ef6f776fcc0",
+      "integrity": "MATCH"
+    },
+    {
+      "scenario": "Q4",
+      "mode": "C",
+      "session": 3,
+      "runId": "20261218T175101926Z_a3a4f998_TN1_S03_Q4_C",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "0b54530d5b1a8821a3929e6ee0d0bd4d560833365f23b79ce2081149dcd1ffac",
+      "recordedManifestSha256": "0b54530d5b1a8821a3929e6ee0d0bd4d560833365f23b79ce2081149dcd1ffac",
+      "integrity": "MATCH"
+    },
+    {
+      "scenario": "Q4",
+      "mode": "B",
+      "session": 3,
+      "runId": "20261218T175101926Z_a3a4f998_TN1_S03_Q4_B",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "8ffd08aa09dc509829c877aca6bbb66791b73262ebfd03849a250bdef421209f",
+      "recordedManifestSha256": "8ffd08aa09dc509829c877aca6bbb66791b73262ebfd03849a250bdef421209f",
+      "integrity": "MATCH"
+    },
+    {
+      "scenario": "Q4",
+      "mode": "A",
+      "session": 3,
+      "runId": "20261218T175101926Z_a3a4f998_TN1_S03_Q4_A",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "c9137bee45e280499c2e992ea20f1cc9d9bf5cffb9cffbbb5883da131fb7f7f9",
+      "recordedManifestSha256": "c9137bee45e280499c2e992ea20f1cc9d9bf5cffb9cffbbb5883da131fb7f7f9",
+      "integrity": "MATCH"
+    },
+    {
+      "scenario": "Q4",
+      "mode": "B",
+      "session": 4,
+      "runId": "20261218T175101926Z_a3a4f998_TN1_S04_Q4_B",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "a7512ee4792c85383d0a6d3d7153a4ab758ca443a8aa67ead6e00a2cc397a468",
+      "recordedManifestSha256": "a7512ee4792c85383d0a6d3d7153a4ab758ca443a8aa67ead6e00a2cc397a468",
+      "integrity": "MATCH"
+    },
+    {
+      "scenario": "Q4",
+      "mode": "C",
+      "session": 4,
+      "runId": "20261218T175101926Z_a3a4f998_TN1_S04_Q4_C",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "5ef1383c8db441974d21b3b938ab5642423974b3caf8932d0e94ab635a804016",
+      "recordedManifestSha256": "5ef1383c8db441974d21b3b938ab5642423974b3caf8932d0e94ab635a804016",
+      "integrity": "MATCH"
+    },
+    {
+      "scenario": "Q4",
+      "mode": "A",
+      "session": 4,
+      "runId": "20261218T175101926Z_a3a4f998_TN1_S04_Q4_A",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "e5e58d38e8debbbfe25e1795a389aef9991e7b151bfba7549f07400671a3f20b",
+      "recordedManifestSha256": "e5e58d38e8debbbfe25e1795a389aef9991e7b151bfba7549f07400671a3f20b",
+      "integrity": "MATCH"
+    },
+    {
+      "scenario": "Q4",
+      "mode": "C",
+      "session": 5,
+      "runId": "20261218T175101926Z_a3a4f998_TN1_S05_Q4_C",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "25c27aa89323b64b994937760577f1e658ab7e4637ffb51ff2caea734e47f08e",
+      "recordedManifestSha256": "25c27aa89323b64b994937760577f1e658ab7e4637ffb51ff2caea734e47f08e",
+      "integrity": "MATCH"
+    },
+    {
+      "scenario": "Q4",
+      "mode": "B",
+      "session": 5,
+      "runId": "20261218T175101926Z_a3a4f998_TN1_S05_Q4_B",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "f4fe2e7ce400a99c133e7fb5ff8adf43c7b646ee1afd88f67c34c9f1733aac7a",
+      "recordedManifestSha256": "f4fe2e7ce400a99c133e7fb5ff8adf43c7b646ee1afd88f67c34c9f1733aac7a",
+      "integrity": "MATCH"
+    },
+    {
+      "scenario": "Q4",
+      "mode": "A",
+      "session": 5,
+      "runId": "20261218T175101926Z_a3a4f998_TN1_S05_Q4_A",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "3de9b0e933e86ba55f189af50972cc802b4dd983a77007a566ff99810e92ea25",
+      "recordedManifestSha256": "3de9b0e933e86ba55f189af50972cc802b4dd983a77007a566ff99810e92ea25",
+      "integrity": "MATCH"
+    }
+  ],
+  "network": {
+    "rpc": "[redacted URL]",
+    "chainId": "0x7a69",
+    "clientVersion": "HardhatNetwork/2.30.0/@nomicfoundation/edr/0.3.8",
+    "blockNumber": "0x0",
+    "blockGasLimit": "0x5f5e100",
+    "instanceId": "0x05c7694b1f98a49267acb64db4e66187333ca976ce5f6250f772f0d45c4b04bb",
+    "hardfork": "osaka",
+    "hardforkEvidence": "Explicitly configured by this launcher for its own local node",
+    "nodeConfigSha256": "d55d93aa60aeebb4a61e88a2197853df02a58e748286610267025ffb9ba99090"
+  },
+  "scenarios": [
+    "Q4"
+  ],
+  "registered": [
+    1000
+  ],
+  "measuredPerRun": [
+    100
+  ],
+  "sessions": 5,
+  "gitTagsAtCollection": [
+    "v1-experiments"
+  ],
+  "missingRuns": 0,
+  "mismatchedRuns": 0,
+  "runsMissingBallots": 0
+}

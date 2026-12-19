@@ -1,7 +1,8 @@
 ZCAMS-V*
 EXPERIMENT*
 !/Mode C/EXPERIMENTS.md
-data
+data/*
+!data/results/
 run*
 !/run_experiments.js
 !/Baseline/run_baselines.js
