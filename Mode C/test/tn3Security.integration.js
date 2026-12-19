@@ -238,8 +238,8 @@ async function main() {
     );
     save();
     console.log("Isolated integration test started. Evidence: " + evidence);
-    await command(process.execPath, ["run_experiments.js", "--tn3-security"]);
-    const groups = path.join(scratch, "data/batches/TN3_SECURITY");
+    await command(process.execPath, ["run_experiments.js", "--e3-security"]);
+    const groups = path.join(scratch, "data/batches/E3_SECURITY");
     const batchId = fs.readdirSync(groups)[0];
     const outcomes = JSON.parse(
       fs.readFileSync(path.join(groups, batchId, "outcomes.json")),
@@ -249,7 +249,7 @@ async function main() {
       outcomes.some((item) => item.status !== "COMPLETED")
     )
       throw new Error("Not all three integration jobs completed");
-    const review = path.join(scratch, "data/exports/TN3_SECURITY", batchId);
+    const review = path.join(scratch, "data/exports/E3_SECURITY", batchId);
     fs.cpSync(review, path.join(evidence, "review"), { recursive: true });
     for (const item of outcomes) {
       const manifest = JSON.parse(

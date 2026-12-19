@@ -91,7 +91,7 @@ function exportBatch(root, batchDirectory) {
       );
       copy(
         path.join(directory, "validation.csv"),
-        (["TN3", "TN3_SECURITY"].includes(manifest.experimentId) ||
+        (["E3", "E3_SECURITY", "TN3", "TN3_SECURITY"].includes(manifest.experimentId) ||
           manifest.scope === "SECURITY_BOUNDARY_VALIDATION") && manifest.voteStatus === "COMPLETED",
       );
     }
@@ -175,6 +175,10 @@ function exportBatch(root, batchDirectory) {
       "retry_runner.js",
       "retry_request.json",
       "executions.json",
+      "e1_summary.csv",
+      "e2_summary.csv",
+      "e3_summary.csv",
+      "e3_security_summary.csv",
       "tn1_summary.csv",
       "tn2_summary.csv",
       "tn3_summary.csv",

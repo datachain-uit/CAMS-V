@@ -17,18 +17,18 @@ function plan(args, batchId) {
   const groups = [];
   let dryRun = false;
   for (let i = 0; i < args.length; i++) {
-    if (args[i] === "--tn1") groups.push("TN1");
-    else if (args[i] === "--tn2") groups.push("TN2");
+    if (args[i] === "--e1") groups.push("E1");
+    else if (args[i] === "--e2") groups.push("E2");
     else if (args[i] === "--dry-run") dryRun = true;
     else if (args[i] === "--scenario" && args[i + 1]) scenario = args[++i];
     else
       throw new Error(
-        "Usage: node utils/prebuildCircuits.js [--tn1|--tn2] [--scenario ID] [--dry-run]",
+        "Usage: node utils/prebuildCircuits.js [--e1|--e2] [--scenario ID] [--dry-run]",
       );
   }
   const jobs = makeJobs(
     batchId,
-    groups.length ? [...new Set(groups)] : ["TN1", "TN2"],
+    groups.length ? [...new Set(groups)] : ["E1", "E2"],
     scenario,
     { sessions: 1, seed: "circuit-prebuild" },
   );
@@ -44,7 +44,7 @@ function main(args = process.argv.slice(2)) {
     crypto.randomBytes(4).toString("hex");
   const { jobs, dryRun } = plan(args, batchId);
   console.log(
-    `Circuit cache: ${jobs.length} configurations; TN1/TN2; no deployments or ballots.`,
+    `Circuit cache: ${jobs.length} configurations; E1/E2; no deployments or ballots.`,
   );
   if (dryRun) {
     for (const job of jobs)

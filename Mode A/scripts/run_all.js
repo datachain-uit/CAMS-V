@@ -9,7 +9,7 @@ const {
 
 const args = process.argv.slice(2);
 const FROM_DEPLOY = args.includes("--from-deploy");
-const SECURITY_VALIDATION = args.includes("--tn3-security");
+const SECURITY_VALIDATION = args.includes("--e3-security");
 const REUSE_CIRCUITS = args.includes("--reuse-circuits");
 const NETWORK = args.filter((arg) => !arg.startsWith("--"))[0] || "localhost";
 
@@ -75,7 +75,7 @@ function planRun(root, env) {
     if (config.registeredVoters !== security.n || config.numCandidates !== security.q ||
         config.numSelections !== security.s || options.measuredBallots !== security.measuredAttempts ||
         options.warmupBallots !== 1)
-      throw new Error("TN3 security requires BASE, one valid control and the planned observation count");
+      throw new Error("E3 security requires BASE, one valid control and the planned observation count");
     config.securityValidation = security;
   }
   options.scenarioId ??= `N${config.registeredVoters}_Q${config.numCandidates}_S${config.numSelections}`;
@@ -122,7 +122,7 @@ async function main() {
   ensureFileExists(BLOCKCHAIN_CONFIG_PATH);
   const { config, options } = planRun(ROOT_DIR, process.env);
   if (SECURITY_VALIDATION !== Boolean(config.securityValidation))
-    throw new Error("Use --tn3-security and CAMS_SECURITY_CONFIG together");
+    throw new Error("Use --e3-security and CAMS_SECURITY_CONFIG together");
   if (SECURITY_VALIDATION) config.pipelineScope = "SECURITY_BOUNDARY_VALIDATION";
   const reservation = reservePipeline(
     path.join(ROOT_DIR, "data/experiments"),

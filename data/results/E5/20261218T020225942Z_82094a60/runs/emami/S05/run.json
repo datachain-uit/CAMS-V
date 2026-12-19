@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "status": "COMPLETED",
+  "startedAt": "2026-12-18T04:39:54.525Z",
+  "system": "emami",
+  "runId": "S05_82094a60",
+  "batchId": "20261218T020225942Z_82094a60",
+  "session": 5,
+  "registeredCredentials": 1000,
+  "measuredBallots": 100,
+  "warmupBallots": 10,
+  "candidates": 2,
+  "selections": 1,
+  "merkleDepth": 10,
+  "batchSize": 10,
+  "sourceRoot": "/home/phithong/zk-voting/CAMS-V/Baseline/zoff-hardhat",
+  "sourceGit": {
+    "commit": "80b9b10c39e7cc4ab6a70326156ce393be32d29d",
+    "dirty": false
+  },
+  "host": {
+    "platform": "linux",
+    "release": "6.6.87.2-microsoft-standard-WSL2",
+    "cpu": "AMD Ryzen 5 6600HS Creator Edition",
+    "totalMemoryBytes": 14331129856,
+    "node": "v22.20.0"
+  },
+  "measurement": {
+    "bvc": "Receipt gas per accepted ballot. For a batch: receipt gas / actual accepted batch size.",
+    "oal": "Monotonic elapsed time from each ballot's preparation start to its successful acceptance receipt.",
+    "excluded": [
+      "credential registration",
+      "deployment",
+      "circuit compilation and setup",
+      "tally",
+      "post-receipt validation",
+      "result-file writing"
+    ],
+    "externalBatchCollectionWaitMs": 0,
+    "batchNote": "A full batch is prepared locally without an injected arrival delay. Each ballot includes its own preparation, the remaining serial batch assembly, shared BB/proof processing and the shared receipt. Batch latency is never divided by batch size.",
+    "warmupExcludedFromStatistics": true,
+    "failedRunsExcludedFromFinalSummary": true,
+    "independenceUnit": "fresh election deployment / session; ballots sharing an Emami batch are not independent transactions"
+  },
+  "sourceHashes": {
+    "circuit/voteBatch/abi.json": "3833434b80d68ac66e9f7f2052b1a47f21004639028ca4e3081301b7a8a421fa",
+    "circuit/voteBatch/out": "51926bb1198ef73bb46c66926438f340a93b5d3239cf5492be4995a69770a2c4",
+    "circuit/voteBatch/proving.key": "50c90c70651e17ce9c46b531edf7fd3f2e65a4d1fdbcdcaefbb8b1c43056985b",
+    "circuit/voteBatch/verification.key": "ac343cc31c59fb4725f753066d9ca690440c798e00e84d6e56af6b3b7623e4f9",
+    "contracts/BJJ.sol": "26f662ab28906a07846f66b963ce47deeb976606bc9f0bec68e4b854505038b0",
+    "contracts/VoteContainer.sol": "713212313cf8a47a310599ea925595c4f3c936e05d4a44be5abaa28a0c3f6bc4",
+    "contracts/verifier.sol": "dcd6a78cadda6a2f590af9f41df4002b9b47e3d845803c9c0722cce2fe69d8d0",
+    "contracts/verifier0.sol": "cc89aadd2a499d559e5db094ca318fbe8d7243dbbe2cf6913c0579315f48c63f",
+    "hardhat.config.js": "b242cf134db3986ed63e8153da93179fd5214f9432e4b19189fb5983f5bd3d3d",
+    "javascript/BabyJubPoint.js": "9097c1a1a6478d001aaefd05dfc469182f82ef56b5808a514cf6d61ec5bb82be",
+    "javascript/ProofOfVoteValidity.js": "044f2ba0551fff7878a865b892bcc2a7508db1c39734de65072c19cb6ac8a3d9",
+    "javascript/SchnorrSignature.js": "6beb9c19a9e36d61022c9c0461673f8fbd809bdda262f4e13483fb67326d5bbb",
+    "javascript/merkle.js": "229a672781a5b50ac8d36d8feaf337dfc70e955427ae1c577039ee0f1d10fd4f",
+    "package-lock.json": "70ec94e357b8b6d0372f3407f6ea9306d54cb54e7d139c38a36ba907a9615e84"
+  },
+  "compiler": {
+    "version": "0.8.20",
+    "evmVersion": "paris",
+    "optimizer": {
+      "enabled": true,
+      "runs": 200,
+      "details": {
+        "yul": false
+      }
+    }
+  },
+  "dependencies": {
+    "hardhat": "2.28.6",
+    "ethers": null,
+    "snarkjs": null
+  },
+  "networkExecution": {
+    "rpc": "[redacted URL]",
+    "chainId": "0x7a69",
+    "clientVersion": "HardhatNetwork/2.30.0/@nomicfoundation/edr/0.3.8",
+    "blockNumber": "0x0",
+    "blockGasLimit": "0x5f5e100",
+    "instanceId": "0x60a0d013101ce1bb2d5117055501ed3ce8803f4f6cc2f8f4d5cd9f012294bd37",
+    "hardfork": "osaka",
+    "hardforkEvidence": "Explicitly configured by this launcher for its own local node",
+    "nodeConfigSha256": "d55d93aa60aeebb4a61e88a2197853df02a58e748286610267025ffb9ba99090",
+    "hardhatVersion": "2.30.0",
+    "experimental": false,
+    "transactionGasLimit": null,
+    "timestamp": "2026-12-18T02:02:25.593Z"
+  },
+  "chain": {
+    "rpcUrl": "[redacted URL]",
+    "chainId": "0x7a69",
+    "client": "HardhatNetwork/2.30.0/@nomicfoundation/edr/0.3.8",
+    "automine": true,
+    "receiptConfirmations": 1,
+    "deploymentBytecodeSha256": "d4080a53608686315b1948258fd71e6eac80c7aa195240e36122a3d5fd84d8e4"
+  },
+  "contractAddress": "0x5884a4fEC09311Dd7989e4AD22c8Be606F5239fC",
+  "registrationRoot": "7380809372756151932990425496943818803598818062356199007867199556012395755640",
+  "nativeParameters": {
+    "merkleDepth": 10,
+    "batchSize": 10,
+    "bulletinBoards": 1,
+    "decryptors": 2,
+    "zokratesImage": "zokrates/zokrates:0.7.6",
+    "voterPreparation": "sequential within each full batch",
+    "schnorrSignaturesRequired": true,
+    "circuitArtifactsReused": true
+  },
+  "finishedAt": "2026-12-18T04:56:38.981Z",
+  "acceptedBallots": 110,
+  "measuredAccepted": 100,
+  "measuredTransactions": 10,
+  "measuredTotalGas": 15491102,
+  "bvcGas": {
+    "n": 100,
+    "mean": 154911.02000000005,
+    "sampleSd": 1.3429952954657505,
+    "min": 154909.1,
+    "median": 154910.3,
+    "p95": 154913.9,
+    "max": 154913.9
+  },
+  "oalMs": {
+    "n": 100,
+    "mean": 82837.32351615003,
+    "sampleSd": 3007.327051447125,
+    "min": 77625.27235300001,
+    "median": 82450.34755700002,
+    "p95": 88380.56413399999,
+    "max": 91338.33590099998
+  },
+  "batchServiceMs": {
+    "n": 10,
+    "mean": 79395.34576660002,
+    "sampleSd": 2417.283264166877,
+    "min": 77107.216487,
+    "median": 78805.83662400005,
+    "p95": 83371.92057554996,
+    "max": 83462.03699099994
+  },
+  "validation": {
+    "registeredCredentials": 1000,
+    "acceptedBallots": 110,
+    "acceptedBatches": 11,
+    "eachReceiptSucceeded": true,
+    "eachBatchRootAndCiphertextStateMatches": true,
+    "consumedCredentialLeaves": 110,
+    "finalRoot": "2348740576191473611528368328772445343563736210053630553041062311395929096119",
+    "expectedYesIncludingWarmup": 54,
+    "tallyNotMeasured": true
+  }
+}

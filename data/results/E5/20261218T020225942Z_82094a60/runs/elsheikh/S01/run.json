@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "status": "COMPLETED",
+  "startedAt": "2026-12-18T02:13:36.957Z",
+  "system": "elsheikh",
+  "runId": "S01_82094a60",
+  "batchId": "20261218T020225942Z_82094a60",
+  "session": 1,
+  "registeredCredentials": 1000,
+  "measuredBallots": 100,
+  "warmupBallots": 1,
+  "candidates": 2,
+  "selections": 1,
+  "merkleDepth": 10,
+  "batchSize": 1,
+  "sourceRoot": "/home/phithong/zk-voting/CAMS-V/Baseline/zk-Evote-HTLP/63-bit/multi-approval",
+  "sourceGit": {
+    "commit": "80b9b10c39e7cc4ab6a70326156ce393be32d29d",
+    "dirty": false
+  },
+  "host": {
+    "platform": "linux",
+    "release": "6.6.87.2-microsoft-standard-WSL2",
+    "cpu": "AMD Ryzen 5 6600HS Creator Edition",
+    "totalMemoryBytes": 14331129856,
+    "node": "v22.20.0"
+  },
+  "measurement": {
+    "bvc": "Receipt gas per accepted ballot. For a batch: receipt gas / actual accepted batch size.",
+    "oal": "Monotonic elapsed time from each ballot's preparation start to its successful acceptance receipt.",
+    "excluded": [
+      "credential registration",
+      "deployment",
+      "circuit compilation and setup",
+      "tally",
+      "post-receipt validation",
+      "result-file writing"
+    ],
+    "externalBatchCollectionWaitMs": 0,
+    "batchNote": "A full batch is prepared locally without an injected arrival delay. Each ballot includes its own preparation, the remaining serial batch assembly, shared BB/proof processing and the shared receipt. Batch latency is never divided by batch size.",
+    "warmupExcludedFromStatistics": true,
+    "failedRunsExcludedFromFinalSummary": true,
+    "independenceUnit": "fresh election deployment / session; ballots sharing an Emami batch are not independent transactions"
+  },
+  "sourceHashes": {
+    "build/castVote_mainFinal.zkey": "7338b6fee27fedd9bb1b8126e4fbd7c05012195d5f10511c34153f65766d5ae8",
+    "build/castVote_main_js/castVote_main.wasm": "203cb672e939cb7b4bfa466f98de663ff4539c6738881831d52a4ea486d1542c",
+    "build/verifier_castVote_main.json": "cc1605c6e81b89d41fcbc15a9e6ada2d5fe61f484a8c1c783317855b849b830f",
+    "contracts/IncMerkleTree.sol": "4ee3bc1e1d8400beba197dfaf6882522def03d1b886b8d5176ae678136ba3998",
+    "contracts/Verifier.sol": "d28d097a9ce6404b642762b1622714b241b3f1714a1ff74e88217df2c2212169",
+    "contracts/eVote.sol": "e54b5ca61f2c1783601c1fa24e1353bf579b75cb958ca505fa51cd39477fdeff",
+    "contracts/utils/Poseidon.sol": "b8ef459f33b6c1f7a18647c436c66e7412dcbc3ea7a01027bf7d276f8a4ec3a7",
+    "contracts/utils/bigModExp.sol": "4cd336bd949d5adf26210b974835c34b04547b1e853abbea9b43cc66641ccf6f",
+    "contracts/utils/pairing.sol": "3803b7c871376e7abd7ec6434bd655e1c47dc4eee8e53e7d9594bfdca7e99761",
+    "contracts/utils/struct.sol": "a808d6fac9e2f854efa88f34de808786327be602dc565511368ad6ffc99fff73",
+    "contracts/utils/verifier_zkSNARK.sol": "005781d287c989d3d625f2c58c05c98e8e46e0691d80b0757314d35298b37f89",
+    "hardhat.config.js": "76412479d86726a9dccf9294090afcdf54d3ef2698404098e12887a51b23358e",
+    "package-lock.json": "0f5508e7752b3adc5b8c7b986bebc98ba40fd30b113cd6d92c6af18279469bee",
+    "src/IncMerkleTree.js": "d82fccfea690a08b899c3ba397640429b9c9fafa17fb07f8ba93161df9cdc6e2",
+    "src/merkleTree.js": "6c94b65576e21a8802ff0aea25a888f8882438e3422b5655cbf8d8e36ffd86f5",
+    "src/puzzle.js": "17e0e4fb609c77d1678497b1996cff5c0521a4b5094ca697870ebc5b6c0ae434",
+    "src/snarkjsHelper.js": "58f03f9d69d59b251ddda254890d77d495a72a1165ad940501337a7d1dd42c1c",
+    "src/utils.js": "9bd07c8d5664c681a6849d147dcc50922dbb179527fe3e37f660989b992be992",
+    "src/voter.js": "9902a1cff40d7c02db03a0c25da69fd74bdde8004a96a06fa603a7c9e2198b42"
+  },
+  "compiler": {
+    "version": "0.8.20",
+    "evmVersion": "paris",
+    "optimizer": {
+      "enabled": true,
+      "runs": 200,
+      "details": {
+        "yul": false
+      }
+    }
+  },
+  "dependencies": {
+    "hardhat": "2.28.4",
+    "ethers": "5.8.0",
+    "snarkjs": null
+  },
+  "networkExecution": {
+    "rpc": "[redacted URL]",
+    "chainId": "0x7a69",
+    "clientVersion": "HardhatNetwork/2.30.0/@nomicfoundation/edr/0.3.8",
+    "blockNumber": "0x0",
+    "blockGasLimit": "0x5f5e100",
+    "instanceId": "0x60a0d013101ce1bb2d5117055501ed3ce8803f4f6cc2f8f4d5cd9f012294bd37",
+    "hardfork": "osaka",
+    "hardforkEvidence": "Explicitly configured by this launcher for its own local node",
+    "nodeConfigSha256": "d55d93aa60aeebb4a61e88a2197853df02a58e748286610267025ffb9ba99090",
+    "hardhatVersion": "2.30.0",
+    "experimental": false,
+    "transactionGasLimit": null,
+    "timestamp": "2026-12-18T02:02:25.593Z"
+  },
+  "chain": {
+    "rpcUrl": "[redacted URL]",
+    "chainId": "0x7a69",
+    "client": "HardhatNetwork/2.30.0/@nomicfoundation/edr/0.3.8",
+    "automine": true,
+    "receiptConfirmations": 1,
+    "deploymentBytecodeSha256": "cc9813fa3abfeb2e94c6e8d3e3d7734fa56a6892ccfecd17937217fbf43e6e8a"
+  },
+  "contractAddress": "0xe082678eCF749982e33Ea6839852a8cd989aEDE2",
+  "registrationRoot": "19209764381781068605172157856332468531506881390911321333073558607948799849379",
+  "nativeParameters": {
+    "modulusBits": 63,
+    "prototypeOnly": true,
+    "puzzleT": 40,
+    "packingBitsPerCandidate": 10,
+    "merkleDepth": 10,
+    "relayerFee": 0,
+    "registrationDepositWei": "0"
+  },
+  "limitation": "63-bit native prototype. Not a cryptographically equivalent 1024-bit implementation.",
+  "finishedAt": "2026-12-18T02:22:36.426Z",
+  "acceptedBallots": 101,
+  "measuredAccepted": 100,
+  "measuredTransactions": 100,
+  "measuredTotalGas": 45836520,
+  "bvcGas": {
+    "n": 100,
+    "mean": 458365.2,
+    "sampleSd": 12.06045378311054,
+    "min": 458334,
+    "median": 458370,
+    "p95": 458382,
+    "max": 458382
+  },
+  "oalMs": {
+    "n": 100,
+    "mean": 2994.520856919997,
+    "sampleSd": 187.0429576018629,
+    "min": 2735.9687099999865,
+    "median": 2962.2301695000206,
+    "p95": 3339.120399999956,
+    "max": 3945.411898999999
+  },
+  "batchServiceMs": null,
+  "validation": {
+    "registeredCredentials": 1000,
+    "acceptedBallots": 101,
+    "eachReceiptSucceeded": true,
+    "nullifiersConsumed": true,
+    "cumulativeCiphertextStateMatches": true,
+    "finalU": "4015178886178063339",
+    "finalV": "26045925102113165285590054254114306625",
+    "tallyNotMeasured": true
+  }
+}

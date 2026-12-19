@@ -1,16 +1,16 @@
 "use strict";
 
 // node run_experiments.js
-// node run_experiments.js --tn1
-// node run_experiments.js --tn2
-// node run_experiments.js --tn3
-// node run_experiments.js --tn3-all
-// node run_experiments.js --tn3-security
-// node run_experiments.js --tn1 --scenario BASE
-// node run_experiments.js --tn1 --sessions 5 --ballots 100
-// node run_experiments.js --tn1 --sessions 1 --ballots 5 --scenario BASE
+// node run_experiments.js --e1
+// node run_experiments.js --e2
+// node run_experiments.js --e3
+// node run_experiments.js --e3-all
+// node run_experiments.js --e3-security
+// node run_experiments.js --e1 --scenario BASE
+// node run_experiments.js --e1 --sessions 5 --ballots 100
+// node run_experiments.js --e1 --sessions 1 --ballots 5 --scenario BASE
 // node run_experiments.js --seed review2 --dry-run
-// node run_experiments.js --tn1 --sessions 1 --ballots 5 --scenario BASE --allow-dirty
+// node run_experiments.js --e1 --sessions 1 --ballots 5 --scenario BASE --allow-dirty
 
 const fs = require("node:fs");
 const path = require("node:path");
@@ -79,7 +79,7 @@ function shuffle(items, seed) {
   return result;
 }
 
-function makeJobs(batchId, groups = ["TN1"], filter = null, options = {}) {
+function makeJobs(batchId, groups = ["E1"], filter = null, options = {}) {
   const {
     sessions = SESSIONS,
     ballots = MEASURED_BALLOTS,
@@ -89,41 +89,41 @@ function makeJobs(batchId, groups = ["TN1"], filter = null, options = {}) {
 
   const specs = [];
 
-  if (groups.includes("TN1")) {
+  if (groups.includes("E1")) {
     for (let session = 1; session <= sessions; session++) {
-      const scenarios = shuffle(SCENARIOS, `${seed}:TN1:${session}`);
+      const scenarios = shuffle(SCENARIOS, `${seed}:E1:${session}`);
 
       for (const scenario of scenarios) {
-        const modes = shuffle(MODES, `${seed}:TN1:${session}:${scenario.id}`);
+        const modes = shuffle(MODES, `${seed}:E1:${session}:${scenario.id}`);
 
         for (const mode of modes) {
           specs.push({
             mode,
             scenario,
             session,
-            experimentId: "TN1",
+            experimentId: "E1",
           });
         }
       }
     }
   }
 
-  if (groups.includes("TN2")) {
+  if (groups.includes("E2")) {
     for (let session = 1; session <= sessions; session++) {
-      const thresholds = shuffle(THRESHOLDS, `${seed}:TN2:${session}`);
+      const thresholds = shuffle(THRESHOLDS, `${seed}:E2:${session}`);
 
       for (const scenario of thresholds) {
         specs.push({
           mode: "C",
           scenario,
           session,
-          experimentId: "TN2",
+          experimentId: "E2",
         });
       }
     }
   }
 
-  if (groups.includes("TN3")) {
+  if (groups.includes("E3")) {
     for (const quorum of [
       { id: "C23", t: 2, u: 3 },
       { id: "C47", t: 4, u: 7 },
@@ -132,7 +132,7 @@ function makeJobs(batchId, groups = ["TN1"], filter = null, options = {}) {
         specs.push({
           mode: "C",
           session: 1,
-          experimentId: "TN3",
+          experimentId: "E3",
 
           scenario: {
             id: quorum.id + "_" + item.id,
@@ -156,12 +156,12 @@ function makeJobs(batchId, groups = ["TN1"], filter = null, options = {}) {
     }
   }
 
-  if (groups.includes("TN3_SECURITY")) {
+  if (groups.includes("E3_SECURITY")) {
     for (const item of [...security.CASES, ...security.ADDITIONAL_CASES]) {
       specs.push({
         mode: item.mode,
         session: 1,
-        experimentId: "TN3_SECURITY",
+        experimentId: "E3_SECURITY",
         scenario: { id: item.id, n: 1000, q: 2, s: 1, t: 2, u: 3 },
         securityValidation: security.makePlan(item.id),
       });
@@ -209,12 +209,12 @@ function makeJobs(batchId, groups = ["TN1"], filter = null, options = {}) {
 
           ...(rebuildCircuits ? [] : ["--reuse-circuits"]),
 
-          ...(["TN2", "TN3"].includes(job.experimentId)
+          ...(["E2", "E3"].includes(job.experimentId)
             ? ["--acceptance-only"]
             : []),
 
-          ...(job.experimentId === "TN3" ? ["--tn3"] : []),
-          ...(job.securityValidation ? ["--tn3-security"] : []),
+          ...(job.experimentId === "E3" ? ["--e3"] : []),
+          ...(job.securityValidation ? ["--e3-security"] : []),
         ],
       };
     });
@@ -253,12 +253,12 @@ function parseOptions(args) {
       }
     } else if (arg === "--seed" && args[i + 1]) {
       seed = args[++i];
-    } else if (["--tn1", "--tn2", "--tn3", "--tn3-all", "--tn3-security"].includes(arg)) {
+    } else if (["--e1", "--e2", "--e3", "--e3-all", "--e3-security"].includes(arg)) {
       const next = arg.slice(2).toUpperCase().replace(/-/g, "_");
 
       if (group && group !== next) {
         throw new Error(
-          "Choose only one of --tn1, --tn2, --tn3, --tn3-security",
+          "Choose only one of --e1, --e2, --e3, --e3-all, --e3-security",
         );
       }
 
@@ -268,7 +268,7 @@ function parseOptions(args) {
     } else {
       throw new Error(
         "Usage: node run_experiments.js " +
-          "[--tn1 | --tn2 | --tn3 | --tn3-all | --tn3-security] " +
+          "[--e1 | --e2 | --e3 | --e3-all | --e3-security] " +
           "[--scenario ID] " +
           "[--sessions N] " +
           "[--ballots N] " +
@@ -282,7 +282,7 @@ function parseOptions(args) {
 
   return {
     dryRun,
-    groups: group === "TN3_ALL" ? ["TN3", "TN3_SECURITY"] : group ? [group] : ["TN1", "TN2"],
+    groups: group === "E3_ALL" ? ["E3", "E3_SECURITY"] : group ? [group] : ["E1", "E2"],
     filter,
     sessions,
     ballots,
@@ -389,7 +389,7 @@ function checkInputs(jobs) {
       ) {
         throw new Error(
           "The base/warm-up profile must be NORMAL " +
-            "without delay/jitter; TN3 supplies its " +
+            "without delay/jitter; E3 supplies its " +
             "own per-attempt faults",
         );
       }
@@ -486,7 +486,7 @@ function summaryRow(job, manifest, file, reused = false) {
 
     manifest?.status ?? "FAILED",
 
-    reused ? "REUSED_TN1" : "FRESH",
+    reused ? "REUSED_E1" : "FRESH",
 
     manifest?.runId ?? job.runId,
 
@@ -528,7 +528,7 @@ function validateResult(job, manifest) {
 
   const summary = manifest.summary ?? {};
 
-  if (job.experimentId === "TN3") {
+  if (job.experimentId === "E3") {
     const plan = job.validation;
 
     const expectedAccepted =
@@ -569,7 +569,7 @@ function validateResult(job, manifest) {
       !manifest.validation.summary.warmupPassed
     ) {
       throw new Error(
-        "TN3 did not pass all expected-outcome " +
+        "E3 did not pass all expected-outcome " +
           "and on-chain validation checks",
       );
     }
@@ -596,14 +596,14 @@ function validateResult(job, manifest) {
   }
 
   if (
-    job.experimentId === "TN2" &&
+    job.experimentId === "E2" &&
     (manifest.scope !== "BALLOT_ACCEPTANCE" ||
       summary.submission?.submittedSignatures?.count !== measured ||
       summary.submission?.submittedSignatures?.mean !== job.scenario.t ||
       summary.submission?.calldataBytes?.count !== measured)
   ) {
     throw new Error(
-      "TN2 requires acceptance-only results " +
+      "E2 requires acceptance-only results " +
         "with actual signature/calldata measurements",
     );
   }
@@ -666,7 +666,7 @@ function validationSummaryRow(job, manifest, file) {
 function buildBlockSummary(outcomes, plannedJobs = outcomes) {
   const blocks = new Map();
   const blockKey = (outcome) =>
-    outcome.experimentId === "TN2"
+    outcome.experimentId === "E2"
       ? outcome.sessionId
       : `${outcome.sessionId}_${outcome.scenario?.id ?? outcome.scenario}`;
   for (const job of plannedJobs) {
@@ -732,8 +732,8 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
   }
 
   const groups = [...new Set(jobs.map((job) => job.experimentId))];
-  const groupLabel = groups.length === 2 && groups.includes("TN3") && groups.includes("TN3_SECURITY")
-    ? "TN3" : groups.join("_");
+  const groupLabel = groups.length === 2 && groups.includes("E3") && groups.includes("E3_SECURITY")
+    ? "E3" : groups.join("_");
 
   const totalMeasured = jobs.reduce((sum, job) => sum + job.measuredBallots, 0);
 
@@ -741,8 +741,8 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
 
   console.log(
     `${groupLabel}: ${jobs.length} jobs; ` +
-      `${["TN3", "TN3_SECURITY"].includes(jobs[0].experimentId) ? 1 : options.sessions} session(s); ` +
-      `${totalMeasured} ${groups.some(group => group.startsWith("TN3")) ? "functional checks" : "measured"} + ${totalWarmup} ${groups.some(group => group.startsWith("TN3")) ? "control" : "warm-up"} attempts.`,
+      `${["E3", "E3_SECURITY"].includes(jobs[0].experimentId) ? 1 : options.sessions} session(s); ` +
+      `${totalMeasured} ${groups.some(group => group.startsWith("E3")) ? "functional checks" : "measured"} + ${totalWarmup} ${groups.some(group => group.startsWith("E3")) ? "control" : "warm-up"} attempts.`,
   );
 
   if (options.dryRun) {
@@ -877,12 +877,12 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
 
   const log = fs.openSync(logFile, "wx");
 
-  const tn1SummaryFile = path.join(directory, "tn1_summary.csv");
+  const e1SummaryFile = path.join(directory, "e1_summary.csv");
 
-  const tn2SummaryFile = path.join(directory, "tn2_summary.csv");
+  const e2SummaryFile = path.join(directory, "e2_summary.csv");
 
-  const tn3SummaryFile = path.join(directory, "tn3_summary.csv");
-  const securitySummaryFile = path.join(directory, "tn3_security_summary.csv");
+  const e3SummaryFile = path.join(directory, "e3_summary.csv");
+  const securitySummaryFile = path.join(directory, "e3_security_summary.csv");
   if (jobs.some((job) => job.securityValidation)) {
     fs.writeFileSync(
       securitySummaryFile,
@@ -891,31 +891,31 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
     );
   }
 
-  if (jobs.some((job) => job.experimentId === "TN1")) {
-    fs.writeFileSync(tn1SummaryFile, SUMMARY_COLUMNS.join(",") + "\n", {
+  if (jobs.some((job) => job.experimentId === "E1")) {
+    fs.writeFileSync(e1SummaryFile, SUMMARY_COLUMNS.join(",") + "\n", {
       flag: "wx",
     });
   }
 
-  if (jobs.some((job) => job.experimentId === "TN2")) {
-    fs.writeFileSync(tn2SummaryFile, SUMMARY_COLUMNS.join(",") + "\n", {
+  if (jobs.some((job) => job.experimentId === "E2")) {
+    fs.writeFileSync(e2SummaryFile, SUMMARY_COLUMNS.join(",") + "\n", {
       flag: "wx",
     });
   }
 
-  if (jobs.some((job) => job.experimentId === "TN3")) {
-    fs.writeFileSync(tn3SummaryFile, TN3_SUMMARY_COLUMNS.join(",") + "\n", {
+  if (jobs.some((job) => job.experimentId === "E3")) {
+    fs.writeFileSync(e3SummaryFile, TN3_SUMMARY_COLUMNS.join(",") + "\n", {
       flag: "wx",
     });
   }
 
   const summaryFile = jobs[0].securityValidation
     ? securitySummaryFile
-    : jobs[0].experimentId === "TN3"
-      ? tn3SummaryFile
-      : jobs.some((job) => job.experimentId === "TN2")
-        ? tn2SummaryFile
-        : tn1SummaryFile;
+    : jobs[0].experimentId === "E3"
+      ? e3SummaryFile
+      : jobs.some((job) => job.experimentId === "E2")
+        ? e2SummaryFile
+        : e1SummaryFile;
 
   const report = (message, terminal = true) => {
     const line = `[${new Date().toISOString()}] ${message}`;
@@ -1084,7 +1084,7 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
           (job.validation || job.securityValidation) &&
           !fs.existsSync(path.join(results, "validation.csv"))
         ) {
-          throw new Error("TN3 validation.csv is missing");
+          throw new Error("E3 validation.csv is missing");
         }
 
         validateResult(job, manifest);
@@ -1165,27 +1165,27 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
 
       writeJson(blocksFile, buildBlockSummary(outcomes, jobs));
 
-      if (job.experimentId === "TN1") {
+      if (job.experimentId === "E1") {
         fs.appendFileSync(
-          tn1SummaryFile,
+          e1SummaryFile,
 
           summaryRow(job, manifest, manifestFile, false).map(csv).join(",") +
             "\n",
         );
       }
 
-      if (job.experimentId === "TN2") {
+      if (job.experimentId === "E2") {
         fs.appendFileSync(
-          tn2SummaryFile,
+          e2SummaryFile,
 
           summaryRow(job, manifest, manifestFile, false).map(csv).join(",") +
             "\n",
         );
       }
 
-      if (job.experimentId === "TN3") {
+      if (job.experimentId === "E3") {
         fs.appendFileSync(
-          tn3SummaryFile,
+          e3SummaryFile,
 
           validationSummaryRow(job, manifest, manifestFile).map(csv).join(",") +
             "\n",
@@ -1240,20 +1240,20 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
     report("Outcomes: " + outcomesFile, false);
     report("Blocks: " + blocksFile, false);
 
-    if (fs.existsSync(tn1SummaryFile)) {
-      report("TN1 summary: " + tn1SummaryFile);
+    if (fs.existsSync(e1SummaryFile)) {
+      report("E1 summary: " + e1SummaryFile);
     }
 
-    if (fs.existsSync(tn2SummaryFile)) {
-      report("TN2 summary: " + tn2SummaryFile);
+    if (fs.existsSync(e2SummaryFile)) {
+      report("E2 summary: " + e2SummaryFile);
     }
 
-    if (fs.existsSync(tn3SummaryFile)) {
-      report("TN3 summary: " + tn3SummaryFile);
+    if (fs.existsSync(e3SummaryFile)) {
+      report("E3 summary: " + e3SummaryFile);
     }
 
     if (fs.existsSync(securitySummaryFile))
-      report("TN3 security summary: " + securitySummaryFile);
+      report("E3 security summary: " + securitySummaryFile);
 
     if (invalidBlocks.length > 0) {
       report(

@@ -18,11 +18,11 @@ function parse(argv) {
     if (argv[i] === "--hardfork") hardfork = argv[++i];
     else if (
       [
-        "--tn1",
-        "--tn2",
-        "--tn3",
-        "--tn3-all",
-        "--tn3-security",
+        "--e1",
+        "--e2",
+        "--e3",
+        "--e3-all",
+        "--e3-security",
         "--baseline",
       ].includes(argv[i])
     ) {
@@ -34,7 +34,7 @@ function parse(argv) {
     throw new Error("--hardfork must be osaka or amsterdam");
   if (!target)
     throw new Error(
-      "Select --tn1, --tn2, --tn3, --tn3-all, --tn3-security or --baseline",
+      "Select --e1, --e2, --e3, --e3-all, --e3-security or --baseline",
     );
   if (target === "baseline" && args.includes("--output"))
     throw new Error(

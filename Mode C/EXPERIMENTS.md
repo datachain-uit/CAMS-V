@@ -10,13 +10,13 @@ From the CAMS-V root, start IPFS and leave port 8545 free:
 
 ```bash
 # Threshold configurations: 2/3, 2/5, 3/5, 3/7 and 4/7
-node LocalNode/experiment.js --hardfork osaka --tn2
+node LocalNode/experiment.js --hardfork osaka --e2
 
 # All E3 cases
-node LocalNode/experiment.js --hardfork osaka --tn3-all
+node LocalNode/experiment.js --hardfork osaka --e3-all
 
 # Preview E3 without running it
-node run_experiments.js --tn3-all --dry-run
+node run_experiments.js --e3-all --dry-run
 ```
 
 E2 defaults to five sessions with one warm-up and 100 measured ballots per
@@ -55,7 +55,7 @@ These are functional checks, not estimates of deployment availability.
 To select a single case, use its full scenario ID, for example:
 
 ```bash
-node LocalNode/experiment.js --hardfork osaka --tn3-all --scenario C_DIRECT_NO_CA
+node LocalNode/experiment.js --hardfork osaka --e3-all --scenario C_DIRECT_NO_CA
 ```
 
 ## OAL fields

@@ -1,0 +1,300 @@
+{
+  "schemaVersion": 1,
+  "mode": "B",
+  "experimentId": "TN1",
+  "scenarioId": "Q10S1",
+  "runId": "20261218T191256457Z_32518ea5_TN1_S01_Q10S1_B",
+  "sessionId": "20261218T191256457Z_32518ea5_TN1_S01",
+  "startedAt": "2026-12-18T19:32:37.375Z",
+  "finishedAt": "2026-12-18T19:42:30.786Z",
+  "status": "COMPLETED",
+  "config": {
+    "registeredVoters": 1000,
+    "merkleDepth": 10,
+    "numCandidates": 10,
+    "numSelections": 1,
+    "electionId": "ELC2026",
+    "votingStartTimestamp": 1798831085,
+    "votingEndTimestamp": 1799435885,
+    "merkleRoot": "15165189878044367700217820961339267863468251893468991678630979715592887577741",
+    "electionHash": "1364832703988469798757568696114111119983531758452919544492459001057165745913",
+    "encryptionKey": [
+      "17745157091590127331453322732671843274029217671527320355286642154821641580934",
+      "6033691822151557599513346168716680198919834944246241425098170833922904885736"
+    ],
+    "decryptionThreshold": 2
+  },
+  "chain": {
+    "network": "localhost",
+    "chainId": "31337",
+    "votingAddress": "0x71a0b8A2245A9770A4D887cE1E4eCc6C1d4FF28c",
+    "codeHash": "0x9a58f9949df4bfe4a19a3e5f93ef58bb6cec812431d35c6d60b04f46fe3a11ad",
+    "blockGasLimit": "100000000",
+    "acceptedCountBefore": "0",
+    "acceptedCountAfter": "101"
+  },
+  "runtime": {
+    "node": "v22.20.0",
+    "hardhat": "2.28.4",
+    "snarkjs": "0.7.6",
+    "cpu": "AMD Ryzen 5 6600HS Creator Edition",
+    "logicalCpus": 4,
+    "memoryBytes": 14331129856,
+    "compilerConfig": [
+      {
+        "version": "0.8.20",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200,
+            "details": {
+              "yul": false
+            }
+          },
+          "evmVersion": "paris",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "ipfsApi": "[redacted URL]"
+  },
+  "provenance": {
+    "git": {
+      "commit": "80b9b10c39e7cc4ab6a70326156ce393be32d29d",
+      "dirty": false,
+      "source": "BATCH_SNAPSHOT",
+      "snapshotSha256": "2641a6a8f05858a526fe61dd212742d98f17575b6ffa64669cdc9ba0890d726d"
+    },
+    "sha256": {
+      "test/vote.js": "ba18920784042f7ce911168180682dc9bf7fa0b743b25a9e797eeb3e1faf0953",
+      "../utils/randomScalar.js": "f570df820f9a680d14057233d957419aceed987abfda32da6b7855d2feb24b38",
+      "utils/voteRun.js": "cec88d30d15002be118e2333bcc6d498cce8e2f0146b32d4cb1223a6542a7f25",
+      "utils/ballot.js": "0286a7c5969d4cc12dfd6f68faaecc71332488595a64683de6803fbd2d8b28f1",
+      "circuits/VoteProofCombined.circom": "6557e198c42674412c2bd4287f64794fec2074b1e595367b74a20dd44ec99d50",
+      "circuits/VoterValidity.circom": "6b0e5d3949179b17f94b7da989af143c0d232260256bc72be7fd0d5a64a46f6c",
+      "circuits/CiphertextValidity.circom": "7ea6be45a5dfff08d937c74c4e26ebdd1d2ff2511b281385d10e2e7eed377c47",
+      "circuits/build/VoteProofCombined/VoteProofCombined_js/VoteProofCombined.wasm": "29812f7fb77c12ff68fd229234c3d046887e3663372c530c51c71c0df4e23a6b",
+      "circuits/build/VoteProofCombined/VoteProofCombined.zkey": "83d1693085c39a019c52ef8c5a89ce761623593887eccf287504a1fd07abde13",
+      "circuits/build/VoteProofCombined/VoteProofCombined_vkey.json": "37d6a6911fb8497662979f3a2a79cd62cb9f69f7f020da0b22ae7484adf98d4a",
+      "data/voter_data_for_db_1000.json": "bb667a178e1151a8748c6bbec4d9bf83541d69c63f9d40dc64f70dcd9402f1c3"
+    }
+  },
+  "setup": {
+    "status": "REUSED",
+    "method": "table5-v1",
+    "storageUnit": "MiB",
+    "environment": {
+      "circom": "circom compiler 2.1.6",
+      "ptauSha256": "6b662a324867139fb1a20a324d90b6ff61856dfb23f59326909f14b0e2483ae0"
+    },
+    "metricsFile": null,
+    "startedAt": "2026-12-18T19:32:37.974Z",
+    "finishedAt": "2026-12-18T19:32:40.960Z",
+    "artifacts": {
+      "VoteProofCombined": {
+        "publicSignals": 6,
+        "sha256": {
+          "circuits/VoteProofCombined.circom": "6557e198c42674412c2bd4287f64794fec2074b1e595367b74a20dd44ec99d50",
+          "circuits/build/VoteProofCombined/VoteProofCombined.r1cs": "8996f7c0677e0a7e16705c614161daa5032ec32ba5fb716ef604c983a682cd80",
+          "circuits/build/VoteProofCombined/VoteProofCombined.sym": "e3bce3922667201de8db1594cf69882179498bf203c8583593df5d01eb6bc26f",
+          "circuits/build/VoteProofCombined/VoteProofCombined_js/VoteProofCombined.wasm": "29812f7fb77c12ff68fd229234c3d046887e3663372c530c51c71c0df4e23a6b",
+          "circuits/build/VoteProofCombined/VoteProofCombined.zkey": "83d1693085c39a019c52ef8c5a89ce761623593887eccf287504a1fd07abde13",
+          "circuits/build/VoteProofCombined/VoteProofCombined_vkey.json": "37d6a6911fb8497662979f3a2a79cd62cb9f69f7f020da0b22ae7484adf98d4a",
+          "contracts/VoteProofCombinedVerifier.sol": "1250d96d8165ce95c2ecb4ae037286c6099dbc4aebfebd95ea676f42e333fe72"
+        }
+      },
+      "TallyValidity": {
+        "publicSignals": 75,
+        "sha256": {
+          "circuits/TallyValidity.circom": "ebce8db8c1d63a92d909bd4394711f046491d63b8144c4b562c1ac1bd033e259",
+          "circuits/build/TallyValidity/TallyValidity.r1cs": "f82dabedb71b4c7d9e928acea69ad98fb889a4a1d962d8b76979f8f64915e1a0",
+          "circuits/build/TallyValidity/TallyValidity.sym": "4e0e3c6ba441210d646b29a5f9ca49674ca1f18f6b48ce4c6b4a2627e6b81521",
+          "circuits/build/TallyValidity/TallyValidity_js/TallyValidity.wasm": "1b802ac97e8e0f6bc5f0f91f8a6d7fec3ffd7221d226cc1f29c092f39f8d4c45",
+          "circuits/build/TallyValidity/TallyValidity.zkey": "54e65d173581a677f363b17b1003f53fc9e02789b08c11b2b39e88c33d484440",
+          "circuits/build/TallyValidity/TallyValidity_vkey.json": "dbada197d321800254e31eba16d4c1581de4b01dd090453bba98c641987626d7",
+          "contracts/TallyValidityVerifier.sol": "8e1685c39039bba87902b9ae620617283951f88b4c3dd7aec2af8937db9d3938"
+        }
+      },
+      "PartialDecryption": {
+        "publicSignals": 44,
+        "sha256": {
+          "circuits/PartialDecryption.circom": "7761bed829bfce7d801135f8c53ac8f9d13278e5527c632bbe8f14362f6ad0fa",
+          "circuits/build/PartialDecryption/PartialDecryption.r1cs": "cd5f08bdef6feb3dc065f657f8703dbd725d8024e9eda5272ecf6a9ba3fb8659",
+          "circuits/build/PartialDecryption/PartialDecryption.sym": "860558ce409fdadb836b4d4afb3455d4acebe351e39f1522046268d895ca5ced",
+          "circuits/build/PartialDecryption/PartialDecryption_js/PartialDecryption.wasm": "71db7c2348e83c521ebb429f4d4eb142996a751853f0f2a0a6b2d090e7ec9083",
+          "circuits/build/PartialDecryption/PartialDecryption.zkey": "6031de38e39c5a93d95a64ffd86174f4332924ce3058e24f7f9a4ede7e9cd7a6",
+          "circuits/build/PartialDecryption/PartialDecryption_vkey.json": "dad659fd9d5fc9133806f76ba9b8c63a611dec69364ff5a4e8cb90697ce0b154",
+          "contracts/PartialDecryptionVerifier.sol": "cf6d672031df63c9da4b0a44d4c46c3b565d21a64aa96a880314f37cdb932677"
+        }
+      }
+    },
+    "reused": {
+      "VoteProofCombined": {
+        "buildKey": "862e404f7cd1dadb1a39e1bf6c28160b115f891e6bd5a2ce289ee3cb6b3fd669",
+        "builtAt": "2026-12-10T15:10:50.737Z",
+        "sourceRun": "/home/phithong/zk-voting/CAMS-V/data/batches/PREBUILD/20261210T144217315Z_246080fc/setups/B/TN1/Q10S1/20261210T144217315Z_246080fc_TN1_S01_Q10S1_B/run.json",
+        "generation": "c6d7cf96-f45f-4e89-b5a9-951dee6844d2",
+        "metrics": {
+          "circuit": "VoteProofCombined",
+          "compile_time_s": 10.702277513,
+          "compile_size_mb": 28.791072845458984,
+          "zkey_time_s": 77.272134695,
+          "zkey_size_mb": 24.392011642456055,
+          "export_time_s": 1.1194103319999995,
+          "export_size_mb": 0.008518218994140625,
+          "total_time_s": 89.09382253999999,
+          "total_size_mb": 53.19160270690918,
+          "constraints": 40405
+        }
+      },
+      "TallyValidity": {
+        "buildKey": "f507c0d17b3a42cd34eb0372b0ffe5a78fbb4f7ad843ab52405bb0e897d86c56",
+        "builtAt": "2026-12-10T15:16:13.851Z",
+        "sourceRun": "/home/phithong/zk-voting/CAMS-V/data/batches/PREBUILD/20261210T144217315Z_246080fc/setups/B/TN1/Q10S1/20261210T144217315Z_246080fc_TN1_S01_Q10S1_B/run.json",
+        "generation": "a565ae74-bcf9-4485-89d1-8e2796e73099",
+        "metrics": {
+          "circuit": "TallyValidity",
+          "compile_time_s": 6.56699144100002,
+          "compile_size_mb": 31.066105842590332,
+          "zkey_time_s": 111.506519676,
+          "zkey_size_mb": 53.20854377746582,
+          "export_time_s": 2.409372035999957,
+          "export_size_mb": 0.03287315368652344,
+          "total_time_s": 120.48288315299997,
+          "total_size_mb": 84.30752277374268,
+          "constraints": 109217
+        }
+      },
+      "PartialDecryption": {
+        "buildKey": "1e2e1e286890e0aaf15586d18c02971fff1b223c432095b2ddbd6a48b1c8e8b8",
+        "builtAt": "2026-12-10T15:12:59.532Z",
+        "sourceRun": "/home/phithong/zk-voting/CAMS-V/data/batches/PREBUILD/20261210T144217315Z_246080fc/setups/B/TN1/Q10S1/20261210T144217315Z_246080fc_TN1_S01_Q10S1_B/run.json",
+        "generation": "75917536-8982-4774-80c1-d082b3431445",
+        "metrics": {
+          "circuit": "PartialDecryption",
+          "compile_time_s": 5.961148706999985,
+          "compile_size_mb": 20.76552963256836,
+          "zkey_time_s": 72.49127864,
+          "zkey_size_mb": 36.72134590148926,
+          "export_time_s": 1.559329043000005,
+          "export_size_mb": 0.02193927764892578,
+          "total_time_s": 80.01175638999999,
+          "total_size_mb": 57.50881481170654,
+          "constraints": 69178
+        }
+      }
+    },
+    "reusedMetricsFile": "circuit_setup_reused_metrics.csv"
+  },
+  "pipeline": {
+    "status": "COMPLETED",
+    "stage": "finished",
+    "startedAt": "2026-12-18T19:32:37.375Z",
+    "finishedAt": "2026-12-18T19:42:30.786Z"
+  },
+  "planned": {
+    "measuredBallots": 100,
+    "warmupBallots": 1
+  },
+  "summary": {
+    "attempted": 101,
+    "accepted": 101,
+    "failed": 0,
+    "measuredAttempts": 100,
+    "measuredAccepted": 100,
+    "measuredFailed": 0,
+    "measuredSuccessRate": 1,
+    "timingsMs": {
+      "prepareMs": {
+        "count": 100,
+        "mean": 4020.7047862700024,
+        "median": 3994.827882000027,
+        "p95": 4204.925605000055,
+        "sd": 129.15955606975564
+      },
+      "uploadMs": {
+        "count": 100,
+        "mean": 45.64496646999845,
+        "median": 44.69507399998838,
+        "p95": 55.57109599997057,
+        "sd": 6.412857627240925
+      },
+      "preacceptMs": {
+        "count": 100,
+        "mean": 12.934224010001271,
+        "median": 12.615322999990894,
+        "p95": 15.179418000014266,
+        "sd": 1.6949430714732159
+      },
+      "submitToReceiptMs": {
+        "count": 100,
+        "mean": 16.765752280000015,
+        "median": 16.281805000013264,
+        "p95": 19.35327800000232,
+        "sd": 2.2839158380221476
+      },
+      "endToEndMs": {
+        "count": 100,
+        "mean": 4096.049729030001,
+        "median": 4075.6514749999915,
+        "p95": 4276.327288999979,
+        "sd": 131.049291627228
+      },
+      "acceptancePhaseMs": {
+        "count": 100,
+        "mean": 29.69997629000129,
+        "median": 28.774997500004247,
+        "p95": 33.74512799999502,
+        "sd": 3.688408489830558
+      }
+    },
+    "gasUsed": {
+      "firstAccepted": "320403",
+      "measured": {
+        "count": 100,
+        "mean": 303295.56,
+        "median": 303303,
+        "p95": 303315,
+        "sd": 19.20454491662183
+      }
+    },
+    "expectedTally": [
+      10,
+      11,
+      14,
+      11,
+      10,
+      8,
+      9,
+      18,
+      3,
+      7
+    ]
+  },
+  "voteStatus": "COMPLETED",
+  "failureReason": null,
+  "networkExecution": {
+    "rpc": "[redacted URL]",
+    "chainId": "0x7a69",
+    "clientVersion": "HardhatNetwork/2.30.0/@nomicfoundation/edr/0.3.8",
+    "blockNumber": "0x0",
+    "blockGasLimit": "0x5f5e100",
+    "instanceId": "0x2790d7350b10d5469c785bbefed62fe05a9333823b47c6d2cd7bf1c2e4d809c2",
+    "hardfork": "osaka",
+    "hardforkEvidence": "Explicitly configured by this launcher for its own local node",
+    "nodeConfigSha256": "d55d93aa60aeebb4a61e88a2197853df02a58e748286610267025ffb9ba99090"
+  }
+}

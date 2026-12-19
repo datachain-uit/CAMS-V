@@ -19,12 +19,12 @@ Prepare the mode dependencies, voter data and PTAU file as described in the
 
 ```bash
 # Short E1 check
-node LocalNode/experiment.js --hardfork osaka --tn1 --scenario BASE --sessions 1 --ballots 3
+node LocalNode/experiment.js --hardfork osaka --e1 --scenario BASE --sessions 1 --ballots 3
 
 # E1, E2 and full E3
-node LocalNode/experiment.js --hardfork osaka --tn1
-node LocalNode/experiment.js --hardfork osaka --tn2
-node LocalNode/experiment.js --hardfork osaka --tn3-all
+node LocalNode/experiment.js --hardfork osaka --e1
+node LocalNode/experiment.js --hardfork osaka --e2
+node LocalNode/experiment.js --hardfork osaka --e3-all
 
 # E5
 node LocalNode/experiment.js --hardfork osaka --baseline --sessions 5 --ballots 100 --registered 1000

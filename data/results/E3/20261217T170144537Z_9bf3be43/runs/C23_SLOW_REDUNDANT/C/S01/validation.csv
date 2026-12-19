@@ -1,0 +1,4 @@
+attempt,trial,role,expectedApproval,observedApproval,expectedAccepted,observedStatus,passed,reasons,deadlineMs,affectedIds,behavior,countBefore,countAtDecision,countAfterDrain,matchingEvents,nullifierUsed,snapshotStable,lateResponses
+2,1,CASE,THRESHOLD_REACHED,THRESHOLD_REACHED,true,ACCEPTED,true,[],5000,[2],SLOW,1,2,2,1,true,true,"[{""trusteeId"":2,""atMs"":6033.370581000001,""status"":""REJECTED""}]"
+3,2,CASE,THRESHOLD_REACHED,THRESHOLD_REACHED,true,ACCEPTED,true,[],5000,[3],SLOW,2,3,3,1,true,true,"[{""trusteeId"":3,""atMs"":6032.595798999999,""status"":""REJECTED""}]"
+4,3,CASE,THRESHOLD_REACHED,THRESHOLD_REACHED,true,ACCEPTED,true,[],5000,[1],SLOW,3,4,4,1,true,true,"[{""trusteeId"":1,""atMs"":6028.661355999997,""status"":""REJECTED""}]"

@@ -1,0 +1,7 @@
+attempt,trial,role,expectedApproval,observedApproval,expectedAccepted,observedStatus,passed,reasons,deadlineMs,affectedIds,behavior,countBefore,countAtDecision,countAfterDrain,matchingEvents,nullifierUsed,snapshotStable,lateResponses
+2,1,CASE,TIMEOUT,TIMEOUT,false,REJECTED,true,[],5000,"[2,3]",SLOW,1,1,1,0,false,true,"[{""trusteeId"":2,""atMs"":6144.708995999999,""status"":""APPROVED""},{""trusteeId"":3,""atMs"":6163.756747999998,""status"":""APPROVED""}]"
+3,1,RECOVERY,THRESHOLD_REACHED,THRESHOLD_REACHED,true,ACCEPTED,true,[],5000,[],NORMAL,1,2,2,1,true,true,"[{""trusteeId"":1,""atMs"":156.36321399999724,""status"":""APPROVED""}]"
+4,2,CASE,TIMEOUT,TIMEOUT,false,REJECTED,true,[],5000,"[3,1]",SLOW,2,2,2,0,false,true,"[{""trusteeId"":1,""atMs"":6108.337541000001,""status"":""APPROVED""},{""trusteeId"":3,""atMs"":6119.779567000001,""status"":""APPROVED""}]"
+5,2,RECOVERY,THRESHOLD_REACHED,THRESHOLD_REACHED,true,ACCEPTED,true,[],5000,[],NORMAL,2,3,3,1,true,true,"[{""trusteeId"":2,""atMs"":286.61947000000146,""status"":""APPROVED""}]"
+6,3,CASE,TIMEOUT,TIMEOUT,false,REJECTED,true,[],5000,"[1,2]",SLOW,3,3,3,0,false,true,"[{""trusteeId"":1,""atMs"":6154.018289,""status"":""APPROVED""},{""trusteeId"":2,""atMs"":6159.488358000002,""status"":""APPROVED""}]"
+7,3,RECOVERY,THRESHOLD_REACHED,THRESHOLD_REACHED,true,ACCEPTED,true,[],5000,[],NORMAL,3,4,4,1,true,true,"[{""trusteeId"":2,""atMs"":134.83795700000337,""status"":""APPROVED""}]"

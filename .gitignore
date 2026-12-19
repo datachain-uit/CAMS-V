@@ -3,9 +3,8 @@ EXPERIMENT*
 !/Mode C/EXPERIMENTS.md
 data/*
 !data/results/
-run*
+/run*
 !/run_experiments.js
-!/Baseline/run_baselines.js
 /baseline-proof-artifacts.tar.gz
 utils/retry*
 draw

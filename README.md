@@ -59,7 +59,7 @@ CAMS-V/
 ├── Sepolia/                    # Sepolia experiment runner
 ├── Baseline/                   # Baseline implementations and runner
 ├── utils/                      # Shared experiment utilities
-├── run_experiments.js          # Root runner for TN1, TN2 and TN3
+├── run_experiments.js          # Root runner for E1, E2 and E3
 └── README.md                   # Project overview and execution guide
 ```
 
@@ -214,15 +214,19 @@ committing. Generated credentials are test data and must not be shared.
 
 ---
 
-# Collected experiment results
+# Collected Experiment Results
 
-Results are collected in `data/results/E1` through `E5`. Each batch has its own
-folder with run data and provenance. Use `data/results/INDEX.csv` to find a batch.
-These generated files are not tracked in Git.
+Sanitized results for E1 through E5 are tracked in Git under `data/results/E1`
+through `data/results/E5` (heavy runtime workspaces and caches such as
+`data/batches/` and `data/circuit-cache/` remain excluded). Each batch has its
+own folder containing `batch.json`, summary CSVs, per-run `run.json` manifests,
+and per-ballot `ballots.csv` measurements. Start with
+[`data/results/INDEX.csv`](data/results/INDEX.csv) to locate a batch and its
+associated commit/tag.
 
-E1, E2, E4 and E5 record gas and OAL statistics, including mean, median and
-P95. E3 records validation outcomes. Circuit setup results marked as reused
-refer to the original build, not a new setup measurement.
+E1, E2, E4 and E5 record per-ballot gas and OAL statistics, including mean,
+median and P95. E3 records validation outcomes. Circuit setup results marked as
+reused refer to the original build, not a new setup measurement.
 
 ---
 
@@ -232,10 +236,10 @@ Run the following commands from the CAMS-V root:
 
 | Experiment | Command | Description |
 | ---------- | ------- | ----------- |
-| E1 | `node LocalNode/experiment.js --hardfork osaka --tn1` | Compare the three modes across election configurations |
-| E2 | `node LocalNode/experiment.js --hardfork osaka --tn2` | Evaluate Mode C threshold configurations |
-| E3 | `node LocalNode/experiment.js --hardfork osaka --tn3-all` | Run all validation cases |
-| E4 | `node Sepolia/sepolia.js --sessions 3 --ballots 20` | Evaluate the three modes on Sepolia |
+| E1 | `node LocalNode/experiment.js --hardfork osaka --e1` | Compare the three modes across election configurations |
+| E2 | `node LocalNode/experiment.js --hardfork osaka --e2` | Evaluate Mode C threshold configurations |
+| E3 | `node LocalNode/experiment.js --hardfork osaka --e3-all` | Run all validation cases |
+| E4 | `node Sepolia/sepolia.js --sessions 5 --ballots 20` | Evaluate the three modes on Sepolia |
 | E5 | `node LocalNode/experiment.js --hardfork osaka --baseline --sessions 5 --ballots 100 --registered 1000` | Compare baseline implementations |
 
 E1 and E2 default to five sessions with one warm-up and 100 measured ballots
@@ -243,14 +247,45 @@ per run. Matching circuits are reused from `data/circuit-cache/`. Commit the
 source before final runs. Use `--allow-dirty` only for development runs.
 
 E1–E4 need voter data prepared separately for each mode and voter count. For
-the full E1, prepare the 1,000, 10,000 and 100,000 voter fixtures. The single
-mode example above shows how to generate a fixture after selecting its size.
+the full E1, prepare the 1,000, 10,000 and 100,000 voter fixtures.
 
 The local launcher starts its own node, so port 8545 must be free. E1–E4
 require IPFS. E4 also requires Sepolia configuration and test ETH. E5 requires
 the baseline proof artifacts and Docker for Emami.
 
-For setup and additional options, see [LocalNode](LocalNode/README.md),
+## Quick Verification (Smoke Test)
+
+To verify the full local reproduction pipeline end-to-end without waiting for a
+multi-hour benchmark, run the steps below from the CAMS-V root (after installing
+dependencies, restoring `powersOfTau28_hez_final_17.ptau`, and starting
+`ipfs daemon` in another terminal):
+
+1. Generate the 1,000-voter fixtures for Modes A, B and C (used by E1 `BASE`, E2, E3 and E4):
+
+```bash
+(cd "Mode A" && node scripts/prepare.js 1000 2 1 && node scripts/gen_voter.js)
+(cd "Mode B" && node scripts/prepare.js 1000 2 1 && node scripts/gen_voter.js)
+(cd "Mode C" && node scripts/prepare.js 1000 2 1 3 2 && node scripts/gen_voter.js)
+```
+
+2. Restore tracked mode files modified by `prepare.js` so the Git tree stays clean
+   (the generated `Mode */data/voter_*.json` fixtures are gitignored and preserved):
+
+```bash
+git checkout -- "Mode A" "Mode B" "Mode C"
+```
+
+3. Run short smoke checks (ensure port 8545 is free):
+
+```bash
+# Short E1 check (BASE scenario, 1 session, 3 measured ballots per mode)
+node LocalNode/experiment.js --hardfork osaka --e1 --scenario BASE --sessions 1 --ballots 3
+
+# Short E5 baseline check (after restoring baseline proof artifacts; see Baseline/README.md)
+node LocalNode/experiment.js --hardfork osaka --baseline --sessions 1 --ballots 10 --registered 25
+```
+
+For full setup and additional options, see [LocalNode](LocalNode/README.md),
 [Sepolia](Sepolia/README.md), [Baseline](Baseline/README.md) and
 [Mode C experiments](<Mode C/EXPERIMENTS.md>).
 

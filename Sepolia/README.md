@@ -31,7 +31,7 @@ node Sepolia/sepolia.js --dry-run
 node Sepolia/sepolia.js --sessions 1 --ballots 5
 
 # E4
-node Sepolia/sepolia.js --sessions 3 --ballots 20
+node Sepolia/sepolia.js --sessions 5 --ballots 20
 ```
 
 Each run includes one warm-up ballot. Use `--modes A,B,C` to choose modes.

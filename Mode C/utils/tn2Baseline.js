@@ -87,17 +87,19 @@ function matchesBaseline(
 }
 
 function findBaseline(root, context) {
-  const directory = path.join(root, "data/experiments/TN1/BASE");
-  if (!fs.existsSync(directory)) return null;
-  for (const name of fs.readdirSync(directory).sort().reverse()) {
-    const file = path.join(directory, name, "run.json");
-    if (!fs.existsSync(file)) continue;
-    const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
-    if (
-      matchesBaseline(root, manifest, context) &&
-      fs.existsSync(path.join(path.dirname(file), "ballots.csv"))
-    )
-      return { file, manifest, sha256: hashFile(file) };
+  for (const expDir of ["E1", "TN1"]) {
+    const directory = path.join(root, "data/experiments", expDir, "BASE");
+    if (!fs.existsSync(directory)) continue;
+    for (const name of fs.readdirSync(directory).sort().reverse()) {
+      const file = path.join(directory, name, "run.json");
+      if (!fs.existsSync(file)) continue;
+      const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
+      if (
+        matchesBaseline(root, manifest, context) &&
+        fs.existsSync(path.join(path.dirname(file), "ballots.csv"))
+      )
+        return { file, manifest, sha256: hashFile(file) };
+    }
   }
   return null;
 }

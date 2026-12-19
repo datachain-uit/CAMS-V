@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "status": "COMPLETED",
+  "startedAt": "2026-12-18T03:03:49.136Z",
+  "system": "sangraula",
+  "runId": "S02_82094a60",
+  "batchId": "20261218T020225942Z_82094a60",
+  "session": 2,
+  "registeredCredentials": 1000,
+  "measuredBallots": 100,
+  "warmupBallots": 1,
+  "candidates": 2,
+  "selections": 1,
+  "merkleDepth": 20,
+  "batchSize": 1,
+  "sourceRoot": "/home/phithong/zk-voting/CAMS-V/Baseline/zkp-voting4",
+  "sourceGit": {
+    "commit": "80b9b10c39e7cc4ab6a70326156ce393be32d29d",
+    "dirty": false
+  },
+  "host": {
+    "platform": "linux",
+    "release": "6.6.87.2-microsoft-standard-WSL2",
+    "cpu": "AMD Ryzen 5 6600HS Creator Edition",
+    "totalMemoryBytes": 14331129856,
+    "node": "v22.20.0"
+  },
+  "measurement": {
+    "bvc": "Receipt gas per accepted ballot. For a batch: receipt gas / actual accepted batch size.",
+    "oal": "Monotonic elapsed time from each ballot's preparation start to its successful acceptance receipt.",
+    "excluded": [
+      "credential registration",
+      "deployment",
+      "circuit compilation and setup",
+      "tally",
+      "post-receipt validation",
+      "result-file writing"
+    ],
+    "externalBatchCollectionWaitMs": 0,
+    "batchNote": "A full batch is prepared locally without an injected arrival delay. Each ballot includes its own preparation, the remaining serial batch assembly, shared BB/proof processing and the shared receipt. Batch latency is never divided by batch size.",
+    "warmupExcludedFromStatistics": true,
+    "failedRunsExcludedFromFinalSummary": true,
+    "independenceUnit": "fresh election deployment / session; ballots sharing an Emami batch are not independent transactions"
+  },
+  "sourceHashes": {
+    "contracts/Lock.sol": "68dc35fe3e5807e0d608e5f0eac2c37f76a16829bec83d8a1dfa0c0994e88973",
+    "contracts/Verifier.sol": "0c5489c7912907f7f79ee13af6111c65b16db8b783f3cdf7b0132dc6fed80ba6",
+    "contracts/ZKTreeVote.sol": "0a6f168586440d73f58a02c92a37cac926c34337b0a7f4ba86a6d9e51f60f26c",
+    "hardhat.config.js": "ab582e8afdc47a687565703e984c7e54fc4216e799acca68fe09a21ac3b24449",
+    "keys/Verifier.zkey": "6555883a30b4735ebb6dc8f8748039c0b1fb6817da15510c3d8fcc7ce8edc62a",
+    "node_modules/zk-merkle-tree/dist/main.js": "56dc42af88fecaa1b36cbcab7a4d544ecadd98a6ac9e672e6835ba659a1cf5ad",
+    "package-lock.json": "179c1d00192d7de8645f3c8e3c52b72f324b6fb906b667406d42fe2aefe35886",
+    "test/utils.js": "92e77c3678e525ade2417a6b2dcf4fdeab83a0468f26956f7e5dfbef3024e878"
+  },
+  "compiler": {
+    "version": "0.8.20",
+    "evmVersion": "paris",
+    "optimizer": {
+      "enabled": true,
+      "runs": 200,
+      "details": {
+        "yul": false
+      }
+    }
+  },
+  "dependencies": {
+    "hardhat": "2.17.2",
+    "ethers": "5.7.2",
+    "snarkjs": null
+  },
+  "networkExecution": {
+    "rpc": "[redacted URL]",
+    "chainId": "0x7a69",
+    "clientVersion": "HardhatNetwork/2.30.0/@nomicfoundation/edr/0.3.8",
+    "blockNumber": "0x0",
+    "blockGasLimit": "0x5f5e100",
+    "instanceId": "0x60a0d013101ce1bb2d5117055501ed3ce8803f4f6cc2f8f4d5cd9f012294bd37",
+    "hardfork": "osaka",
+    "hardforkEvidence": "Explicitly configured by this launcher for its own local node",
+    "nodeConfigSha256": "d55d93aa60aeebb4a61e88a2197853df02a58e748286610267025ffb9ba99090",
+    "hardhatVersion": "2.30.0",
+    "experimental": false,
+    "transactionGasLimit": null,
+    "timestamp": "2026-12-18T02:02:25.593Z"
+  },
+  "chain": {
+    "rpcUrl": "[redacted URL]",
+    "chainId": "0x7a69",
+    "client": "HardhatNetwork/2.30.0/@nomicfoundation/edr/0.3.8",
+    "automine": true,
+    "receiptConfirmations": 1,
+    "deploymentBytecodeSha256": "cce87ec310cb23e2eed4876286793d03cbc75099701d31ca8eca2bf75b3d782b"
+  },
+  "contractAddress": "0x30da3b78B86e8842cB1386F199D4D6e7ae8Fca58",
+  "registrationRoot": "0x0c8ad79e7abeaa91b244dc233d2461199cdf0b2514574d613d69983a9c3630ed",
+  "nativeParameters": {
+    "rsaBits": 2048,
+    "merkleDepth": 20,
+    "proofScope": "native membership and nullifier relation",
+    "encryptedBallotStoredOnChain": true
+  },
+  "finishedAt": "2026-12-18T03:15:33.336Z",
+  "acceptedBallots": 101,
+  "measuredAccepted": 100,
+  "measuredTransactions": 100,
+  "measuredTotalGas": 56010964,
+  "bvcGas": {
+    "n": 100,
+    "mean": 560109.64,
+    "sampleSd": 14.176036117335471,
+    "min": 560077,
+    "median": 560113,
+    "p95": 560125,
+    "max": 560125
+  },
+  "oalMs": {
+    "n": 100,
+    "mean": 4206.111647460001,
+    "sampleSd": 181.58871367582051,
+    "min": 3982.676669999957,
+    "median": 4151.397311499983,
+    "p95": 4521.015235999948,
+    "max": 4954.288739999989
+  },
+  "batchServiceMs": null,
+  "validation": {
+    "registeredCredentials": 1000,
+    "acceptedRecords": 101,
+    "eachReceiptSucceeded": true,
+    "nullifiersConsumed": true,
+    "storedCiphertextsMatch": true,
+    "localDecryptionMatchesExpectedChoices": true,
+    "expectedCountsIncludingWarmup": {
+      "1": 52,
+      "2": 49
+    }
+  }
+}

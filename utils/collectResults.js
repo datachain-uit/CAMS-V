@@ -9,7 +9,16 @@ const { execFileSync } = require("node:child_process");
 const ROOT = path.resolve(__dirname, "..");
 const DEFAULT_DESTINATION = path.join(ROOT, "data", "results");
 const EXPERIMENTS = ["E1", "E2", "E3", "E4", "E5"];
-const MAP = { TN1: "E1", TN2: "E2", TN3: "E3", TN3_SECURITY: "E3" };
+const MAP = {
+  E1: "E1",
+  E2: "E2",
+  E3: "E3",
+  E3_SECURITY: "E3",
+  TN1: "E1",
+  TN2: "E2",
+  TN3: "E3",
+  TN3_SECURITY: "E3",
+};
 const SENSITIVE =
   /^(?:.*private.?key.*|.*secret.?key.*|.*credential.?secret.*|.*mnemonic.*|.*password.*|.*api.?key.*|.*token.*|.*authorization.*)$/i;
 const URL = /https?:\/\/[^\s"<>,]+/g;
@@ -328,8 +337,15 @@ function collect(source, options = {}) {
           path.join(staging, "blocks.json"),
         );
         for (const name of exp === "E3"
-          ? ["tn3_summary.csv", "tn3_security_summary.csv"]
-          : [exp === "E1" ? "tn1_summary.csv" : "tn2_summary.csv"])
+          ? [
+              "e3_summary.csv",
+              "e3_security_summary.csv",
+              "tn3_summary.csv",
+              "tn3_security_summary.csv",
+            ]
+          : exp === "E1"
+            ? ["e1_summary.csv", "tn1_summary.csv"]
+            : ["e2_summary.csv", "tn2_summary.csv"])
           copyCsv(path.join(dir, name), path.join(staging, name));
         const evidence = path.join(
           repositoryRoot,

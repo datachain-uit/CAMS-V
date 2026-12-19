@@ -1,0 +1,4 @@
+trial,step,expected,observed,status,txHash,gasUsed,acceptedBefore,acceptedAfter,nullifierUsed,approvalCount,submitter,partialBefore,partialAfter,partialEventsBefore,partialEventsAfter,detail
+1,TRUSTEE_AUDIT,REFUSE,REFUSE,PASS,0xd1f412daa117426ac469cefc3a71d8c93713f739380e036b2151da06a2629aaf,,,,,,,0,0,0,0,"Same published single-ballot aggregate, independent invocation of trustee script"
+2,TRUSTEE_AUDIT,REFUSE,REFUSE,PASS,0xd1f412daa117426ac469cefc3a71d8c93713f739380e036b2151da06a2629aaf,,,,,,,0,0,0,0,"Same published single-ballot aggregate, independent invocation of trustee script"
+3,TRUSTEE_AUDIT,REFUSE,REFUSE,PASS,0xd1f412daa117426ac469cefc3a71d8c93713f739380e036b2151da06a2629aaf,,,,,,,0,0,0,0,"Same published single-ballot aggregate, independent invocation of trustee script"

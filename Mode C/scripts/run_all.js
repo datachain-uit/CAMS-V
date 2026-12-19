@@ -9,10 +9,10 @@ const {
 
 const args = process.argv.slice(2);
 const FROM_DEPLOY = args.includes("--from-deploy");
-const SECURITY_VALIDATION = args.includes("--tn3-security");
+const SECURITY_VALIDATION = args.includes("--e3-security");
 const ACCEPTANCE_ONLY = args.includes("--acceptance-only");
 const REUSE_CIRCUITS = args.includes("--reuse-circuits");
-const TN3 = args.includes("--tn3");
+const E3 = args.includes("--e3");
 const NETWORK = args.filter((arg) => !arg.startsWith("--"))[0] || "localhost";
 
 const ROOT_DIR = path.resolve(__dirname, "..");
@@ -91,14 +91,14 @@ function planRun(root, env) {
     if (config.registeredVoters !== security.n || config.numCandidates !== security.q ||
         config.numSelections !== security.s || options.measuredBallots !== security.measuredAttempts ||
         options.warmupBallots !== 1 || config.acceptanceThreshold !== security.t || config.totalTrustees !== security.u)
-      throw new Error("TN3 security requires BASE, one valid control and the planned observation count");
+      throw new Error("E3 security requires BASE, one valid control and the planned observation count");
     config.securityValidation = security;
   }
   const validation = require("../utils/tn3Validation").readPlan(env, config.acceptanceThreshold, config.totalTrustees);
   if (validation) {
     if (config.registeredVoters !== 1000 || config.numCandidates !== 2 || config.numSelections !== 1 ||
         options.measuredBallots !== validation.measuredAttempts || options.warmupBallots !== 1)
-      throw new Error("TN3 requires N=1000/q=2/s=1, one NORMAL warm-up and the planned validation attempt count");
+      throw new Error("E3 requires N=1000/q=2/s=1, one NORMAL warm-up and the planned validation attempt count");
     config.validation = validation;
   }
   options.scenarioId ??= `N${config.registeredVoters}_Q${config.numCandidates}_S${config.numSelections}_T${config.acceptanceThreshold}_U${config.totalTrustees}_${config.approvalProfile.scenarioId}`;
@@ -145,10 +145,10 @@ async function main() {
   ensureFileExists(BLOCKCHAIN_CONFIG_PATH);
   const { config, options } = planRun(ROOT_DIR, process.env);
   if (SECURITY_VALIDATION !== Boolean(config.securityValidation))
-    throw new Error("Use --tn3-security and CAMS_SECURITY_CONFIG together");
-  if (TN3 !== Boolean(config.validation) || (TN3 && !ACCEPTANCE_ONLY))
-    throw new Error("TN3 requires --tn3 --acceptance-only and CAMS_TN3_CONFIG together");
-  if (SECURITY_VALIDATION && TN3) throw new Error("Select either TN3 faults or security validation");
+    throw new Error("Use --e3-security and CAMS_SECURITY_CONFIG together");
+  if (E3 !== Boolean(config.validation) || (E3 && !ACCEPTANCE_ONLY))
+    throw new Error("E3 requires --e3 --acceptance-only and CAMS_TN3_CONFIG together");
+  if (SECURITY_VALIDATION && E3) throw new Error("Select either E3 faults or security validation");
   config.pipelineScope = SECURITY_VALIDATION ? "SECURITY_BOUNDARY_VALIDATION" : ACCEPTANCE_ONLY ? "BALLOT_ACCEPTANCE" : "FULL_ELECTION";
   const reservation = reservePipeline(
     path.join(ROOT_DIR, "data/experiments"),

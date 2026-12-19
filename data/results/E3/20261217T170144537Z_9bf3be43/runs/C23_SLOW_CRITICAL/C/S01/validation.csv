@@ -1,0 +1,4 @@
+attempt,trial,role,expectedApproval,observedApproval,expectedAccepted,observedStatus,passed,reasons,deadlineMs,affectedIds,behavior,countBefore,countAtDecision,countAfterDrain,matchingEvents,nullifierUsed,snapshotStable,lateResponses
+2,1,CASE,TIMEOUT,TIMEOUT,false,REJECTED,true,[],5000,"[2,3]",SLOW,1,1,1,0,false,true,"[{""trusteeId"":2,""atMs"":6153.270268999999,""status"":""APPROVED""},{""trusteeId"":3,""atMs"":6156.862862,""status"":""APPROVED""}]"
+3,2,CASE,TIMEOUT,TIMEOUT,false,REJECTED,true,[],5000,"[3,1]",SLOW,1,1,1,0,false,true,"[{""trusteeId"":3,""atMs"":6105.617897,""status"":""APPROVED""},{""trusteeId"":1,""atMs"":6120.651291999999,""status"":""APPROVED""}]"
+4,3,CASE,TIMEOUT,TIMEOUT,false,REJECTED,true,[],5000,"[1,2]",SLOW,1,1,1,0,false,true,"[{""trusteeId"":1,""atMs"":6257.282209000001,""status"":""APPROVED""},{""trusteeId"":2,""atMs"":6265.470536999997,""status"":""APPROVED""}]"

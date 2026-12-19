@@ -1,0 +1,4 @@
+trial,step,expected,observed,status,txHash,gasUsed,acceptedBefore,acceptedAfter,nullifierUsed,approvalCount,submitter,partialBefore,partialAfter,partialEventsBefore,partialEventsAfter,detail
+1,VOTER_DIRECT,ACCEPTED,ACCEPTED,PASS,0x4eb509c31ca416c8b693dd2d4529ba4e932b8ff4398356470011457ddaf80527,97517,1,2,true,2,0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc,,,,,Direct transaction submitted by non-CA voter after trustee checks
+2,VOTER_DIRECT,ACCEPTED,ACCEPTED,PASS,0x3a8a04cb7fa579fbd88bbfc9a361dd8fc20835ba90368f4a152bf9dde8cba1b3,97507,2,3,true,2,0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc,,,,,Direct transaction submitted by non-CA voter after trustee checks
+3,VOTER_DIRECT,ACCEPTED,ACCEPTED,PASS,0x11ffdd75bcf6662523233dcf417fae55656f47f8f9b4121cacda1490e1354337,97536,3,4,true,2,0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc,,,,,Direct transaction submitted by non-CA voter after trustee checks
