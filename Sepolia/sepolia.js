@@ -218,10 +218,20 @@ async function main() {
       encoding: "utf8",
     }).trim(),
     dirty: Boolean(
-      execFileSync("git", ["status", "--porcelain"], {
-        cwd: ROOT,
-        encoding: "utf8",
-      }).trim(),
+      execFileSync(
+        "git",
+        [
+          "status",
+          "--porcelain",
+          "--",
+          ":(top)",
+          ":(top,exclude)data/results",
+        ],
+        {
+          cwd: ROOT,
+          encoding: "utf8",
+        },
+      ).trim(),
     ),
   };
   const id = `${new Date().toISOString().replace(/[-:.]/g, "")}_${crypto.randomBytes(4).toString("hex")}`;

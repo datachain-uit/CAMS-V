@@ -36,7 +36,16 @@ function gitInfo(root, env = process.env) {
       }).trim();
     return {
       commit: run(["rev-parse", "HEAD"]),
-      dirty: Boolean(run(["status", "--porcelain", "--untracked-files=all"])),
+      dirty: Boolean(
+        run([
+          "status",
+          "--porcelain",
+          "--untracked-files=all",
+          "--",
+          ":(top)",
+          ":(top,exclude)data/results",
+        ]),
+      ),
     };
   } catch {
     return { commit: null, dirty: null };

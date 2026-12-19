@@ -35,10 +35,20 @@ async function main() {
       encoding: "utf8",
     }).trim(),
     originalSourceDirty: Boolean(
-      execFileSync("git", ["status", "--porcelain"], {
-        cwd: repo,
-        encoding: "utf8",
-      }).trim(),
+      execFileSync(
+        "git",
+        [
+          "status",
+          "--porcelain",
+          "--",
+          ":(top)",
+          ":(top,exclude)data/results",
+        ],
+        {
+          cwd: repo,
+          encoding: "utf8",
+        },
+      ).trim(),
     ),
     scratch,
     status: "RUNNING",

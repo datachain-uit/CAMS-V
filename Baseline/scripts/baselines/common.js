@@ -96,11 +96,22 @@ function git(root) {
         stdio: ["ignore", "pipe", "ignore"],
       }).trim(),
       dirty: Boolean(
-        execFileSync("git", ["status", "--porcelain", "--untracked-files=normal"], {
-          cwd: root,
-          encoding: "utf8",
-          stdio: ["ignore", "pipe", "ignore"],
-        }).trim(),
+        execFileSync(
+          "git",
+          [
+            "status",
+            "--porcelain",
+            "--untracked-files=normal",
+            "--",
+            ":(top)",
+            ":(top,exclude)data/results",
+          ],
+          {
+            cwd: root,
+            encoding: "utf8",
+            stdio: ["ignore", "pipe", "ignore"],
+          },
+        ).trim(),
       ),
     };
   } catch {

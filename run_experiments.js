@@ -304,7 +304,14 @@ function getGitInfo() {
 
   const statusResult = spawnSync(
     "git",
-    ["status", "--porcelain", "--untracked-files=all"],
+    [
+      "status",
+      "--porcelain",
+      "--untracked-files=all",
+      "--",
+      ":(top)",
+      ":(top,exclude)data/results",
+    ],
     {
       cwd: ROOT,
       encoding: "utf8",
