@@ -2,6 +2,10 @@
 
 CAMS-V is a blockchain-based e-voting prototype that supports multiple ballot verification strategies within a unified election workflow.
 
+CAMS-V project code is available under the [MIT License](LICENSE). Third-party
+baseline implementations have separate rights and are described in
+[Baseline/README.md](Baseline/README.md).
+
 The repository contains three verification modes:
 
 - **Mode A**: off-chain authority verification

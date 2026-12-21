@@ -4,6 +4,17 @@ E5 compares CAMS-V with three implementations under their own configurations:
 Sangraula uses Merkle depth 20, ElSheikh uses the 63-bit prototype, and Emami
 uses batches of ten.
 
+## Sources and licensing
+
+- Sangraula: [zkp-voting4](https://github.com/purusang/zkp-voting4), the
+  source recorded in the original local clone.
+- ElSheikh: [zk-Evote-HTLP](https://github.com/mhgharieb/zk-Evote-HTLP).
+- Emami: [off-chain-evoting](https://github.com/ashkanemami/off-chain-evoting).
+  `zoff-hardhat` is the adapted Hardhat implementation used in E5.
+
+The baseline implementations are adapted from the original authors' projects.
+Their licensing terms are separate from the CAMS-V MIT license.
+
 ## Setup
 
 From the CAMS-V root, install each baseline's dependencies:
