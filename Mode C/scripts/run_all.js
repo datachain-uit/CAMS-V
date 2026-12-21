@@ -168,7 +168,7 @@ async function main() {
     CAMS_PIPELINE_SCOPE: config.pipelineScope,
   };
   const execute = (cmd, args) => runCommand(cmd, args, { env });
-  console.log("Pipeline results: " + reservation.directory);
+  console.log("Pipeline results: " + require("url").pathToFileURL(reservation.directory).href);
   try {
     if (!FROM_DEPLOY) {
       execute("node", ["scripts/circom.js", ...CIRCUITS]);
@@ -236,7 +236,7 @@ async function main() {
       finished: true,
     });
     console.log("\nAll steps completed.");
-    console.log("Results saved: " + reservation.directory);
+    console.log("Results saved: " + require("url").pathToFileURL(reservation.directory).href);
   } catch (error) {
     updatePipeline(reservation.directory, reservation.token, {
       error: error.message,

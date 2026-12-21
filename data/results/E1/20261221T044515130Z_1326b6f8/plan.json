@@ -1,0 +1,88 @@
+{
+  "batchId": "20261221T044515130Z_1326b6f8",
+  "seed": "20261221T044515130Z_1326b6f8",
+  "createdAt": "2026-12-21T04:45:15.651Z",
+  "git": {
+    "commit": "af6ab165b5bf0a0db40ef29890be3375f9ad41fa",
+    "dirty": false
+  },
+  "source": {
+    "provenancePath": "data/batches/E1/20261221T044515130Z_1326b6f8/source.json",
+    "snapshotSha256": "d120a88c68639abf5a64d3aaacba79ff82b9bc9b9bb67585a79e86a70bb110eb",
+    "execution": "ISOLATED_WORKSPACE"
+  },
+  "options": {
+    "dryRun": false,
+    "groups": [
+      "E1"
+    ],
+    "filter": "BASE",
+    "sessions": 1,
+    "ballots": 20,
+    "seed": null,
+    "allowDirty": false,
+    "rebuildCircuits": false
+  },
+  "network": {
+    "rpc": "[redacted URL]",
+    "chainId": "0x7a69",
+    "clientVersion": "HardhatNetwork/2.30.0/@nomicfoundation/edr/0.3.8",
+    "blockNumber": "0x0",
+    "blockGasLimit": "0x5f5e100",
+    "instanceId": "0x9aeeedeb5d9679ac54f70d76d7072bce13247fd73355d5fff4fd1dba21a49463",
+    "hardfork": "amsterdam",
+    "hardforkEvidence": "Explicitly configured by this launcher for its own local node",
+    "nodeConfigSha256": "d55d93aa60aeebb4a61e88a2197853df02a58e748286610267025ffb9ba99090",
+    "transactionGasLimit": 80000000
+  },
+  "totalJobs": 3,
+  "totalMeasured": 60,
+  "totalWarmup": 3,
+  "totalBallotAttempts": 63,
+  "jobs": [
+    {
+      "experimentId": "E1",
+      "scenario": {
+        "id": "BASE",
+        "n": 1000,
+        "q": 2,
+        "s": 1
+      },
+      "mode": "B",
+      "session": 1,
+      "sessionId": "20261221T044515130Z_1326b6f8_E1_S01",
+      "runId": "20261221T044515130Z_1326b6f8_E1_S01_BASE_B",
+      "measuredBallots": 20
+    },
+    {
+      "experimentId": "E1",
+      "scenario": {
+        "id": "BASE",
+        "n": 1000,
+        "q": 2,
+        "s": 1
+      },
+      "mode": "C",
+      "session": 1,
+      "sessionId": "20261221T044515130Z_1326b6f8_E1_S01",
+      "runId": "20261221T044515130Z_1326b6f8_E1_S01_BASE_C",
+      "measuredBallots": 20
+    },
+    {
+      "experimentId": "E1",
+      "scenario": {
+        "id": "BASE",
+        "n": 1000,
+        "q": 2,
+        "s": 1
+      },
+      "mode": "A",
+      "session": 1,
+      "sessionId": "20261221T044515130Z_1326b6f8_E1_S01",
+      "runId": "20261221T044515130Z_1326b6f8_E1_S01_BASE_A",
+      "measuredBallots": 20
+    }
+  ],
+  "collectionNote": "Filtered to E1. The original batch may contain other experiments.",
+  "originalTotalJobs": 3
+}

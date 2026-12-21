@@ -430,7 +430,7 @@ async function main() {
     },
     provenance: await provenance(),
   });
-  console.log("Mode C results: " + run.directory);
+  console.log("Mode C results: " + require("url").pathToFileURL(run.directory).href);
   const validationRecorder = validationPlan ? tn3.createRecorder(run.directory) : null;
   let temporaryDirectory;
   let pool = [];
@@ -565,7 +565,7 @@ async function main() {
       ", failed=" +
       result.summary.failed,
   );
-  console.log("Results saved: " + run.directory);
+  console.log("Results saved: " + require("url").pathToFileURL(run.directory).href);
   if (validationPlan) console.log(`TN3 checks: ${result.validation.summary.passed ?? 0}/${validationPlan.measuredAttempts}; ${result.validation.summary.status}`);
   if ((result.voteStatus ?? result.status) !== "COMPLETED")
     throw new Error(

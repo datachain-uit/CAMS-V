@@ -359,7 +359,7 @@ async function main() {
     },
     provenance: await provenance(),
   });
-  console.log("Mode A results: " + run.directory);
+  console.log("Mode A results: " + require("url").pathToFileURL(run.directory).href);
   let temporaryDirectory;
   let fatalError = null;
   try {
@@ -452,7 +452,7 @@ async function main() {
       ", failed=" +
       result.summary.failed,
   );
-  console.log("Results saved: " + run.directory);
+  console.log("Results saved: " + require("url").pathToFileURL(run.directory).href);
   if ((result.voteStatus ?? result.status) !== "COMPLETED")
     throw new Error(
       result.failureReason + "; results retained in " + run.directory,

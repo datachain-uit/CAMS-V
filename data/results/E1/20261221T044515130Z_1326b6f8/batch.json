@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "experiment": "E1",
+  "batchId": "20261221T044515130Z_1326b6f8",
+  "originalKind": "hardhat",
+  "status": "COMPLETED",
+  "plannedJobs": 3,
+  "completedJobs": 3,
+  "failedJobs": 0,
+  "pendingJobs": 0,
+  "collectedAt": "2026-12-21T04:49:19.421Z",
+  "originalDirectory": "/home/phithong/zk-voting/CAMS-V/data/batches/E1/20261221T044515130Z_1326b6f8",
+  "commit": "af6ab165b5bf0a0db40ef29890be3375f9ad41fa",
+  "dirty": false,
+  "note": "Existing results copied for review. Check run.json for individual provenance and measurement scope. Credentials, private files, runtime workspaces, binary proving artifacts and raw logs are excluded. Sensitive fields and credential-bearing URLs are redacted.",
+  "runs": [
+    {
+      "scenario": "BASE",
+      "mode": "B",
+      "session": 1,
+      "runId": "20261221T044515130Z_1326b6f8_E1_S01_BASE_B",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "4dbc988eef1c4b924c52a043a11e9f29b5a7443e4388d359c383f7650257d144",
+      "recordedManifestSha256": "4dbc988eef1c4b924c52a043a11e9f29b5a7443e4388d359c383f7650257d144",
+      "integrity": "MATCH"
+    },
+    {
+      "scenario": "BASE",
+      "mode": "C",
+      "session": 1,
+      "runId": "20261221T044515130Z_1326b6f8_E1_S01_BASE_C",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "6e421abad46a2d69070d8ad35c63688635d9f66ee8cedd5afd1bca56369c9be6",
+      "recordedManifestSha256": "6e421abad46a2d69070d8ad35c63688635d9f66ee8cedd5afd1bca56369c9be6",
+      "integrity": "MATCH"
+    },
+    {
+      "scenario": "BASE",
+      "mode": "A",
+      "session": 1,
+      "runId": "20261221T044515130Z_1326b6f8_E1_S01_BASE_A",
+      "status": "COMPLETED",
+      "filesPresent": true,
+      "missingFiles": [],
+      "originalManifestSha256": "09b0e30e21da4dbe34246459b46feb8cb3ba92c0147689a08ea863a38a66105f",
+      "recordedManifestSha256": "09b0e30e21da4dbe34246459b46feb8cb3ba92c0147689a08ea863a38a66105f",
+      "integrity": "MATCH"
+    }
+  ],
+  "network": {
+    "rpc": "[redacted URL]",
+    "chainId": "0x7a69",
+    "clientVersion": "HardhatNetwork/2.30.0/@nomicfoundation/edr/0.3.8",
+    "blockNumber": "0x0",
+    "blockGasLimit": "0x5f5e100",
+    "instanceId": "0x9aeeedeb5d9679ac54f70d76d7072bce13247fd73355d5fff4fd1dba21a49463",
+    "hardfork": "amsterdam",
+    "hardforkEvidence": "Explicitly configured by this launcher for its own local node",
+    "nodeConfigSha256": "d55d93aa60aeebb4a61e88a2197853df02a58e748286610267025ffb9ba99090",
+    "transactionGasLimit": 80000000
+  },
+  "scenarios": [
+    "BASE"
+  ],
+  "registered": [
+    1000
+  ],
+  "measuredPerRun": [
+    20
+  ],
+  "sessions": 1,
+  "gitTagsAtCollection": [],
+  "missingRuns": 0,
+  "mismatchedRuns": 0,
+  "runsMissingBallots": 0
+}

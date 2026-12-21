@@ -1121,7 +1121,7 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
         report("FAILED " + label + ": " + error.message.split("\n")[0]);
         report(error.stack ?? error.message, false);
 
-        report("Partial results: " + results, false);
+        report("Partial results: " + require("url").pathToFileURL(results).href, false);
 
         manifest = readManifest(manifestFile) ?? manifest;
 

@@ -1,0 +1,12 @@
+{
+  "rpc": "[redacted URL]",
+  "chainId": "0x7a69",
+  "clientVersion": "HardhatNetwork/2.30.0/@nomicfoundation/edr/0.3.8",
+  "blockNumber": "0x0",
+  "blockGasLimit": "0x5f5e100",
+  "instanceId": "0x9aeeedeb5d9679ac54f70d76d7072bce13247fd73355d5fff4fd1dba21a49463",
+  "hardfork": "amsterdam",
+  "hardforkEvidence": "Explicitly configured by this launcher for its own local node",
+  "nodeConfigSha256": "d55d93aa60aeebb4a61e88a2197853df02a58e748286610267025ffb9ba99090",
+  "transactionGasLimit": 80000000
+}

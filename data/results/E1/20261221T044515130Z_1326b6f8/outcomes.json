@@ -1,0 +1,53 @@
+[
+  {
+    "experimentId": "E1",
+    "scenario": "BASE",
+    "mode": "B",
+    "session": 1,
+    "sessionId": "20261221T044515130Z_1326b6f8_E1_S01",
+    "runId": "20261221T044515130Z_1326b6f8_E1_S01_BASE_B",
+    "plannedMeasured": 20,
+    "plannedWarmup": 1,
+    "status": "COMPLETED",
+    "error": null,
+    "startedAt": "2026-12-21T04:45:15.655Z",
+    "finishedAt": "2026-12-21T04:46:33.766Z",
+    "durationMs": 78111,
+    "manifestPath": "Mode B/data/experiments/E1/BASE/20261221T044515130Z_1326b6f8_E1_S01_BASE_B/run.json",
+    "manifestSha256": "4dbc988eef1c4b924c52a043a11e9f29b5a7443e4388d359c383f7650257d144"
+  },
+  {
+    "experimentId": "E1",
+    "scenario": "BASE",
+    "mode": "C",
+    "session": 1,
+    "sessionId": "20261221T044515130Z_1326b6f8_E1_S01",
+    "runId": "20261221T044515130Z_1326b6f8_E1_S01_BASE_C",
+    "plannedMeasured": 20,
+    "plannedWarmup": 1,
+    "status": "COMPLETED",
+    "error": null,
+    "startedAt": "2026-12-21T04:46:33.769Z",
+    "finishedAt": "2026-12-21T04:48:05.597Z",
+    "durationMs": 91828,
+    "manifestPath": "Mode C/data/experiments/E1/BASE/20261221T044515130Z_1326b6f8_E1_S01_BASE_C/run.json",
+    "manifestSha256": "6e421abad46a2d69070d8ad35c63688635d9f66ee8cedd5afd1bca56369c9be6"
+  },
+  {
+    "experimentId": "E1",
+    "scenario": "BASE",
+    "mode": "A",
+    "session": 1,
+    "sessionId": "20261221T044515130Z_1326b6f8_E1_S01",
+    "runId": "20261221T044515130Z_1326b6f8_E1_S01_BASE_A",
+    "plannedMeasured": 20,
+    "plannedWarmup": 1,
+    "status": "COMPLETED",
+    "error": null,
+    "startedAt": "2026-12-21T04:48:05.599Z",
+    "finishedAt": "2026-12-21T04:49:19.238Z",
+    "durationMs": 73639,
+    "manifestPath": "Mode A/data/experiments/E1/BASE/20261221T044515130Z_1326b6f8_E1_S01_BASE_A/run.json",
+    "manifestSha256": "09b0e30e21da4dbe34246459b46feb8cb3ba92c0147689a08ea863a38a66105f"
+  }
+]
