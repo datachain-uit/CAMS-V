@@ -57,6 +57,17 @@ const THRESHOLDS = [
   s: 1,
 }));
 
+// Mode C ballots that the voter submits without the CA. They run in vote.js,
+// like E1, so their gas and OAL can be compared with the relayed ballots.
+const DIRECT_SUBMISSION = {
+  mode: "C",
+  session: 1,
+  experimentId: "E3_DIRECT",
+  submissionMode: "direct",
+  ballots: 20,
+  scenario: { id: "C_DIRECT_NO_CA", n: 1000, q: 2, s: 1, t: 2, u: 3 },
+};
+
 const SESSIONS = 5;
 const MEASURED_BALLOTS = 100;
 const WARMUP_BALLOTS = 1;
@@ -158,14 +169,16 @@ function makeJobs(batchId, groups = ["E1"], filter = null, options = {}) {
 
   if (groups.includes("E3_SECURITY")) {
     for (const item of [...security.CASES, ...security.ADDITIONAL_CASES]) {
+      const plan = security.makePlan(item.id);
       specs.push({
         mode: item.mode,
         session: 1,
         experimentId: "E3_SECURITY",
-        scenario: { id: item.id, n: 1000, q: 2, s: 1, t: 2, u: 3 },
-        securityValidation: security.makePlan(item.id),
+        scenario: { id: item.id, n: 1000, q: 2, s: 1, t: plan.t, u: plan.u },
+        securityValidation: plan,
       });
     }
+    specs.push(DIRECT_SUBMISSION);
   }
 
   return specs
@@ -188,6 +201,7 @@ function makeJobs(batchId, groups = ["E1"], filter = null, options = {}) {
         measuredBallots:
           job.securityValidation?.measuredAttempts ??
           job.validation?.measuredAttempts ??
+          job.ballots ??
           ballots,
 
         runId: `${sessionId}_${job.scenario.id}_${job.mode}`,
@@ -209,7 +223,7 @@ function makeJobs(batchId, groups = ["E1"], filter = null, options = {}) {
 
           ...(rebuildCircuits ? [] : ["--reuse-circuits"]),
 
-          ...(["E2", "E3"].includes(job.experimentId)
+          ...(["E2", "E3", "E3_DIRECT"].includes(job.experimentId)
             ? ["--acceptance-only"]
             : []),
 
@@ -603,6 +617,14 @@ function validateResult(job, manifest) {
   }
 
   if (
+    job.submissionMode &&
+    (manifest.config?.submissionMode !== job.submissionMode ||
+      summary.submission?.submittedSignatures?.mean !== job.scenario.t)
+  ) {
+    throw new Error("Ballots were not submitted through the direct path");
+  }
+
+  if (
     job.experimentId === "E2" &&
     (manifest.scope !== "BALLOT_ACCEPTANCE" ||
       summary.submission?.submittedSignatures?.count !== measured ||
@@ -739,8 +761,8 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
   }
 
   const groups = [...new Set(jobs.map((job) => job.experimentId))];
-  const groupLabel = groups.length === 2 && groups.includes("E3") && groups.includes("E3_SECURITY")
-    ? "E3" : groups.join("_");
+  const isE3 = groups.every((group) => group.startsWith("E3"));
+  const groupLabel = isE3 && groups.length > 1 ? "E3" : groups.join("_");
 
   const totalMeasured = jobs.reduce((sum, job) => sum + job.measuredBallots, 0);
 
@@ -748,8 +770,8 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
 
   console.log(
     `${groupLabel}: ${jobs.length} jobs; ` +
-      `${["E3", "E3_SECURITY"].includes(jobs[0].experimentId) ? 1 : options.sessions} session(s); ` +
-      `${totalMeasured} ${groups.some(group => group.startsWith("E3")) ? "functional checks" : "measured"} + ${totalWarmup} ${groups.some(group => group.startsWith("E3")) ? "control" : "warm-up"} attempts.`,
+      `${isE3 ? 1 : options.sessions} session(s); ` +
+      `${totalMeasured} ${isE3 ? "functional checks" : "measured"} + ${totalWarmup} ${isE3 ? "control" : "warm-up"} attempts.`,
   );
 
   if (options.dryRun) {
@@ -890,6 +912,12 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
 
   const e3SummaryFile = path.join(directory, "e3_summary.csv");
   const securitySummaryFile = path.join(directory, "e3_security_summary.csv");
+  const directSummaryFile = path.join(directory, "e3_direct_summary.csv");
+  if (jobs.some((job) => job.submissionMode)) {
+    fs.writeFileSync(directSummaryFile, SUMMARY_COLUMNS.join(",") + "\n", {
+      flag: "wx",
+    });
+  }
   if (jobs.some((job) => job.securityValidation)) {
     fs.writeFileSync(
       securitySummaryFile,
@@ -918,6 +946,8 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
 
   const summaryFile = jobs[0].securityValidation
     ? securitySummaryFile
+    : jobs[0].submissionMode
+    ? directSummaryFile
     : jobs[0].experimentId === "E3"
       ? e3SummaryFile
       : jobs.some((job) => job.experimentId === "E2")
@@ -1020,6 +1050,7 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
         "CAMS_REUSE_CIRCUITS",
         "CAMS_TN3_CONFIG",
         "CAMS_SECURITY_CONFIG",
+        "CAMS_SUBMISSION_MODE",
         "CIRCUITS_DIR",
         "BUILD_DIR",
         "CONTRACTS_DIR",
@@ -1033,6 +1064,10 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
 
       if (job.validation) {
         env.CAMS_TN3_CONFIG = JSON.stringify(job.validation);
+      }
+
+      if (job.submissionMode) {
+        env.CAMS_SUBMISSION_MODE = job.submissionMode;
       }
 
       const run = (commandArgs) => {
@@ -1200,25 +1235,28 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
       }
 
       if (job.securityValidation) {
-        const checks = manifest?.validation?.summary ?? {};
-        const values = {
-          caseId: job.securityValidation.caseId,
-          mode: job.mode,
-          status: jobFailed ? "FAILED" : manifest?.status,
-          validationStatus: jobFailed ? "FAIL" : checks.status,
-          checked: checks.checked,
-          passed: checks.passed,
-          failed: checks.failed,
-          controlPassed: checks.controlPassed,
-          accepted: manifest?.summary?.measuredAccepted,
-          rejected: manifest?.summary?.rejected,
-          manifestPath: path.relative(ROOT, manifestFile),
-          manifestSha256: sha256File(manifestFile),
-        };
+        const rows = security.summaryRows(
+          job.securityValidation,
+          manifest,
+          jobFailed,
+          {
+            manifestPath: path.relative(ROOT, manifestFile),
+            manifestSha256: sha256File(manifestFile),
+          },
+        );
+        for (const row of rows) {
+          fs.appendFileSync(
+            securitySummaryFile,
+            security.SUMMARY_COLUMNS.map((key) => csv(row[key])).join(",") +
+              "\n",
+          );
+        }
+      }
+
+      if (job.submissionMode) {
         fs.appendFileSync(
-          securitySummaryFile,
-          security.SUMMARY_COLUMNS.map((key) => csv(values[key])).join(",") +
-            "\n",
+          directSummaryFile,
+          summaryRow(job, manifest, manifestFile).map(csv).join(",") + "\n",
         );
       }
 
@@ -1261,6 +1299,9 @@ function main(args = process.argv.slice(2), execute = spawnSync) {
 
     if (fs.existsSync(securitySummaryFile))
       report("E3 security summary: " + securitySummaryFile);
+
+    if (fs.existsSync(directSummaryFile))
+      report("E3 direct submission summary: " + directSummaryFile);
 
     if (invalidBlocks.length > 0) {
       report(

@@ -66,8 +66,9 @@ async function main() {
       next.push(H([layers[k][j], layers[k][j + 1]]));
     layers.push(next);
   }
+  const endDate = Number((await ethers.provider.getBlock("latest")).timestamp) + 86400;
   await (
-    await c.setElectionInfo("direct-test", "Direct", 0, 9999999999)
+    await c.setElectionInfo("direct-test", "Direct", 0, endDate)
   ).wait();
   for (const name of ["A", "B"]) await (await c.addCandidate(name)).wait();
   await (await c.setMerkleRoot(ethers.toBeHex(layers[depth][0], 32))).wait();

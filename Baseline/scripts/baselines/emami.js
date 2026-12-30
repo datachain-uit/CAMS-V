@@ -119,7 +119,7 @@ exports.execute = async function ({ hre, native, root, run, options }) {
     let expectedRoot = tree.getMerkleRoot().toString();
     const initialRoot = expectedRoot;
     const vote = await (
-      await ethers.getContractFactory("VoteContainer", admin)
+      await ethers.getContractFactory(this.contract, admin)
     ).deploy();
     await vote.waitForDeployment();
     await (await vote.addMerkleRoot(BigInt(expectedRoot))).wait();

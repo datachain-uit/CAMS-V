@@ -2,6 +2,7 @@
 
 // Local functional checks using the real deployed contracts, Groth16 proofs,
 // IPFS and, for aggregate mismatch, each mode's actual trustee entry point.
+// Script cases run a check script of the mode on the same local node.
 const fs = require("node:fs");
 const path = require("node:path");
 const { spawn } = require("node:child_process");
@@ -9,6 +10,7 @@ const { createRequire } = require("node:module");
 const { sampleScalar } = require("../randomScalar");
 const { gitInfo } = require("../provenance");
 const security = require("./tn3Security");
+const scripts = require("./tn3ScriptCases");
 
 const COLUMNS = [
   "trial",
@@ -17,12 +19,6 @@ const COLUMNS = [
   "observed",
   "status",
   "txHash",
-  "gasUsed",
-  "acceptedBefore",
-  "acceptedAfter",
-  "nullifierUsed",
-  "approvalCount",
-  "submitter",
   "partialBefore",
   "partialAfter",
   "partialEventsBefore",
@@ -36,11 +32,11 @@ const csv = (value) =>
       ? '"' + String(value).replace(/"/g, '""') + '"'
       : String(value);
 
-function runTrustee(command, root, env) {
+function runScript(command, root, env, script) {
   return new Promise((resolve, reject) => {
     const child = spawn(
       process.execPath,
-      [command, "run", "test/partial.js", "--network", "localhost"],
+      [command, "run", script, "--network", "localhost"],
       { cwd: root, env, stdio: ["ignore", "pipe", "pipe"] },
     );
     let output = "",
@@ -48,7 +44,7 @@ function runTrustee(command, root, env) {
     const timer = setTimeout(() => {
       timedOut = true;
       child.kill();
-    }, 120000);
+    }, 300000);
     child.stdout.on("data", (chunk) => {
       output += chunk;
     });
@@ -139,13 +135,13 @@ async function main(mode, root, env, plan) {
   ];
   const pk = official.slice(2).map((x) => F.e(x));
   const signers = await ethers.getSigners();
-  let approvers, directEndpoints, relay;
+  let approvers, relay;
   if (mode === "C") {
     if (
       Number(await contract.thresholdRequired()) !== plan.t ||
       Number(await contract.trusteeCount()) !== plan.u
     )
-      throw new Error("Expected C(2/3)");
+      throw new Error(`Expected C(${plan.t}/${plan.u})`);
     const { createTrusteeApprover } = require(
       path.join(root, "utils/voteApproval"),
     );
@@ -156,10 +152,6 @@ async function main(mode, root, env, plan) {
           createTrusteeApprover(contract, s, vkey, fetchBallotFromIPFS),
         ),
     );
-    directEndpoints = approvers.map((request, i) => ({
-      address: signers[i + 1].address,
-      request,
-    }));
   } else
     relay =
       mode === "A"
@@ -293,54 +285,21 @@ async function main(mode, root, env, plan) {
     fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, 2) + "\n");
   const record = (row) => {
     results.push(row);
+    if (scripts.find(plan.caseId)) {
+      const cases = (manifest.validation.cases ??= {});
+      const entry = (cases[row.step] ??= { checked: 0, passed: 0 });
+      entry.checked++;
+      if (row.status === "PASS") entry.passed++;
+    }
     fs.appendFileSync(
       validationFile,
       COLUMNS.map((k) => csv(row[k])).join(",") + "\n",
     );
   };
-  async function accept(index, direct) {
+  async function accept(index) {
     const packet = await createPacket(index),
       before = await contract.acceptedVoteCount();
-    let receipt,
-      approvals = null;
-    if (direct) {
-      const { submitDirect } = require(
-        path.join(root, "utils/directSubmission"),
-      );
-      const voter = signers[plan.u + 2];
-      if (
-        !voter ||
-        voter.address.toLowerCase() === signers[0].address.toLowerCase()
-      )
-        throw new Error("Direct voter must not be CA");
-      const result = await submitDirect({
-        packet,
-        votingContract: contract.connect(voter),
-        trustees: directEndpoints,
-        threshold: plan.t,
-      });
-      receipt = result.receipt;
-      approvals = result.approvals;
-      const events = receipt.logs
-        .map((x) => {
-          try {
-            return contract.interface.parseLog(x);
-          } catch (_) {
-            return null;
-          }
-        })
-        .filter(Boolean);
-      if (
-        !events.some(
-          (e) =>
-            e.name === "VoteSubmittedDirect" &&
-            e.args.submitter.toLowerCase() === voter.address.toLowerCase(),
-        ) ||
-        String(receipt.from).toLowerCase() !== voter.address.toLowerCase() ||
-        approvals.length !== plan.t
-      )
-        throw new Error("Direct path evidence mismatch");
-    } else receipt = await relayPacket(packet);
+    const receipt = await relayPacket(packet);
     const after = await contract.acceptedVoteCount(),
       used = await contract.isNullifierUsed(packet.votePayload.nullifier);
     if (after !== before + 1n || !used || !receipt.hash)
@@ -361,35 +320,35 @@ async function main(mode, root, env, plan) {
         .map(csv)
         .join(",") + "\n",
     );
-    return { receipt, before, after, used, approvals };
   }
   save();
   try {
-    await accept(0, false);
+    await accept(0);
     manifest.validation.summary.controlPassed = true;
-    if (plan.caseId === "C_DIRECT_NO_CA") {
+    const command = path.join(
+      root,
+      "node_modules/hardhat/internal/cli/bootstrap.js",
+    );
+    const job = scripts.find(plan.caseId);
+    if (job) {
       for (let trial = 1; trial <= plan.trials; trial++) {
-        const outcome = await accept(trial, true);
-        record({
-          trial,
-          step: "VOTER_DIRECT",
-          expected: "ACCEPTED",
-          observed: "ACCEPTED",
-          status: "PASS",
-          txHash: outcome.receipt.hash,
-          gasUsed: String(outcome.receipt.gasUsed),
-          acceptedBefore: String(outcome.before),
-          acceptedAfter: String(outcome.after),
-          nullifierUsed: outcome.used,
-          approvalCount: outcome.approvals.length,
-          submitter: outcome.receipt.from,
-          detail:
-            "Direct transaction submitted by non-CA voter after trustee checks",
-        });
+        let run;
+        for (let attempt = 1; attempt <= 3; attempt++) {
+          run = await runScript(command, root, env, job.script);
+          console.log(`${job.script}, trial ${trial}\n${run.output}`);
+          // circom aborts if the host clock steps back while it compiles, which
+          // happens on WSL. Only that host error repeats the run.
+          if (run.status === 0 || !run.output.includes("SystemTimeError")) break;
+          console.log(`Host clock stepped back during attempt ${attempt}`);
+        }
+        const rows = scripts.evaluate(job.id, trial, run);
+        rows.forEach(record);
+        if (rows.some((row) => row.status !== "PASS"))
+          throw new Error(`${job.script} did not pass in trial ${trial}`);
       }
     } else {
       for (let trial = 1; trial <= plan.trials; trial++)
-        await accept(trial, false);
+        await accept(trial);
       const deadline = Number(info.endDate);
       await ethers.provider.send("evm_setNextBlockTimestamp", [deadline]);
       await (await contract.endElection()).wait();
@@ -407,11 +366,7 @@ async function main(mode, root, env, plan) {
             contract.filters.PartialDecryptionSubmitted(),
           )
         ).length;
-        const command = path.join(
-          root,
-          "node_modules/hardhat/internal/cli/bootstrap.js",
-        );
-        const run = await runTrustee(command, root, env);
+        const run = await runScript(command, root, env, "test/partial.js");
         const output = run.output;
         const partialAfter = Number(await contract.thresholdCount());
         const eventsAfter = (
@@ -456,17 +411,20 @@ async function main(mode, root, env, plan) {
       passed: results.length,
       failed: 0,
       controlPassed: true,
-      complete: results.length === plan.trials,
+      complete: results.length === plan.measuredAttempts,
     };
     if (!manifest.validation.summary.complete)
       throw new Error("TN3 checks incomplete");
+    const measuredAccepted = job
+      ? results.filter((row) => row.observed.startsWith("ACCEPTED")).length
+      : plan.measuredAttempts;
     manifest.summary = {
-      attempted: accepted.length,
-      accepted: accepted.length,
-      rejected: 0,
+      attempted: plan.measuredAttempts + 1,
+      accepted: measuredAccepted + 1,
+      rejected: plan.measuredAttempts - measuredAccepted,
       errors: 0,
       measuredAttempts: plan.measuredAttempts,
-      measuredAccepted: plan.measuredAttempts,
+      measuredAccepted,
     };
     manifest.chain.acceptedCountAfter = String(
       await contract.acceptedVoteCount(),

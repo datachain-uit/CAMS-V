@@ -37,9 +37,10 @@ exports.execute = async function ({ hre, native, run, options }) {
   const voters = [];
   for (let i = 0; i < options.registered; i++) {
     const v = await new Voter(0, 63, 2, 1, 10);
+    // 10 ETH covers the upfront cost of the high Amsterdam gas limit.
     await ethers.provider.send("hardhat_setBalance", [
       v.address,
-      "0x2386F26FC10000",
+      "0x8AC7230489E80000",
     ]);
     voters.push(v);
   }

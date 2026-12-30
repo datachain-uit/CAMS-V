@@ -14,6 +14,7 @@ const MAP = {
   E2: "E2",
   E3: "E3",
   E3_SECURITY: "E3",
+  E3_DIRECT: "E3",
   TN1: "E1",
   TN2: "E2",
   TN3: "E3",
@@ -340,6 +341,7 @@ function collect(source, options = {}) {
           ? [
               "e3_summary.csv",
               "e3_security_summary.csv",
+              "e3_direct_summary.csv",
               "tn3_summary.csv",
               "tn3_security_summary.csv",
             ]
@@ -669,7 +671,7 @@ function refresh(dest = DEFAULT_DESTINATION) {
 - E4: Sepolia
 - E5: baseline comparisons
 
-Start with INDEX.csv, select an experiment and batch, then open batch.json and runs. Batches retain their own identifiers, status, ballot counts, sessions, and provenance. INCOMPLETE_OR_RUNNING indicates an unfinished snapshot or an active run. FAILED/PARTIAL indicates failed or incomplete jobs. Results from different batches or source versions are not automatically combined. E3 records scenario checks rather than performance samples. A dirty batch used uncommitted changes.
+Start with INDEX.csv, select an experiment and batch, then open batch.json and runs. Batches retain their own identifiers, status, ballot counts, sessions, and provenance. INCOMPLETE_OR_RUNNING indicates an unfinished snapshot or an active run. FAILED/PARTIAL indicates failed or incomplete jobs. Results from different batches or source versions are not automatically combined. E3 records scenario checks rather than performance samples, except e3_direct_summary.csv, which reports the gas and OAL of ballots submitted directly by the voter in Mode C. A dirty batch used uncommitted changes.
 
 The hardfork column records the value available for each batch. UNKNOWN means it was not determined. circuit_setup_reused_metrics.csv refers to an earlier circuit build, not a new build for each run. E4 includes runs.csv and summary.csv, with summaries calculated from completed runs with sufficient data.
 

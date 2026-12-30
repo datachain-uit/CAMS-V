@@ -122,8 +122,9 @@ async function main() {
     [0, 0],
   ];
   await assert.rejects(contract.startElection(), /Election not configured/);
+  const endDate = Number((await ethers.provider.getBlock("latest")).timestamp) + 86400;
   await (
-    await contract.setElectionInfo("ELC2026", "R1 test", 0, 9999999999)
+    await contract.setElectionInfo("ELC2026", "R1 test", 0, endDate)
   ).wait();
   await assert.rejects(
     contract.submitVoteWithProof(

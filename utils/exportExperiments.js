@@ -179,6 +179,7 @@ function exportBatch(root, batchDirectory) {
       "e2_summary.csv",
       "e3_summary.csv",
       "e3_security_summary.csv",
+      "e3_direct_summary.csv",
       "tn1_summary.csv",
       "tn2_summary.csv",
       "tn3_summary.csv",

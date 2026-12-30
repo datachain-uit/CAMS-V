@@ -3,6 +3,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { isDeepStrictEqual } = require("node:util");
+const scripts = require("./tn3ScriptCases");
 
 const CASES = Object.freeze([
   {
@@ -22,22 +23,28 @@ const CASES = Object.freeze([
     description:
       "Contrast t-1 and t corrupt approvers for an unregistered credential",
   },
+  {
+    id: "C47_CORRUPT_THRESHOLD",
+    mode: "C",
+    t: 4,
+    u: 7,
+    description:
+      "Contrast t-1 and t corrupt approvers for an unregistered credential",
+  },
 ]);
 const ADDITIONAL_CASES = Object.freeze([
-  {
-    id: "C_DIRECT_NO_CA",
-    mode: "C",
-    description: "Voter obtains trustee approvals and submits without CA relay",
-  },
   ...["A", "B", "C"].map((mode) => ({
     id: `${mode}_AGGREGATE_MISMATCH`,
     mode,
     description: "Honest trustee refuses an incorrect published aggregate",
   })),
+  ...scripts.JOBS,
 ]);
 const SCOPE = "SECURITY_BOUNDARY_VALIDATION";
+const isScript = (caseId) => Boolean(scripts.find(caseId));
 const isAdditional = (caseId) =>
-  caseId === "C_DIRECT_NO_CA" || /^[ABC]_AGGREGATE_MISMATCH$/.test(caseId);
+  isScript(caseId) || /^[ABC]_AGGREGATE_MISMATCH$/.test(caseId);
+const comparesThreshold = (caseId) => caseId.endsWith("_CORRUPT_THRESHOLD");
 
 function makePlan(caseId, trials = 3) {
   const item = [...CASES, ...ADDITIONAL_CASES].find((entry) => entry.id === caseId);
@@ -52,10 +59,14 @@ function makePlan(caseId, trials = 3) {
     n: 1000,
     q: 2,
     s: 1,
-    t: 2,
-    u: 3,
-    measuredAttempts: trials * (item.id === "C_CORRUPT_THRESHOLD" ? 2 : 1),
+    t: item.t ?? 2,
+    u: item.u ?? 3,
+    measuredAttempts:
+      trials * (comparesThreshold(item.id) ? 2 : (item.cases?.length ?? 1)),
     controlBallots: 1,
+    ...(item.script
+      ? { script: item.script, cases: item.cases.map((entry) => entry.id) }
+      : {}),
   };
 }
 
@@ -299,22 +310,28 @@ function createRecorder(directory, plan) {
 function validateResult(plan, manifest) {
   const summary = manifest?.validation?.summary;
   if (isAdditional(plan.caseId)) {
+    // Aggregate checks accept every ballot. Script checks count each case.
+    const cases = scripts.find(plan.caseId)?.cases;
+    const accepted = cases
+      ? plan.trials *
+        cases.filter((item) => item.outcome.startsWith("ACCEPTED")).length
+      : plan.measuredAttempts;
     if (
       manifest?.status !== "COMPLETED" ||
       manifest.voteStatus !== "COMPLETED" ||
       manifest.scope !== SCOPE ||
       !isDeepStrictEqual(manifest.validation?.plan, plan) ||
       summary?.status !== "PASS" ||
-      summary.checked !== plan.trials ||
-      summary.passed !== plan.trials ||
+      summary.checked !== plan.measuredAttempts ||
+      summary.passed !== plan.measuredAttempts ||
       summary.failed !== 0 ||
       !summary.controlPassed ||
       !summary.complete ||
       manifest.planned?.measuredBallots !== plan.measuredAttempts ||
       manifest.planned?.warmupBallots !== 1 ||
-      manifest.summary?.attempted !== plan.trials + 1 ||
-      manifest.summary?.accepted !== plan.trials + 1 ||
-      manifest.summary?.measuredAttempts !== plan.trials ||
+      manifest.summary?.attempted !== plan.measuredAttempts + 1 ||
+      manifest.summary?.accepted !== accepted + 1 ||
+      manifest.summary?.measuredAttempts !== plan.measuredAttempts ||
       manifest.summary?.errors !== 0 ||
       manifest.config?.registeredVoters !== plan.n ||
       manifest.config?.numCandidates !== plan.q ||
@@ -371,7 +388,53 @@ const SUMMARY_COLUMNS = [
   "rejected",
   "manifestPath",
   "manifestSha256",
+  "t",
+  "u",
+  "outcome",
 ];
+
+// One row per case. A script job covers several cases, so it gives several rows.
+function summaryRows(plan, manifest, failed, evidence) {
+  const checks = manifest?.validation?.summary ?? {};
+  const common = {
+    mode: plan.mode,
+    status: failed ? "FAILED" : manifest?.status,
+    controlPassed: checks.controlPassed,
+    ...evidence,
+    t: plan.mode === "C" ? plan.t : null,
+    u: plan.mode === "C" ? plan.u : null,
+  };
+  const job = scripts.find(plan.caseId);
+  if (!job)
+    return [
+      {
+        ...common,
+        caseId: plan.caseId,
+        validationStatus: failed ? "FAIL" : checks.status,
+        checked: checks.checked,
+        passed: checks.passed,
+        failed: checks.failed,
+        accepted: manifest?.summary?.measuredAccepted,
+        rejected: manifest?.summary?.rejected,
+      },
+    ];
+  const observed = manifest?.validation?.cases ?? {};
+  return job.cases.map((item) => {
+    const { checked = 0, passed = 0 } = observed[item.id] ?? {};
+    const accepted = item.outcome.startsWith("ACCEPTED");
+    return {
+      ...common,
+      caseId: `${plan.mode}_${item.id}`,
+      validationStatus: !failed && passed === plan.trials ? "PASS" : "FAIL",
+      checked,
+      passed,
+      failed: checked - passed,
+      accepted: accepted ? passed : 0,
+      rejected: accepted ? 0 : passed,
+      outcome: item.outcome,
+    };
+  });
+}
 module.exports = {
   CASES,
   ADDITIONAL_CASES,
@@ -383,5 +446,7 @@ module.exports = {
   createRecorder,
   validateResult,
   SUMMARY_COLUMNS,
+  summaryRows,
   isAdditional,
+  isScript,
 };

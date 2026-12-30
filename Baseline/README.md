@@ -4,6 +4,16 @@ E5 compares CAMS-V with three implementations under their own configurations:
 Sangraula uses Merkle depth 20, ElSheikh uses the 63-bit prototype, and Emami
 uses batches of ten.
 
+Emami is measured in two variants that share the circuit, keys and runner:
+
+| System | Contract | Batch verifier |
+|---|---|---|
+| `emami` | `VoteContainer.sol` | Created in every `castVote` call, as in the authors' released code |
+| `emami-once` | `VoteContainerOnce.sol` | Created once at deployment, as described in their paper |
+
+Both verify every batch proof on-chain. The two contracts differ only in where
+this verifier is created.
+
 ## Sources and licensing
 
 - Sangraula: [zkp-voting4](https://github.com/purusang/zkp-voting4), the
@@ -20,13 +30,15 @@ Their licensing terms are separate from the CAMS-V MIT license.
 From the CAMS-V root, install each baseline's dependencies:
 
 ```bash
-cd Baseline/zkp-voting4 && npm ci --ignore-scripts && cd ../..
+cd Baseline/zkp-voting4 && npm ci --ignore-scripts --legacy-peer-deps && cd ../..
 cd Baseline/zoff-hardhat && npm ci && cd ../..
 cd Baseline/zk-Evote-HTLP/63-bit/multi-approval && npm ci && cd ../../../..
 ```
 
 Sangraula's lifecycle scripts are disabled because its `prepare` script can
-replace the proving key. Emami requires Docker and `zokrates/zokrates:0.7.6`.
+replace the proving key. `--legacy-peer-deps` is needed because its original
+dependencies declare conflicting `ethers` versions. Emami requires Docker and
+`zokrates/zokrates:0.7.6`.
 
 ### Proof artifacts
 
@@ -62,15 +74,16 @@ Use the local launcher from the CAMS-V root. Port 8545 must be free.
 
 ```bash
 # Short check
-node LocalNode/experiment.js --hardfork osaka --baseline --sessions 1 --ballots 10 --registered 25
+node LocalNode/experiment.js --hardfork amsterdam --baseline --sessions 1 --ballots 10 --registered 25
 
 # E5
-node LocalNode/experiment.js --hardfork osaka --baseline --sessions 5 --ballots 100 --registered 1000
+node LocalNode/experiment.js --hardfork amsterdam --baseline --sessions 5 --ballots 100 --registered 1000
 ```
 
-Add `--system sangraula`, `--system elsheikh` or `--system emami` to run one
-baseline. Emami requires a multiple of ten measured ballots and uses a
-10-ballot warm-up batch. Its gas is reported per ballot by dividing batch gas.
+Add `--system sangraula`, `--system elsheikh`, `--system emami` or
+`--system emami-once` to run one baseline. Both Emami variants require a
+multiple of ten measured ballots and use a 10-ballot warm-up batch. Their gas is
+reported per ballot by dividing batch gas.
 
 ## Results
 

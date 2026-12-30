@@ -117,7 +117,8 @@ async function main() {
   const requiredThreshold = Number(await tally.circuitThreshold());
   const trustees = signers.slice(1, requiredThreshold + 4);
   await assert.rejects(contract.startElection(), /Election not configured/);
-  await (await contract.setElectionInfo("ELC2026", "R1 test", 0, 9999999999)).wait();
+  const endDate = Number((await ethers.provider.getBlock("latest")).timestamp) + 86400;
+  await (await contract.setElectionInfo("ELC2026", "R1 test", 0, endDate)).wait();
   await assert.rejects(contract.setElectionInfo("ELC2026", "reset", 0, 99), /already configured/);
   await assert.rejects(contract.submitVoteWithTrusteeSignatures(bytes32(1), bytes32(2), "ipfs://fixture", []), /Election not active/);
   await (await contract.setMerkleRoot(bytes32(registered.root))).wait();
@@ -287,7 +288,7 @@ async function main() {
   }
   const second = await factory.deploy(partial.target, combined.target);
   await second.waitForDeployment();
-  await (await second.setElectionInfo("ELC2026", "Other deployment", 0, 9999999999)).wait();
+  await (await second.setElectionInfo("ELC2026", "Other deployment", 0, endDate)).wait();
   await (await second.setMerkleRoot(bytes32(registered.root))).wait();
   await (await second.addCandidate("A")).wait();
   await (await second.addCandidate("B")).wait();

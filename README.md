@@ -59,7 +59,7 @@ CAMS-V/
 ├── Mode A/                     # Off-chain authority verification workflow
 ├── Mode B/                     # On-chain zk-SNARK proof verification workflow
 ├── Mode C/                     # Trustee-assisted threshold verification workflow
-├── LocalNode/                  # Local Osaka and Amsterdam node launcher
+├── LocalNode/                  # Local Amsterdam (or Osaka) node launcher
 ├── Sepolia/                    # Sepolia experiment runner
 ├── Baseline/                   # Baseline implementations and runner
 ├── utils/                      # Shared experiment utilities
@@ -240,11 +240,11 @@ Run the following commands from the CAMS-V root:
 
 | Experiment | Command | Description |
 | ---------- | ------- | ----------- |
-| E1 | `node LocalNode/experiment.js --hardfork osaka --e1` | Compare the three modes across election configurations |
-| E2 | `node LocalNode/experiment.js --hardfork osaka --e2` | Evaluate Mode C threshold configurations |
-| E3 | `node LocalNode/experiment.js --hardfork osaka --e3-all` | Run all validation cases |
+| E1 | `node LocalNode/experiment.js --hardfork amsterdam --e1` | Compare the three modes across election configurations |
+| E2 | `node LocalNode/experiment.js --hardfork amsterdam --e2` | Evaluate Mode C threshold configurations |
+| E3 | `node LocalNode/experiment.js --hardfork amsterdam --e3-all` | Run all validation cases and 20 direct submissions in Mode C |
 | E4 | `node Sepolia/sepolia.js --sessions 5 --ballots 20` | Evaluate the three modes on Sepolia |
-| E5 | `node LocalNode/experiment.js --hardfork osaka --baseline --sessions 5 --ballots 100 --registered 1000` | Compare baseline implementations |
+| E5 | `node LocalNode/experiment.js --hardfork amsterdam --baseline --sessions 5 --ballots 100 --registered 1000` | Compare baseline implementations, including two Emami variants |
 
 E1 and E2 default to five sessions with one warm-up and 100 measured ballots
 per run. Matching circuits are reused from `data/circuit-cache/`. Commit the
@@ -254,8 +254,12 @@ E1–E4 need voter data prepared separately for each mode and voter count. For
 the full E1, prepare the 1,000, 10,000 and 100,000 voter fixtures.
 
 The local launcher starts its own node, so port 8545 must be free. E1–E4
-require IPFS. E4 also requires Sepolia configuration and test ETH. E5 requires
-the baseline proof artifacts and Docker for Emami.
+require IPFS with reproviding turned off, as described in
+[LocalNode](LocalNode/README.md). E4 also requires Sepolia configuration and
+test ETH. E5 requires the baseline proof artifacts and Docker for Emami.
+
+The commands use the Amsterdam gas rules. Results under the tag
+`v1-experiments` were measured with `--hardfork osaka`.
 
 ## Quick Verification (Smoke Test)
 
@@ -283,10 +287,10 @@ git checkout -- "Mode A" "Mode B" "Mode C"
 
 ```bash
 # Short E1 check (BASE scenario, 1 session, 3 measured ballots per mode)
-node LocalNode/experiment.js --hardfork osaka --e1 --scenario BASE --sessions 1 --ballots 3
+node LocalNode/experiment.js --hardfork amsterdam --e1 --scenario BASE --sessions 1 --ballots 3
 
 # Short E5 baseline check (after restoring baseline proof artifacts; see Baseline/README.md)
-node LocalNode/experiment.js --hardfork osaka --baseline --sessions 1 --ballots 10 --registered 25
+node LocalNode/experiment.js --hardfork amsterdam --baseline --sessions 1 --ballots 10 --registered 25
 ```
 
 For full setup and additional options, see [LocalNode](LocalNode/README.md),

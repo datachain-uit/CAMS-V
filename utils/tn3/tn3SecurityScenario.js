@@ -113,7 +113,7 @@ async function main(mode, root = process.cwd(), env = process.env) {
       Number(await contract.thresholdRequired()) !== plan.t ||
       Number(await contract.trusteeCount()) !== plan.u
     )
-      throw new Error("Security scenario requires C(2/3)");
+      throw new Error(`Security scenario requires C(${plan.t}/${plan.u})`);
     const { createTrusteeApprover } = require(
       path.join(root, "utils/voteApproval"),
     );

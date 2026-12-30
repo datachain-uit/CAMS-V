@@ -22,8 +22,10 @@ const {
 const SYSTEMS = {
   sangraula: "zkp-voting4",
   emami: "zoff-hardhat",
+  "emami-once": "zoff-hardhat",
   elsheikh: "zk-Evote-HTLP/63-bit/multi-approval",
 };
+const isEmami = (system) => system.startsWith("emami");
 function parse(argv) {
   const o = {
     system: "all",
@@ -62,7 +64,7 @@ function parse(argv) {
   }
   assert(
     o.system === "all" || Object.hasOwn(SYSTEMS, o.system),
-    "--system: all, sangraula, emami or elsheikh",
+    "--system: all, " + Object.keys(SYSTEMS).join(", "),
   );
   for (const k of ["sessions", "ballots", "registered", "seed"]) {
     o[k] = Number(o[k]);
@@ -72,14 +74,14 @@ function parse(argv) {
     );
   }
   const chosen = o.system === "all" ? Object.keys(SYSTEMS) : [o.system];
-  if (chosen.includes("emami"))
+  if (chosen.some(isEmami))
     assert.equal(
       o.ballots % 10,
       0,
       "Emami measured ballots must be a multiple of the native batch size 10",
     );
   for (const s of chosen) {
-    const warmup = s === "emami" ? 10 : 1;
+    const warmup = isEmami(s) ? 10 : 1;
     assert(
       o.ballots + warmup <= o.registered,
       "Registered credentials must cover measured + warm-up ballots for " + s,
@@ -224,7 +226,7 @@ async function main(argv) {
   const o = parse(argv);
   if (o.help) {
     console.log(
-      "node run_baselines.js [--system all|sangraula|emami|elsheikh] [--sessions 5] [--ballots 100] [--registered 1000] [--rpc-url http://127.0.0.1:8545] [--seed N] [--dry-run]",
+      "node run_baselines.js [--system all|sangraula|emami|emami-once|elsheikh] [--sessions 5] [--ballots 100] [--registered 1000] [--rpc-url http://127.0.0.1:8545] [--seed N] [--dry-run]",
     );
     return;
   }
@@ -254,13 +256,25 @@ async function main(argv) {
       console.log("Session " + j.session + " / " + j.system);
     return;
   }
-  let network = { rpc: o.rpcUrl, hardfork: "UNKNOWN", hardforkEvidence: "No launcher metadata supplied" };
+  let network = {
+    rpc: o.rpcUrl,
+    hardfork: "UNKNOWN",
+    hardforkEvidence: "No launcher metadata supplied",
+  };
   if (process.env.CAMS_NETWORK_FILE) {
-    const declared = JSON.parse(fs.readFileSync(process.env.CAMS_NETWORK_FILE, "utf8"));
-    assert.equal(o.rpcUrl, declared.rpc, "Baseline RPC URL differs from launcher metadata");
+    const declared = JSON.parse(
+      fs.readFileSync(process.env.CAMS_NETWORK_FILE, "utf8"),
+    );
+    assert.equal(
+      o.rpcUrl,
+      declared.rpc,
+      "Baseline RPC URL differs from launcher metadata",
+    );
     const actual = await require("../utils/networkInfo").getNetworkInfo();
-    assert(actual.instanceId && actual.instanceId === declared.instanceId,
-      "Baseline node instance differs from launcher metadata");
+    assert(
+      actual.instanceId && actual.instanceId === declared.instanceId,
+      "Baseline node instance differs from launcher metadata",
+    );
     network = declared;
   }
   const id =
@@ -276,7 +290,7 @@ async function main(argv) {
   };
   const runnerSources = [
     __filename,
-    ...["common", "sangraula", "emami", "elsheikh"].map((s) =>
+    ...["common", ...Object.keys(SYSTEMS)].map((s) =>
       path.join(__dirname, "scripts/baselines/" + s + ".js"),
     ),
   ];
@@ -485,9 +499,13 @@ async function main(argv) {
   } finally {
     try {
       const result = require("../utils/collectResults").collect(dir);
-      for (const folder of result.made) console.log("Combined results: " + folder);
+      for (const folder of result.made)
+        console.log("Combined results: " + folder);
     } catch (error) {
-      console.error("Original results retained; combined collection failed: " + error.message);
+      console.error(
+        "Original results retained; combined collection failed: " +
+          error.message,
+      );
     }
   }
 }
